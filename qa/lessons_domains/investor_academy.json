@@ -60,6 +60,26 @@
       "status": "active",
       "evidence_run_id": "ep-101-pilot",
       "hits": 1
+    },
+    {
+      "id": "domain-ia-single-topic-example-live-demo",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "single_topic_example_live_demo",
+      "reason": "Every Investor Academy episode must focus tightly on one single key topic, walk through one concrete step-by-step numerical example, and include a live demo walkthrough on StockMarketBench (stockmarketbench.com).",
+      "classification_rationale": "Pedagogical structure (single topic + concrete numerical example + live StockMarketBench demo) is specific to Investor Academy lessons and must not leak into unrelated domains.",
+      "target_component": "engine/planner.py",
+      "fix_action": "enforce_single_topic_example_live_demo_structure",
+      "patch": {
+        "max_core_topics_per_episode": 1,
+        "require_step_by_step_example": true,
+        "require_live_demo_site": "stockmarketbench.com"
+      },
+      "prompt_append": "focus on one single key topic with one concrete step-by-step numerical example and a live StockMarketBench demo walkthrough",
+      "status": "active",
+      "evidence_run_id": "ep-101-pilot",
+      "hits": 1
     }
   ]
 }

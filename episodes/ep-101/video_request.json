@@ -1,0 +1,86 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-101",
+  "content": {
+    "title": "Price vs. Intrinsic Value: One Bakery Example + Live Demo",
+    "source_markdown": "# [00:00] Intro: One Question Only\nWelcome to StockMarketBench Investor Academy. Today we master one single idea: price versus intrinsic value. We will walk through one simple bakery example step by step, then verify the exact same math live on StockMarketBench.\n\n# [00:14] Price vs. Intrinsic Value\nPrice is the number flashing on your screen right now when someone buys one share. Intrinsic value is the estimated real cash a business can generate for its owners over the years it operates.\n\n# [00:28] Price vs. Intrinsic Value\nA stock price moves every second because buyers and sellers react to headlines and emotion. Intrinsic value moves much more slowly because it depends on actual customers, real profits, and repeatable yearly cash flow.\n\n# [00:42] Price vs. Intrinsic Value\nThe gap between a lower market price and a higher intrinsic value is called your margin of safety. That cushion protects patient investors whenever real-world results come in slightly below your original forecast.\n\n# [00:56] Bakery Example: The Setup\nPicture a neighborhood shop called Oak Street Bakery split into one thousand equal shares. Suppose today the market quotes each share at forty dollars, giving you one clean price tag to test against reality.\n\n# [01:10] Bakery Example: The Setup\nFirst, calculate the total price tag to buy the entire bakery today. Multiply one thousand shares by forty dollars per share. The market is asking forty thousand dollars right now for the whole business.\n\n# [01:24] Bakery Example: The Setup\nNow look behind the counter at real cash flow. After paying for flour, rent, staff, oven upkeep, and taxes, Oak Street Bakery leaves six thousand dollars of free cash in its owners' hands every year.\n\n# [01:38] Bakery Example: The Math\nFor a steady local business, let's apply one beginner-friendly valuation rule: pay ten times annual free cash flow. That simply reflects a ten percent yearly cash return goal on the money you invest.\n\n# [01:52] Bakery Example: The Math\nMultiply six thousand dollars of annual free cash flow by ten. Using our steady cash rule, the entire Oak Street Bakery carries an estimated intrinsic value of sixty thousand dollars rather than forty thousand.\n\n# [02:06] Bakery Example: The Math\nNext, divide that sixty-thousand-dollar business value across the exact same one thousand equal shares. That gives you an estimated intrinsic value of sixty dollars per share, measured on the same scale as the ticker.\n\n# [02:20] Bakery Example: The Math\nPut those two numbers side by side on one line. Today's market price sits at forty dollars per share, while estimated intrinsic value sits at sixty dollars \u2014 leaving a clear twenty-dollar gap per share.\n\n# [02:34] Bakery Example: The Math\nNow divide that twenty-dollar gap by the sixty-dollar intrinsic value. You get a thirty-three percent margin of safety, meaning you are paying roughly sixty-seven cents for each dollar of estimated business cash value.\n\n# [02:48] Bakery Example: Stress Test\nGood investors always test a rougher scenario before buying. Suppose a slow year cuts Oak Street Bakery's free cash flow from six thousand down to five thousand dollars. Ten times cash equals fifty thousand total.\n\n# [03:02] Bakery Example: Stress Test\nDivide fifty thousand dollars by one thousand shares and intrinsic value slips to fifty dollars. Because your purchase price was forty dollars, you still keep a ten-dollar cushion \u2014 twenty percent margin of safety.\n\n# [03:16] Live Demo: StockMarketBench\nNow let's run this exact bakery test live on stockmarketbench.com. Open the homepage search bar, type any public company ticker you already follow, and open its stock analysis view in one click.\n\n# [03:29] Live Demo: StockMarketBench\nStep one inside the live view: read today's current market price right in the top ticker header. Think of this single number as the forty-dollar Oak Street Bakery sticker price on the shop window.\n\n# [03:43] Live Demo: StockMarketBench\nStep two: scroll directly to the valuation section on StockMarketBench and inspect the modeled intrinsic value figure. That number replaces our sixty-dollar bakery calculation using the company's actual reported cash flows.\n\n# [03:56] Live Demo: StockMarketBench\nStep three: read the gap shown between market price and modeled intrinsic value. When price sits clearly below modeled value, you see a positive margin of safety; when above, expectations are already priced high.\n\n# [04:10] Live Demo: StockMarketBench\nStep four: open the valuation assumptions right on the page and nudge cash flow growth slightly lower. That live check mirrors our five-thousand-dollar slow bakery year before you commit a single dollar.\n\n# [04:23] Live Demo: StockMarketBench\nIf today's price still sits below modeled value under conservative assumptions, add that company to your StockMarketBench watchlist for deeper research. If not, patience protects your capital better than chasing a headline.\n\n# [04:36] Recap & Action Step\nKeep today's entire lesson in three bakery numbers: forty-dollar market price, sixty-dollar intrinsic value, and a thirty-three percent margin of safety. One clear habit turns noisy tickers into calm business decisions.\n\n# [04:49] Recap & Action Step\nOpen stockmarketbench.com right after this video, pick one familiar company, and compare its price against modeled intrinsic value yourself. Thank you for watching StockMarketBench Investor Academy, and see you in the next episode.",
+    "brand_replacements": {},
+    "forbidden_terms": [],
+    "scene_hints": [
+      {
+        "chapter": 2,
+        "primitive": "generic_comparison_2d",
+        "label": "Price vs. Intrinsic Value"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_formula_2d",
+        "label": "Oak Street Bakery Setup"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "Bakery Math & Stress Test"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "Live Demo: stockmarketbench.com"
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_cards_2d",
+        "label": "3-Number Recap & Action"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 315,
+    "min_sec": 285,
+    "max_sec": 360,
+    "target_wpm": 150
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "intro_full_then_pip",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "flow_browser_pool",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "saved_flow_voice_ref",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": null,
+    "voice_sample_uri": null,
+    "delivery_cues": "calm 150 WPM institutional mentor tone, close condenser mic clarity, steady pitch and energy, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}
