@@ -8,7 +8,7 @@ import unittest
 from engine.planner import build_manifest
 from engine.swarm import SwarmRunner
 from engine.validator import load_json
-from qa.refiner import load_active_lessons, refine_from_report
+from qa.refiner import load_scoped_lessons, refine_from_report
 from qa.watcher import (
     JoinBoundarySample,
     check_ffprobe_schema,
@@ -36,16 +36,70 @@ class SwarmAndQATests(unittest.TestCase):
         }
         self.assertGreaterEqual(len(check_ffprobe_schema(bad_probe)), 2)
 
+    def test_scoped_routing_generic_vs_domain_isolation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            qadir = Path(tmp) / "qa"
+            # 1) Generic glitch routes ONLY to lessons_generic.json
+            gen_report = {
+                "job_id": "ep-101-test",
+                "findings": [
+                    {
+                        "severity": "error",
+                        "category": "audio_pop_click",
+                        "detail": "pop spike 17.5 dB at cut boundary",
+                    }
+                ],
+                "failing_beat_ids": ["ep-101-test_002"],
+            }
+            out_gen = refine_from_report(gen_report, domain="investor_academy", run_id="run-g1", lessons_dir=qadir)
+            self.assertEqual(out_gen["lesson_ids_updated"], ["generic-audio_pop_click"])
+            self.assertTrue((qadir / "lessons_generic.json").exists())
+            self.assertFalse((qadir / "lessons_domains" / "investor_academy.json").exists())
+
+            # Generic lesson applies to BOTH investor_academy and product_demo
+            ia_lessons = [l["id"] for l in load_scoped_lessons("investor_academy", lessons_dir=qadir)]
+            pd_lessons = [l["id"] for l in load_scoped_lessons("product_demo", lessons_dir=qadir)]
+            self.assertIn("generic-audio_pop_click", ia_lessons)
+            self.assertIn("generic-audio_pop_click", pd_lessons)
+
+            # 2) Domain glitch routes ONLY to lessons_domains/investor_academy.json
+            dom_report = {
+                "job_id": "ep-102-test",
+                "findings": [
+                    {
+                        "severity": "error",
+                        "category": "brand_hygiene",
+                        "detail": "StockMarketBench card leaked legacy TradeTalk codename",
+                    },
+                    {
+                        "severity": "error",
+                        "category": "finance_chart_density",
+                        "detail": "Finance chart label exceeded 8 words on compounding slide",
+                    },
+                ],
+                "failing_beat_ids": ["ep-102-test_003"],
+            }
+            out_dom = refine_from_report(dom_report, domain="investor_academy", run_id="run-d1", lessons_dir=qadir)
+            self.assertIn("domain-investor_academy-brand_hygiene", out_dom["lesson_ids_updated"])
+            self.assertIn("domain-investor_academy-finance_chart_density", out_dom["lesson_ids_updated"])
+            self.assertTrue((qadir / "lessons_domains" / "investor_academy.json").exists())
+
+            # Domain lessons apply to investor_academy ONLY — zero leak into product_demo
+            ia_after = [l["id"] for l in load_scoped_lessons("investor_academy", lessons_dir=qadir)]
+            pd_after = [l["id"] for l in load_scoped_lessons("product_demo", lessons_dir=qadir)]
+            self.assertIn("domain-investor_academy-brand_hygiene", ia_after)
+            self.assertIn("domain-investor_academy-finance_chart_density", ia_after)
+            self.assertNotIn("domain-investor_academy-brand_hygiene", pd_after)
+            self.assertNotIn("domain-investor_academy-finance_chart_density", pd_after)
+
     def test_detect_log_lesson_and_targeted_retry(self) -> None:
         payload = load_json(EXAMPLE)
         with tempfile.TemporaryDirectory() as tmp:
-            lessons_file = Path(tmp) / "lessons.json"
-            lessons_file.write_text(json.dumps({"schema": "qa_lessons.v1", "lessons": []}), encoding="utf-8")
+            qadir = Path(tmp) / "qa"
 
             def provider(manifest, attempt: int):
                 b0, b1 = manifest.beats[0], manifest.beats[1]
                 if attempt == 1:
-                    # Inject a luma jump + audio pop on beat 2 only
                     return [
                         JoinBoundarySample(
                             beat_id=b0.beat_id,
@@ -61,7 +115,6 @@ class SwarmAndQATests(unittest.TestCase):
                             noise_floor_db=-38.0,
                         )
                     ]
-                # Second attempt passes cleanly
                 return [
                     JoinBoundarySample(
                         beat_id=b0.beat_id,
@@ -72,28 +125,29 @@ class SwarmAndQATests(unittest.TestCase):
 
             runner = SwarmRunner(
                 jobs_dir=Path(tmp) / "jobs",
-                lessons_path=lessons_file,
+                runs_dir=Path(tmp) / "runs",
+                lessons_dir=qadir,
                 max_retries_per_beat=2,
                 sample_provider=provider,
             )
-            res = runner.run(payload, dry_run=True)
+            res = runner.run(payload, dry_run=True, run_id="run-scoped-1")
 
             self.assertEqual(res.status, "passed")
+            self.assertEqual(res.domain, "investor_academy")
             self.assertEqual(res.attempts, 2)
-            # Initial pass generated all 4 beats; retry regenerated ONLY the failing beats (b0, b1)
             self.assertEqual(len(res.regenerated_beat_ids), 6)
-            self.assertIn("learned-luma_color_jump", res.lessons_learned)
-            self.assertIn("learned-audio_pop_click", res.lessons_learned)
-            self.assertIn("learned-bgm_floor_detected", res.lessons_learned)
-            active = load_active_lessons(lessons_file)
-            self.assertGreaterEqual(len(active), 4)
+            self.assertIn("generic-luma_color_jump", res.lessons_learned)
+            self.assertIn("generic-audio_pop_click", res.lessons_learned)
+            self.assertIn("domain-investor_academy-bgm_floor_detected", res.lessons_learned)
+
+            events_text = (Path(tmp) / "runs" / "run-scoped-1" / "events.jsonl").read_text(encoding="utf-8")
+            self.assertIn("scope_classified", events_text)
+            self.assertIn("generic_engine", events_text)
+            self.assertIn("domain_profile", events_text)
 
     def test_circuit_breaker_escalates_after_max_retries(self) -> None:
         payload = load_json(EXAMPLE)
         with tempfile.TemporaryDirectory() as tmp:
-            lessons_file = Path(tmp) / "lessons.json"
-            lessons_file.write_text(json.dumps({"schema": "qa_lessons.v1", "lessons": []}), encoding="utf-8")
-
             def always_fail(manifest, attempt: int):
                 b0, b1 = manifest.beats[0], manifest.beats[1]
                 return [
@@ -109,16 +163,17 @@ class SwarmAndQATests(unittest.TestCase):
 
             runner = SwarmRunner(
                 jobs_dir=Path(tmp) / "jobs",
-                lessons_path=lessons_file,
+                runs_dir=Path(tmp) / "runs",
+                lessons_dir=Path(tmp) / "qa",
                 max_retries_per_beat=2,
                 sample_provider=always_fail,
             )
             res = runner.run(payload, dry_run=True)
             self.assertEqual(res.status, "escalated")
-            self.assertEqual(res.attempts, 3)  # 1 initial + 2 targeted retries
+            self.assertEqual(res.attempts, 3)
             self.assertEqual(len(res.escalated_beat_ids), 1)
 
-    def test_manual_refine_updates_lessons(self) -> None:
+    def test_manual_refine_updates_generic_store(self) -> None:
         payload = load_json(EXAMPLE)
         manifest = build_manifest(payload)
         b0, b1 = manifest.beats[0], manifest.beats[1]
@@ -135,9 +190,8 @@ class SwarmAndQATests(unittest.TestCase):
         )
         self.assertFalse(report.passed)
         with tempfile.TemporaryDirectory() as tmp:
-            lf = Path(tmp) / "lessons.json"
-            out = refine_from_report(report.to_dict(), lessons_path=lf)
-            self.assertIn("learned-freeze_or_black_frame", out["lesson_ids_updated"])
+            out = refine_from_report(report.to_dict(), domain="investor_academy", lessons_dir=Path(tmp) / "qa")
+            self.assertIn("generic-freeze_or_black_frame", out["lesson_ids_updated"])
 
 
 if __name__ == "__main__":

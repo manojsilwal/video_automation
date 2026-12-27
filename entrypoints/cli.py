@@ -10,7 +10,7 @@ from engine.orchestrator import run_job
 from engine.planner import build_manifest
 from engine.swarm import SwarmRunner
 from engine.validator import load_json, validate_request
-from qa.refiner import LESSONS_PATH, refine_from_report
+from qa.refiner import QA_DIR, list_lessons_view, refine_from_report
 from qa.watcher import synthetic_healthy_samples, watch_boundaries
 
 
@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p_swarm.add_argument("--request", required=True)
     p_swarm.add_argument("--jobs-dir", default="jobs")
     p_swarm.add_argument("--runs-dir", default="runs")
-    p_swarm.add_argument("--lessons", default=str(LESSONS_PATH))
+    p_swarm.add_argument("--lessons-dir", default=str(QA_DIR))
     p_swarm.add_argument("--max-retries", type=int, default=2)
     p_swarm.add_argument("--verbose", action="store_true")
     p_swarm.add_argument("--live", action="store_true")
@@ -43,9 +43,14 @@ def main(argv: list[str] | None = None) -> int:
     p_watch.add_argument("--request", required=True)
     p_watch.add_argument("--out", default="")
 
-    p_refine = sub.add_parser("refine", help="Update lessons.json from a qa_report.json file")
+    p_refine = sub.add_parser("refine", help="Classify and persist lessons from a qa_report.json file")
     p_refine.add_argument("--report", required=True)
-    p_refine.add_argument("--lessons", default=str(LESSONS_PATH))
+    p_refine.add_argument("--domain", default="investor_academy")
+    p_refine.add_argument("--lessons-dir", default=str(QA_DIR))
+
+    p_list = sub.add_parser("lessons-list", help="Inspect generic and domain-scoped lessons")
+    p_list.add_argument("--domain", default=None)
+    p_list.add_argument("--lessons-dir", default=str(QA_DIR))
 
     p_dbg = sub.add_parser("debug-log", help="Inspect structured JSONL logs for a run")
     p_dbg.add_argument("run_id")
@@ -55,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
+    if args.command == "lessons-list":
+        print(json.dumps(list_lessons_view(domain=args.domain, lessons_dir=args.lessons_dir), indent=2))
+        return 0
+
     if args.command == "debug-log":
         summary = summarize_run_log(args.run_id, runs_dir=args.runs_dir, slow_ms=args.slow_ms)
         print(format_debug_summary(summary, only_errors=args.only_errors))
@@ -62,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "refine":
         report = load_json(args.report)
-        out = refine_from_report(report, lessons_path=args.lessons)
+        out = refine_from_report(report, domain=args.domain, lessons_dir=args.lessons_dir)
         print(json.dumps(out, indent=2))
         return 0
 
@@ -107,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
         runner = SwarmRunner(
             jobs_dir=args.jobs_dir,
             runs_dir=args.runs_dir,
-            lessons_path=args.lessons,
+            lessons_dir=args.lessons_dir,
             max_retries_per_beat=args.max_retries,
             verbose=args.verbose,
         )

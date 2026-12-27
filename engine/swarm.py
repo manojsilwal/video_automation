@@ -7,7 +7,13 @@ from typing import Any, Callable
 
 from adapters.avatar import get_adapter
 from assembly.stitcher import build_assembly_plan
-from qa.refiner import LESSONS_PATH, apply_lessons_to_payload, load_active_lessons, refine_from_report
+from qa.refiner import (
+    QA_DIR,
+    apply_lessons_to_payload,
+    get_request_domain,
+    load_scoped_lessons,
+    refine_from_report,
+)
 from qa.watcher import JoinBoundarySample, WatchReport, synthetic_healthy_samples, watch_boundaries
 
 from .logging_utils import RunLogger
@@ -19,6 +25,7 @@ from .validator import validate_request
 @dataclass
 class SwarmRunResult:
     job_id: str
+    domain: str
     run_id: str
     status: str  # "passed" | "escalated"
     attempts: int
@@ -35,7 +42,11 @@ class SwarmRunResult:
 
 
 class PlannerAgent:
-    def run(self, payload: dict[str, Any], active_lessons: list[dict[str, Any]]) -> tuple[dict[str, Any], BeatManifest]:
+    def run(
+        self,
+        payload: dict[str, Any],
+        active_lessons: list[dict[str, Any]],
+    ) -> tuple[dict[str, Any], BeatManifest]:
         tuned = apply_lessons_to_payload(payload, active_lessons)
         errors = validate_request(tuned)
         if errors:
@@ -121,26 +132,38 @@ class QAWatcherAgent:
 
 
 class RefinerAgent:
-    def run(self, report: WatchReport, lessons_path: Path) -> dict[str, Any]:
-        return refine_from_report(report.to_dict(), lessons_path=lessons_path)
+    def run(
+        self,
+        report: WatchReport,
+        *,
+        domain: str,
+        run_id: str,
+        lessons_dir: Path,
+    ) -> dict[str, Any]:
+        return refine_from_report(
+            report.to_dict(),
+            domain=domain,
+            run_id=run_id,
+            lessons_dir=lessons_dir,
+        )
 
 
 class SwarmRunner:
-    """Closed-loop orchestrator with per-beat circuit breaker, lessons feedback, and JSONL debug logs."""
+    """Closed-loop orchestrator with scoped generic/domain lessons and JSONL debug logging."""
 
     def __init__(
         self,
         *,
         jobs_dir: str | Path = "jobs",
         runs_dir: str | Path = "runs",
-        lessons_path: str | Path = LESSONS_PATH,
+        lessons_dir: str | Path = QA_DIR,
         max_retries_per_beat: int = 2,
         verbose: bool = False,
         sample_provider: Callable[[BeatManifest, int], list[JoinBoundarySample]] | None = None,
     ) -> None:
         self.jobs_dir = Path(jobs_dir)
         self.runs_dir = Path(runs_dir)
-        self.lessons_path = Path(lessons_path)
+        self.lessons_dir = Path(lessons_dir)
         self.max_retries_per_beat = max_retries_per_beat
         self.verbose = verbose
         self.sample_provider = sample_provider
@@ -153,17 +176,42 @@ class SwarmRunner:
         self.refiner = RefinerAgent()
 
     def run(self, payload: dict[str, Any], *, dry_run: bool = True, run_id: str | None = None) -> SwarmRunResult:
+        domain = get_request_domain(payload)
         logger = RunLogger(
             runs_dir=self.runs_dir,
             episode_id=str(payload.get("job_id", "unknown")),
             run_id=run_id,
             verbose=self.verbose,
         )
-        active_lessons = load_active_lessons(self.lessons_path)
+        active_lessons = load_scoped_lessons(domain, lessons_dir=self.lessons_dir)
         applied_ids = [str(l["id"]) for l in active_lessons]
 
-        with logger.stage(agent_role="PlannerAgent", stage="plan", metadata={"lessons_applied": applied_ids}):
+        with logger.stage(
+            agent_role="PlannerAgent",
+            stage="plan",
+            metadata={"domain": domain, "lessons_applied": applied_ids},
+        ):
             tuned_payload, manifest = self.planner.run(payload, active_lessons)
+
+        if active_lessons:
+            logger.emit(
+                agent_role="PlannerAgent",
+                stage="plan",
+                event="lesson_applied",
+                status="ok",
+                metadata={
+                    "domain": domain,
+                    "lessons": [
+                        {
+                            "id": l.get("id"),
+                            "scope": l.get("scope"),
+                            "domain": l.get("domain"),
+                            "reason": l.get("reason"),
+                        }
+                        for l in active_lessons
+                    ],
+                },
+            )
 
         job_root = self.jobs_dir / manifest.job_id
         job_root.mkdir(parents=True, exist_ok=True)
@@ -214,10 +262,11 @@ class SwarmRunner:
                     stage="complete",
                     event="passed",
                     status="ok",
-                    metadata={"attempts": attempt, "lessons_learned": learned},
+                    metadata={"domain": domain, "attempts": attempt, "lessons_learned": learned},
                 )
                 return SwarmRunResult(
                     job_id=manifest.job_id,
+                    domain=domain,
                     run_id=logger.run_id,
                     status="passed",
                     attempts=attempt,
@@ -236,22 +285,42 @@ class SwarmRunner:
                 event="qa_failed",
                 status="error",
                 error=f"{len(report.failing_beat_ids)} failing beats",
-                metadata={"failing_beat_ids": report.failing_beat_ids, "attempt": attempt},
+                metadata={"domain": domain, "failing_beat_ids": report.failing_beat_ids, "attempt": attempt},
             )
 
             before_cues = tuned_payload.get("presenter", {}).get("delivery_cues", "")
-            refinement = self.refiner.run(report, self.lessons_path)
+            refinement = self.refiner.run(
+                report,
+                domain=domain,
+                run_id=logger.run_id,
+                lessons_dir=self.lessons_dir,
+            )
+            for dec in refinement["scope_decisions"]:
+                logger.emit(
+                    agent_role="RefinerAgent",
+                    stage="classify_scope",
+                    event="scope_classified",
+                    status="ok",
+                    metadata=dec,
+                )
+
             for lid in refinement["lesson_ids_updated"]:
                 if lid not in learned:
                     learned.append(lid)
 
             tuned_payload, manifest = self.planner.run(
-                tuned_payload, load_active_lessons(self.lessons_path)
+                tuned_payload,
+                load_scoped_lessons(domain, lessons_dir=self.lessons_dir),
             )
             after_cues = tuned_payload.get("presenter", {}).get("delivery_cues", "")
             logger.record_refiner_diff(
                 lesson_applied=refinement["lesson_ids_updated"],
-                prompt_override_diff={"before": before_cues, "after": after_cues},
+                prompt_override_diff={
+                    "domain": domain,
+                    "before": before_cues,
+                    "after": after_cues,
+                    "scope_decisions": refinement["scope_decisions"],
+                },
                 failing_beat_ids=report.failing_beat_ids,
             )
 
@@ -281,10 +350,11 @@ class SwarmRunner:
                     event="escalated",
                     status="error",
                     error="circuit_breaker_tripped",
-                    metadata={"escalated_beat_ids": escalated or report.failing_beat_ids},
+                    metadata={"domain": domain, "escalated_beat_ids": escalated or report.failing_beat_ids},
                 )
                 return SwarmRunResult(
                     job_id=manifest.job_id,
+                    domain=domain,
                     run_id=logger.run_id,
                     status="escalated",
                     attempts=attempt,

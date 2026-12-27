@@ -1,0 +1,65 @@
+{
+  "schema": "qa_lessons_scoped.v1",
+  "scope": "domain",
+  "domain": "investor_academy",
+  "target_layer": "domain_profile",
+  "lessons": [
+    {
+      "id": "domain-ia-brand-hygiene",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "brand_hygiene",
+      "reason": "Legacy internal codename TradeTalk must always be sanitized to StockMarketBench in spoken scripts and cards.",
+      "classification_rationale": "Brand naming hygiene is specific to Investor Academy / StockMarketBench content.",
+      "target_component": "engine/planner.py",
+      "fix_action": "enforce_brand_replacements_map",
+      "patch": {
+        "enforce_brand_replacements": {
+          "TradeTalk": "StockMarketBench"
+        }
+      },
+      "prompt_append": "refer exclusively to StockMarketBench",
+      "status": "active",
+      "evidence_run_id": "ep-101-pilot",
+      "hits": 1
+    },
+    {
+      "id": "domain-ia-zero-bgm",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "bgm_floor_detected",
+      "reason": "Mayer Coherence Principle: keep Investor Academy audio 100% clean speech so nothing competes with formulas and financial metrics.",
+      "classification_rationale": "Zero-BGM instructional pedagogy is a domain profile preference for Investor Academy lessons.",
+      "target_component": "qa/gates.py",
+      "fix_action": "enforce_zero_bgm_floor",
+      "patch": {
+        "background_music": false
+      },
+      "prompt_append": "zero background music, zero ambient noise, zero sound effects",
+      "status": "active",
+      "evidence_run_id": "ep-101-pilot",
+      "hits": 1
+    },
+    {
+      "id": "domain-ia-caption-safe-pip",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "pip_caption_clearance",
+      "reason": "Bottom-right 264px circular PiP must leave 14% bottom margin clear for closed captions and formulas.",
+      "classification_rationale": "PiP sizing and caption clearance mirror Investor Academy visual design standards.",
+      "target_component": "studio/src/EpisodeTimeline.tsx",
+      "fix_action": "enforce_pip_caption_clearance",
+      "patch": {
+        "pip_diameter_px": 264,
+        "caption_safe_pct": 14
+      },
+      "prompt_append": "",
+      "status": "active",
+      "evidence_run_id": "ep-101-pilot",
+      "hits": 1
+    }
+  ]
+}

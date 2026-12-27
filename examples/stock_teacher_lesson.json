@@ -70,5 +70,6 @@
     ],
     "qa_contact_sheet": true,
     "callback_webhook": null
-  }
+  },
+  "domain": "investor_academy"
 }

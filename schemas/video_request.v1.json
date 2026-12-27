@@ -348,6 +348,11 @@
           "default": null
         }
       }
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{2,64}$",
+      "default": "investor_academy"
     }
   }
 }

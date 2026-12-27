@@ -48,7 +48,7 @@ class LoggingTests(unittest.TestCase):
                 beat_id="ep-101_002",
             )
             logger.record_refiner_diff(
-                lesson_applied=["learned-audio_pop_click"],
+                lesson_applied=["generic-audio_pop_click"],
                 prompt_override_diff={"before": "calm", "after": "calm; micro-pause"},
                 failing_beat_ids=["ep-101_002"],
             )
@@ -85,8 +85,6 @@ class LoggingTests(unittest.TestCase):
     def test_swarm_writes_plan_qa_events_and_retries(self) -> None:
         payload = load_json(EXAMPLE)
         with tempfile.TemporaryDirectory() as tmp:
-            lessons_file = Path(tmp) / "lessons.json"
-            lessons_file.write_text(json.dumps({"schema": "qa_lessons.v1", "lessons": []}), encoding="utf-8")
             runs_dir = Path(tmp) / "runs"
 
             def provider(manifest, attempt: int):
@@ -111,7 +109,7 @@ class LoggingTests(unittest.TestCase):
             runner = SwarmRunner(
                 jobs_dir=Path(tmp) / "jobs",
                 runs_dir=runs_dir,
-                lessons_path=lessons_file,
+                lessons_dir=Path(tmp) / "qa",
                 sample_provider=provider,
             )
             res = runner.run(payload, dry_run=True, run_id="run-swarm-dbg")

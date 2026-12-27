@@ -3,70 +3,285 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import re
 from typing import Any
 
-LESSONS_PATH = Path(__file__).resolve().parent / "lessons.json"
+QA_DIR = Path(__file__).resolve().parent
+LESSONS_PATH = QA_DIR / "lessons.json"
+GENERIC_LESSONS_PATH = QA_DIR / "lessons_generic.json"
+DOMAIN_LESSONS_DIR = QA_DIR / "lessons_domains"
+
+GENERIC_CATEGORIES = {
+    "av_sync_or_cfr_mismatch",
+    "audio_pop_click",
+    "insufficient_silence_pad",
+    "freeze_or_black_frame",
+    "luma_color_jump",
+    "loudness_drift",
+    "crossfade_curve",
+    "policy_or_ref_block",
+}
+
+DOMAIN_CATEGORIES = {
+    "brand_hygiene",
+    "finance_chart_density",
+    "pip_caption_clearance",
+    "domain_wpm_cadence",
+    "bgm_floor_detected",
+}
+
+_DOMAIN_KEYWORDS = (
+    "stockmarketbench",
+    "tradetalk",
+    "investor academy",
+    "investor_academy",
+    "formula",
+    "financial",
+    "finance",
+    "ticker",
+    "balance sheet",
+    "chart label",
+    "brand leak",
+    "forbidden term",
+    "caption clearance",
+    "curriculum",
+    "coherence principle",
+    "mentor tone",
+)
 
 # Deterministic category -> fix rules used by RefinerAgent
 FIX_RULES: dict[str, dict[str, Any]] = {
     "luma_color_jump": {
-        "action": "lock_beat1_anchor_and_broadcast_cut",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "lock_beat1_anchor_and_broadcast_cut",
         "patch": {"seam_mode": "broadcast_cut"},
         "prompt_append": "exact same studio background, lighting, exposure, and wardrobe as IntroStudioAnchor",
     },
     "freeze_or_black_frame": {
-        "action": "trim_boundary_frames_and_force_cfr",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "trim_boundary_frames_and_force_cfr",
         "patch": {"force_cfr_fps": 30},
         "prompt_append": "continuous natural motion from first frame to final micro-pause, zero black frames",
     },
     "audio_pop_click": {
-        "action": "zero_overlap_pcm_breath_padding",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "zero_overlap_pcm_breath_padding",
         "patch": {"min_lead_pad_sec": 0.10, "min_tail_pad_sec": 0.24},
         "prompt_append": "clean vocal tail ending on a 0.4-second silent micro-pause",
     },
     "insufficient_silence_pad": {
-        "action": "expand_silence_padding_bounds",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "expand_silence_padding_bounds",
         "patch": {"min_lead_pad_sec": 0.12, "min_tail_pad_sec": 0.24},
         "prompt_append": "gentle pause before speaking and 0.4-second pause after final word",
     },
     "loudness_drift": {
-        "action": "enforce_two_pass_linear_loudnorm",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "enforce_two_pass_linear_loudnorm",
         "patch": {"loudness_lufs": -16.0, "true_peak_dbtp": -1.5},
         "prompt_append": "steady microphone distance and consistent vocal volume",
     },
     "bgm_floor_detected": {
-        "action": "enforce_zero_bgm_floor",
+        "target_component": "qa/gates.py",
+        "fix_action": "enforce_zero_bgm_floor",
         "patch": {"background_music": False},
         "prompt_append": "zero background music, zero ambient noise, zero sound effects",
     },
     "av_sync_or_cfr_mismatch": {
-        "action": "normalize_cfr_settb_48khz",
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "normalize_cfr_settb_48khz",
         "patch": {"video_timebase": "1/30000", "sample_rate_hz": 48000},
         "prompt_append": "",
     },
+    "crossfade_curve": {
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "switch_to_equal_power_qsin_or_pcm_pad",
+        "patch": {"seam_mode": "broadcast_cut"},
+        "prompt_append": "",
+    },
+    "policy_or_ref_block": {
+        "target_component": "adapters/avatar/flow_browser_pool.py",
+        "fix_action": "strip_demographic_terms_and_use_image_anchor",
+        "patch": {"aistudio_image_only": True},
+        "prompt_append": "clean framing, neutral studio lighting",
+    },
     "word_count_overflow": {
-        "action": "tighten_beat_word_cap",
+        "target_component": "engine/planner.py",
+        "fix_action": "tighten_beat_word_cap",
         "patch": {"max_beat_words": 34},
         "prompt_append": "calm unhurried 145 WPM cadence",
+    },
+    "brand_hygiene": {
+        "target_component": "engine/planner.py",
+        "fix_action": "enforce_brand_replacements_map",
+        "patch": {"enforce_brand_replacements": True},
+        "prompt_append": "refer exclusively to the approved public platform brand",
+    },
+    "finance_chart_density": {
+        "target_component": "studio/src/EpisodeTimeline.tsx",
+        "fix_action": "limit_card_labels_to_5_to_8_words",
+        "patch": {"max_label_words": 8},
+        "prompt_append": "",
+    },
+    "pip_caption_clearance": {
+        "target_component": "studio/src/EpisodeTimeline.tsx",
+        "fix_action": "enforce_pip_caption_clearance",
+        "patch": {"pip_diameter_px": 264, "caption_safe_pct": 14},
+        "prompt_append": "",
+    },
+    "domain_wpm_cadence": {
+        "target_component": "engine/planner.py",
+        "fix_action": "clamp_domain_wpm_cadence",
+        "patch": {"target_wpm": 145},
+        "prompt_append": "calm measured 145 WPM mentor tone",
     },
 }
 
 
-def load_lessons(path: str | Path = LESSONS_PATH) -> dict[str, Any]:
+def sanitize_domain_name(domain: str | None) -> str:
+    raw = (domain or "general").strip().lower()
+    cleaned = re.sub(r"[^a-z0-9_-]", "_", raw)
+    return cleaned or "general"
+
+
+def get_request_domain(payload: dict[str, Any]) -> str:
+    explicit = payload.get("domain")
+    if isinstance(explicit, str) and explicit.strip():
+        return sanitize_domain_name(explicit)
+    title = str((payload.get("content") or {}).get("title", "")).lower()
+    job_id = str(payload.get("job_id", "")).lower()
+    if any(k in title or k in job_id for k in ("stockmarketbench", "investor academy", "ep-1", "ep-2", "ep-3", "ep-4")):
+        return "investor_academy"
+    return "general"
+
+
+def classify_lesson_scope(category: str, reason: str, domain: str) -> dict[str, Any]:
+    """Route a QA finding to generic engine vs. domain-specific profile based on category & reason."""
+    cat = (category or "").strip()
+    reason_l = (reason or "").lower()
+    rule = FIX_RULES.get(cat, {})
+    target_component = str(rule.get("target_component", "engine/orchestrator.py"))
+    dom = sanitize_domain_name(domain)
+
+    # Explicit domain keywords override generic classification when issue is content/brand/pedagogy tied
+    matched_kw = [kw for kw in _DOMAIN_KEYWORDS if kw in reason_l]
+    if cat in DOMAIN_CATEGORIES:
+        return {
+            "scope": "domain",
+            "domain": dom,
+            "target_layer": "domain_profile",
+            "target_component": target_component,
+            "classification_rationale": f"Category '{cat}' is a domain-profile rule scoped to '{dom}'.",
+        }
+    if matched_kw and cat not in {"av_sync_or_cfr_mismatch", "freeze_or_black_frame", "audio_pop_click"}:
+        return {
+            "scope": "domain",
+            "domain": dom,
+            "target_layer": "domain_profile",
+            "target_component": target_component,
+            "classification_rationale": f"Reason matched domain keyword(s) {matched_kw[:3]}; scoped to '{dom}'.",
+        }
+    if cat in GENERIC_CATEGORIES:
+        return {
+            "scope": "generic",
+            "domain": None,
+            "target_layer": "generic_engine",
+            "target_component": target_component,
+            "classification_rationale": f"Category '{cat}' is a pipeline/media/sync issue that applies to all domains.",
+        }
+    return {
+        "scope": "domain",
+        "domain": dom,
+        "target_layer": "domain_profile",
+        "target_component": target_component,
+        "classification_rationale": f"Unclassified category '{cat}' defaults safely to domain '{dom}' to prevent cross-domain leakage.",
+    }
+
+
+def _store_paths(lessons_dir: str | Path | None = None) -> tuple[Path, Path, Path]:
+    base = Path(lessons_dir) if lessons_dir is not None else QA_DIR
+    return base / "lessons.json", base / "lessons_generic.json", base / "lessons_domains"
+
+
+def _read_store(path: Path, default_meta: dict[str, Any]) -> dict[str, Any]:
+    if not path.exists():
+        return {**default_meta, "lessons": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_store(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def load_scoped_lessons(
+    domain: str,
+    *,
+    lessons_dir: str | Path | None = None,
+    include_generic: bool = True,
+) -> list[dict[str, Any]]:
+    """Load active generic lessons + ONLY active lessons matching `domain`."""
+    _, generic_path, domains_dir = _store_paths(lessons_dir)
+    dom = sanitize_domain_name(domain)
+    out: list[dict[str, Any]] = []
+    if include_generic:
+        gen_data = _read_store(
+            generic_path,
+            {"schema": "qa_lessons_scoped.v1", "scope": "generic", "domain": None, "target_layer": "generic_engine"},
+        )
+        for lesson in gen_data.get("lessons", []):
+            if lesson.get("status", "active") == "active" and lesson.get("active", True):
+                out.append(lesson)
+
+    dom_path = domains_dir / f"{dom}.json"
+    if dom_path.exists():
+        dom_data = _read_store(
+            dom_path,
+            {"schema": "qa_lessons_scoped.v1", "scope": "domain", "domain": dom, "target_layer": "domain_profile"},
+        )
+        for lesson in dom_data.get("lessons", []):
+            if (
+                lesson.get("status", "active") == "active"
+                and lesson.get("active", True)
+                and lesson.get("domain") in {dom, None}
+            ):
+                out.append(lesson)
+    return out
+
+
+def list_lessons_view(
+    *,
+    domain: str | None = None,
+    lessons_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    _, generic_path, domains_dir = _store_paths(lessons_dir)
+    gen = _read_store(
+        generic_path,
+        {"schema": "qa_lessons_scoped.v1", "scope": "generic", "domain": None, "target_layer": "generic_engine"},
+    ).get("lessons", [])
+    domains: dict[str, list[dict[str, Any]]] = {}
+    if domain:
+        dom = sanitize_domain_name(domain)
+        dp = domains_dir / f"{dom}.json"
+        if dp.exists():
+            domains[dom] = _read_store(dp, {"schema": "qa_lessons_scoped.v1", "scope": "domain", "domain": dom}).get("lessons", [])
+        else:
+            domains[dom] = []
+    elif domains_dir.exists():
+        for dp in sorted(domains_dir.glob("*.json")):
+            domains[dp.stem] = _read_store(dp, {"schema": "qa_lessons_scoped.v1", "scope": "domain", "domain": dp.stem}).get("lessons", [])
+    return {"generic": gen, "domains": domains}
+
+
+def load_active_lessons(path: str | Path = LESSONS_PATH, *, domain: str | None = None) -> list[dict[str, Any]]:
+    """Backward-compatible loader. Supports index files, scoped dirs, or legacy single-file stores."""
     p = Path(path)
     if not p.exists():
-        return {"schema": "qa_lessons.v1", "lessons": []}
-    return json.loads(p.read_text(encoding="utf-8"))
-
-
-def save_lessons(data: dict[str, Any], path: str | Path = LESSONS_PATH) -> None:
-    p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-
-
-def load_active_lessons(path: str | Path = LESSONS_PATH) -> list[dict[str, Any]]:
-    return [l for l in load_lessons(path).get("lessons", []) if l.get("active", True)]
+        return []
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if data.get("schema") == "qa_lessons_index.v1":
+        return load_scoped_lessons(domain or "investor_academy", lessons_dir=p.parent)
+    return [l for l in data.get("lessons", []) if l.get("status", "active") == "active" and l.get("active", True)]
 
 
 def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, Any]]) -> dict[str, Any]:
@@ -74,6 +289,8 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
     updated = copy.deepcopy(payload)
     constraints = updated.setdefault("constraints", {})
     presenter = updated.setdefault("presenter", {})
+    taste = updated.setdefault("taste", {})
+    pip = taste.setdefault("pip", {})
     existing_cues = str(presenter.get("delivery_cues", "")).strip()
     cue_parts = [p.strip() for p in existing_cues.split(";") if p.strip()]
 
@@ -87,6 +304,10 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
             constraints["loudness_lufs"] = patch["loudness_lufs"]
         if "true_peak_dbtp" in patch:
             constraints["true_peak_dbtp"] = patch["true_peak_dbtp"]
+        if "pip_diameter_px" in patch:
+            pip["diameter_px"] = patch["pip_diameter_px"]
+        if "caption_safe_pct" in patch:
+            pip["caption_safe_pct"] = patch["caption_safe_pct"]
 
         append = str(lesson.get("prompt_append", "")).strip()
         if append and append not in existing_cues and append not in cue_parts:
@@ -97,57 +318,128 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
     return updated
 
 
+def _update_index_file(index_path: Path, domain: str | None) -> None:
+    idx = _read_store(
+        index_path,
+        {
+            "schema": "qa_lessons_index.v1",
+            "generic_store": "qa/lessons_generic.json",
+            "domain_stores": {},
+        },
+    )
+    if domain:
+        idx.setdefault("domain_stores", {})[domain] = f"qa/lessons_domains/{domain}.json"
+    _write_store(index_path, idx)
+
+
 def refine_from_report(
     qa_report: dict[str, Any],
+    *,
+    domain: str = "investor_academy",
+    run_id: str | None = None,
     lessons_path: str | Path = LESSONS_PATH,
+    lessons_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Map QA findings to deterministic fixes and persist newly learned lessons."""
-    store = load_lessons(lessons_path)
-    existing_by_cat: dict[str, dict[str, Any]] = {
-        l["category"]: l for l in store.get("lessons", []) if "category" in l
-    }
+    """Classify each QA error into generic vs. domain scope and persist in the right store."""
+    if lessons_dir is not None:
+        base_dir = Path(lessons_dir)
+    else:
+        lp = Path(lessons_path)
+        base_dir = lp.parent if lp.name == "lessons.json" else lp.parent
 
-    findings = qa_report.get("findings") or []
+    index_path, generic_path, domains_dir = _store_paths(base_dir)
+    dom = sanitize_domain_name(domain)
     job_id = str(qa_report.get("job_id", "unknown"))
+    evidence_run_id = run_id or job_id
+    findings = qa_report.get("findings") or []
+
     applied_fixes: list[dict[str, Any]] = []
     added_or_updated: list[str] = []
-
+    scope_decisions: list[dict[str, Any]] = []
     seen_categories: set[str] = set()
+
     for f in findings:
         if f.get("severity") != "error":
             continue
         cat = str(f.get("category", ""))
-        if cat not in FIX_RULES or cat in seen_categories:
+        if not cat or cat in seen_categories:
             continue
         seen_categories.add(cat)
-        rule = FIX_RULES[cat]
-        applied_fixes.append({"category": cat, **rule})
+        reason = str(f.get("detail", "") or f.get("reason", ""))
+        decision = classify_lesson_scope(cat, reason, dom)
+        rule = FIX_RULES.get(
+            cat,
+            {
+                "target_component": decision["target_component"],
+                "fix_action": "manual_review_required",
+                "patch": {},
+                "prompt_append": "",
+            },
+        )
+        scope_decisions.append({"issue_category": cat, "reason": reason, **decision})
+        applied_fixes.append({"category": cat, **decision, **rule})
 
-        if cat in existing_by_cat:
-            existing_by_cat[cat]["hits"] = int(existing_by_cat[cat].get("hits", 1)) + 1
-            existing_by_cat[cat]["source_job"] = job_id
-            added_or_updated.append(existing_by_cat[cat]["id"])
+        if decision["scope"] == "generic":
+            store_path = generic_path
+            store_meta = {
+                "schema": "qa_lessons_scoped.v1",
+                "scope": "generic",
+                "domain": None,
+                "target_layer": "generic_engine",
+            }
+            lesson_id = f"generic-{cat}"
+            lesson_domain = None
         else:
-            lesson_id = f"learned-{cat}"
+            store_path = domains_dir / f"{dom}.json"
+            store_meta = {
+                "schema": "qa_lessons_scoped.v1",
+                "scope": "domain",
+                "domain": dom,
+                "target_layer": "domain_profile",
+            }
+            lesson_id = f"domain-{dom}-{cat}"
+            lesson_domain = dom
+
+        store = _read_store(store_path, store_meta)
+        existing = next(
+            (l for l in store.get("lessons", []) if l.get("issue_category") == cat or l.get("category") == cat),
+            None,
+        )
+        if existing is not None:
+            existing["hits"] = int(existing.get("hits", 1)) + 1
+            existing["evidence_run_id"] = evidence_run_id
+            existing["reason"] = reason or existing.get("reason", "")
+            existing["classification_rationale"] = decision["classification_rationale"]
+            added_or_updated.append(str(existing["id"]))
+        else:
             new_lesson = {
                 "id": lesson_id,
-                "category": cat,
-                "action": rule["action"],
+                "scope": decision["scope"],
+                "domain": lesson_domain,
+                "target_layer": decision["target_layer"],
+                "issue_category": cat,
+                "reason": reason,
+                "classification_rationale": decision["classification_rationale"],
+                "target_component": decision["target_component"],
+                "fix_action": rule["fix_action"],
                 "patch": rule["patch"],
                 "prompt_append": rule["prompt_append"],
-                "source_job": job_id,
+                "status": "active",
+                "evidence_run_id": evidence_run_id,
                 "hits": 1,
-                "active": True,
-                "note": f"Auto-recorded from QA failure in {job_id}: {f.get('detail', '')}",
             }
             store.setdefault("lessons", []).append(new_lesson)
-            existing_by_cat[cat] = new_lesson
             added_or_updated.append(lesson_id)
 
-    save_lessons(store, lessons_path)
+        _write_store(store_path, store)
+        if decision["scope"] == "domain":
+            _update_index_file(index_path, dom)
+
     return {
         "job_id": job_id,
+        "domain": dom,
         "applied_fixes": applied_fixes,
         "lesson_ids_updated": added_or_updated,
+        "scope_decisions": scope_decisions,
         "failing_beat_ids": qa_report.get("failing_beat_ids", []),
     }
