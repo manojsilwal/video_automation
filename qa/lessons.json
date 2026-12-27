@@ -1,0 +1,45 @@
+{
+  "schema": "qa_lessons.v1",
+  "lessons": [
+    {
+      "id": "baseline-seam-broadcast-cut",
+      "category": "luma_color_jump",
+      "action": "use_broadcast_cut_1.00x_to_1.07x",
+      "patch": {
+        "seam_mode": "broadcast_cut"
+      },
+      "prompt_append": "exact same studio background, lighting, and wardrobe as IntroStudioAnchor; locked tripod",
+      "source_job": "ep-101-pilot",
+      "hits": 1,
+      "active": true,
+      "note": "Optical-flow morphs ghosted glasses on high-delta seams; crisp 1.00x<->1.07x micro-reframe cut resolved it."
+    },
+    {
+      "id": "baseline-zero-overlap-pcm-pad",
+      "category": "audio_pop_click",
+      "action": "zero_overlap_pcm_breath_padding",
+      "patch": {
+        "min_lead_pad_sec": 0.1,
+        "min_tail_pad_sec": 0.24
+      },
+      "prompt_append": "end on a gentle 0.4-second micro-pause looking steadily at the lens",
+      "source_job": "ep-101-pilot",
+      "hits": 1,
+      "active": true,
+      "note": "Avoid FFmpeg adelay+apad+afade silencing edge cases; pad silence in PCM with raised-cosine fades."
+    },
+    {
+      "id": "baseline-aistudio-image-only",
+      "category": "policy_or_ref_block",
+      "action": "strip_demographic_terms_and_use_image_anchor",
+      "patch": {
+        "aistudio_image_only": true
+      },
+      "prompt_append": "clean framing, neutral studio lighting",
+      "source_job": "ep-203-pilot",
+      "hits": 1,
+      "active": true,
+      "note": "Keep AI Studio Web fallback on image-only intro_anchor.png to avoid regional video-upload blocks."
+    }
+  ]
+}

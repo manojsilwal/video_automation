@@ -18,8 +18,9 @@ chrome-profiles/
 *.key
 *.pem
 
-# Generated jobs & media artifacts
+# Generated jobs, logs & media artifacts
 jobs/
+runs/
 *.mp4
 *.mov
 *.wav

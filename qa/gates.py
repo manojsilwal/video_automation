@@ -4,16 +4,19 @@ from typing import Any
 
 from engine.models import BeatManifest, QAGateResult, QAReport
 
+from .watcher import expected_merged_duration
+
 
 def run_qa_gates(
     payload: dict[str, Any],
     manifest: BeatManifest,
     *,
     dry_run: bool = True,
+    xfade_sec: float = 0.0,
 ) -> QAReport:
     gates: list[QAGateResult] = []
     dur = payload["duration"]
-    est = manifest.estimated_total_sec
+    est = expected_merged_duration([b.estimated_sec for b in manifest.beats], xfade_sec=xfade_sec)
 
     gates.append(
         QAGateResult(

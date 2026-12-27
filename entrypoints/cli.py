@@ -2,11 +2,16 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import sys
 
+from engine.logging_utils import format_debug_summary, summarize_run_log
 from engine.orchestrator import run_job
 from engine.planner import build_manifest
+from engine.swarm import SwarmRunner
 from engine.validator import load_json, validate_request
+from qa.refiner import LESSONS_PATH, refine_from_report
+from qa.watcher import synthetic_healthy_samples, watch_boundaries
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,13 +24,48 @@ def main(argv: list[str] | None = None) -> int:
     p_plan = sub.add_parser("plan", help="Emit beat_manifest.json for a request payload")
     p_plan.add_argument("--request", required=True)
 
-    p_run = sub.add_parser("run", help="Execute a job (dry-run by default)")
+    p_run = sub.add_parser("run", help="Execute a single-pass job (dry-run by default)")
     p_run.add_argument("--request", required=True)
     p_run.add_argument("--jobs-dir", default="jobs")
     p_run.add_argument("--live", action="store_true", help="Disable dry-run and invoke real adapters")
     p_run.add_argument("--skip-generate", action="store_true")
 
+    p_swarm = sub.add_parser("swarm-run", help="Run the closed-loop 6-agent swarm pipeline")
+    p_swarm.add_argument("--request", required=True)
+    p_swarm.add_argument("--jobs-dir", default="jobs")
+    p_swarm.add_argument("--runs-dir", default="runs")
+    p_swarm.add_argument("--lessons", default=str(LESSONS_PATH))
+    p_swarm.add_argument("--max-retries", type=int, default=2)
+    p_swarm.add_argument("--verbose", action="store_true")
+    p_swarm.add_argument("--live", action="store_true")
+
+    p_watch = sub.add_parser("qa-watch", help="Audit join boundaries and output qa_report.json")
+    p_watch.add_argument("--request", required=True)
+    p_watch.add_argument("--out", default="")
+
+    p_refine = sub.add_parser("refine", help="Update lessons.json from a qa_report.json file")
+    p_refine.add_argument("--report", required=True)
+    p_refine.add_argument("--lessons", default=str(LESSONS_PATH))
+
+    p_dbg = sub.add_parser("debug-log", help="Inspect structured JSONL logs for a run")
+    p_dbg.add_argument("run_id")
+    p_dbg.add_argument("--runs-dir", default="runs")
+    p_dbg.add_argument("--only-errors", action="store_true")
+    p_dbg.add_argument("--slow-ms", type=float, default=500.0)
+
     args = parser.parse_args(argv)
+
+    if args.command == "debug-log":
+        summary = summarize_run_log(args.run_id, runs_dir=args.runs_dir, slow_ms=args.slow_ms)
+        print(format_debug_summary(summary, only_errors=args.only_errors))
+        return 0
+
+    if args.command == "refine":
+        report = load_json(args.report)
+        out = refine_from_report(report, lessons_path=args.lessons)
+        print(json.dumps(out, indent=2))
+        return 0
+
     payload = load_json(args.request)
 
     if args.command == "validate":
@@ -45,6 +85,35 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(json.dumps(build_manifest(payload).to_dict(), indent=2))
         return 0
+
+    if args.command == "qa-watch":
+        manifest = build_manifest(payload)
+        samples = synthetic_healthy_samples(manifest)
+        report = watch_boundaries(
+            manifest,
+            samples,
+            target_lufs=float(payload["constraints"]["loudness_lufs"]),
+            zero_bgm=(payload["constraints"]["background_music"] is False),
+        )
+        data = report.to_dict()
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(data, indent=2))
+        return 0 if report.passed else 2
+
+    if args.command == "swarm-run":
+        runner = SwarmRunner(
+            jobs_dir=args.jobs_dir,
+            runs_dir=args.runs_dir,
+            lessons_path=args.lessons,
+            max_retries_per_beat=args.max_retries,
+            verbose=args.verbose,
+        )
+        res = runner.run(payload, dry_run=not args.live)
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0 if res.status == "passed" else 2
 
     result = run_job(
         payload,
