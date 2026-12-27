@@ -10,6 +10,7 @@ dist/
 studio/node_modules/
 studio/out/
 studio/.remotion/
+scripts/node_modules/
 
 # Secrets & local browser sessions
 .env
@@ -28,6 +29,11 @@ runs/
 *.webm
 *.png
 !studio/public/.gitkeep
+!avatars/
+!avatars/**/*.mov
+!avatars/**/*.mp4
+!avatars/**/*.wav
+!avatars/**/*.png
 
 # OS
 .DS_Store

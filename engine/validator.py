@@ -76,7 +76,7 @@ def _stdlib_validate(p: dict[str, Any]) -> list[str]:
         errs.append("taste.palette.accent: must be a #RRGGBB hex string")
 
     presenter = p["presenter"]
-    if presenter.get("adapter") not in {"flow_browser_pool", "qwen3_latentsync"}:
+    if presenter.get("adapter") not in {"gemini_web", "flow_browser_pool", "qwen3_latentsync"}:
         errs.append("presenter.adapter: unsupported adapter")
     if presenter.get("auth_mode") not in {"browser_login_only", "local_gpu"}:
         errs.append("presenter.auth_mode: unsupported auth_mode")

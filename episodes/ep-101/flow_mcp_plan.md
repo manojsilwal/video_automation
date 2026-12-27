@@ -7,6 +7,26 @@ Structure (enforced by domain lesson `domain-ia-single-topic-example-live-demo`)
 - **One concrete numerical example**: Oak Street Bakery (`1,000` shares, `$40` price = `$40,000`, `$6,000/yr` FCF × `10` = `$60,000` value = `$60/share`, `$20` gap = `33%` margin of safety; stress test at `$5,000/yr` FCF = `$50/share` = `20%` buffer).
 - **Live demo walkthrough**: Beats `ep-101_015`–`ep-101_020` walk step-by-step on **`stockmarketbench.com`** (ticker search → market price → modeled intrinsic value → margin of safety gap → sensitivity/assumptions stress test → watchlist interpretation).
 
+## Primary Workflow: Gemini Web App (`gemini_web`)
+
+`ep-101` now defaults to the **Gemini Web App** (`https://gemini.google.com/app`, `adapter: "gemini_web"` in `episodes/ep-101/video_request.json`) — zero API keys and zero Google Flow credits. The Google Flow (`flow-mcp`) steps below are kept as a legacy/optional fallback.
+
+```bash
+# 1. One-time manual Chrome login (saves ~/.video-factory/chrome-profiles/gemini-web)
+python3 -m entrypoints.cli gemini-login
+
+# 2. Generate Beat 1 (ep-101_001) using the saved avatar anchor frame (optionally add --ref-video avatars/manoj/motion_ref_3s.mp4)
+node scripts/gemini_web_worker.mjs run-manifest \
+  --manifest jobs/ep-101/beat_manifest.json \
+  --beat ep-101_001 \
+  --ref-image avatars/manoj/anchor_neutral.png
+
+# 3. Or run the full episode live through the CLI
+python3 -m entrypoints.cli run --request episodes/ep-101/video_request.json --live
+```
+
+---
+
 ## 1. Pre-flight check (local Mac Terminal)
 
 ```bash

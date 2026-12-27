@@ -57,12 +57,12 @@
     "pacing": "mayer_progressive_3_to_5s"
   },
   "presenter": {
-    "adapter": "flow_browser_pool",
+    "adapter": "gemini_web",
     "character_ref": "@MentorAvatar",
-    "voice_ref": "saved_flow_voice_ref",
+    "voice_ref": "gemini_web_native_voice",
     "auth_mode": "browser_login_only",
-    "intro_anchor_uri": null,
-    "voice_sample_uri": null,
+    "intro_anchor_uri": "avatars/manoj/anchor_neutral.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
     "delivery_cues": "calm 150 WPM institutional mentor tone, close condenser mic clarity, steady pitch and energy, zero background music, zero sound effects"
   },
   "constraints": {

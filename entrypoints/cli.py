@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
 from engine.logging_utils import format_debug_summary, summarize_run_log
@@ -58,7 +61,36 @@ def main(argv: list[str] | None = None) -> int:
     p_dbg.add_argument("--only-errors", action="store_true")
     p_dbg.add_argument("--slow-ms", type=float, default=500.0)
 
+    p_glogin = sub.add_parser("gemini-login", help="Launch Desktop Chrome to sign into Gemini Web App once")
+    p_glogin.add_argument("--cdp", action="store_true", help="Expose local CDP port (default 9223)")
+
+    p_ginsp = sub.add_parser("gemini-inspect", help="Inspect signed-in Gemini Web App DOM controls")
+    p_ginsp.add_argument("--cdp-port", type=int, default=0)
+    p_ginsp.add_argument("--profile-dir", default="")
+
     args = parser.parse_args(argv)
+
+    repo_root = Path(__file__).resolve().parent.parent
+
+    if args.command == "gemini-login":
+        script = repo_root / "scripts" / "login_gemini_profile.sh"
+        cmd = ["bash", str(script)]
+        if args.cdp:
+            cmd.append("--cdp")
+        return subprocess.run(cmd, check=False).returncode
+
+    if args.command == "gemini-inspect":
+        worker = repo_root / "scripts" / "gemini_web_worker.mjs"
+        node_bin = os.environ.get("VIDEO_AUTO_GEMINI_NODE_BIN", "node")
+        if shutil.which(node_bin) is None:
+            print(f"ERROR: Node runtime not found on PATH ({node_bin!r})", file=sys.stderr)
+            return 1
+        cmd = [node_bin, str(worker), "inspect"]
+        if args.cdp_port:
+            cmd.extend(["--cdp-port", str(args.cdp_port)])
+        if args.profile_dir:
+            cmd.extend(["--profile-dir", args.profile_dir])
+        return subprocess.run(cmd, check=False).returncode
 
     if args.command == "lessons-list":
         print(json.dumps(list_lessons_view(domain=args.domain, lessons_dir=args.lessons_dir), indent=2))

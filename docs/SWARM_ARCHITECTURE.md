@@ -5,7 +5,7 @@
 ## Roles & Handoffs
 
 1. **`PlannerAgent`** — Resolves `domain` from `video_request.v1`, loads active `generic` lessons + *only* matching `domain` lessons, sanitizes brand terms, splits `source_markdown` into self-contained beats, and logs `lesson_applied`.
-2. **`AvatarGeneratorAgent`** — Runs the configured adapter (`flow_browser_pool` or `qwen3_latentsync`) with active prompt guards injected. Reuses cached clips so passing beats are never regenerated.
+2. **`AvatarGeneratorAgent`** — Runs the configured adapter (`gemini_web` default, or legacy `flow_browser_pool` / `qwen3_latentsync`) with active prompt guards injected. Reuses cached clips so passing beats are never regenerated.
 3. **`StageRendererAgent`** — Prepares the continuous Remotion + Three.js render spec (`--gl=angle` on macOS, `--gl=swangle` on Linux, `--concurrency=2`).
 4. **`AssemblerAgent`** — Builds zero-overlap PCM breath-padded audio, two-pass linear EBU R128 loudness (`-16 LUFS` / `-1.5 dBTP`), and adaptive `1.00× ↔ 1.07×` PiP seam plans.
 5. **`QAWatcherAgent`** — Audits join boundaries (`t-0.1s`..`t+0.1s`) for luma/color jumps, freeze/black frames, pop/click spikes, silence pads, loudness variance, zero-BGM floor, CFR `30/1`, and exact duration (`sum(durs) - (N-1)*xfade_d` within `0.05s`).

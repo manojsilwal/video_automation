@@ -16,6 +16,22 @@ python3 -m entrypoints.cli refine --report jobs/qa_report.json
 python3 -m unittest discover -s tests -v
 ```
 
+### Gemini Web App Backend (`gemini_web`, default)
+
+Videos are generated via the signed-in **Gemini Web App** (`https://gemini.google.com/app`) using a persistent Desktop Chrome profile (`~/.video-factory/chrome-profiles/gemini-web`) — zero API keys and zero Google Flow credits. `flow_browser_pool` and `qwen3_latentsync` remain available for backward compatibility.
+
+```bash
+cd scripts && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
+cd ..
+python3 -m entrypoints.cli gemini-login          # sign in once, then Cmd+Q
+python3 -m entrypoints.cli gemini-inspect        # optional DOM check
+node scripts/gemini_web_worker.mjs run-manifest \
+  --manifest jobs/ep-101/beat_manifest.json \
+  --beat ep-101_001 \
+  --ref-image avatars/manoj/anchor_neutral.png
+# Optional: append --ref-video avatars/manoj/motion_ref_3s.mp4
+```
+
 Every `swarm-run` writes `runs/<run_id>/events.jsonl`, `plan.json`, `qa_report.json`, and `refiner_diffs.jsonl` (when fixes apply) with automatic secret/token redaction. See `docs/SWARM_ARCHITECTURE.md` for role handoffs and circuit-breaker retries.
 
 ## Optional Extras

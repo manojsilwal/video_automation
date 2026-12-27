@@ -45,9 +45,9 @@
     "pacing": "mayer_progressive_3_to_5s"
   },
   "presenter": {
-    "adapter": "flow_browser_pool",
+    "adapter": "gemini_web",
     "character_ref": "@MentorAvatar",
-    "voice_ref": "saved_flow_voice_ref",
+    "voice_ref": "gemini_web_native_voice",
     "auth_mode": "browser_login_only",
     "intro_anchor_uri": null,
     "voice_sample_uri": null,

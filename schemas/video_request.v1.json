@@ -214,6 +214,7 @@
         "adapter": {
           "type": "string",
           "enum": [
+            "gemini_web",
             "flow_browser_pool",
             "qwen3_latentsync"
           ]
