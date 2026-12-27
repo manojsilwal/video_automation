@@ -45,14 +45,16 @@ function parseArgs(argv) {
     prompt: "",
     duration: 14,
     aspectRatio: "16:9",
+    model: process.env.VIDEO_AUTO_GEMINI_MODEL || "Neon High",
     refImage: "",
     refVideo: "",
     manifest: "",
+    chat: "",
     beat: "",
     limit: 0,
     profileDir: expandHome(process.env.VIDEO_AUTO_GEMINI_PROFILE_DIR || DEFAULT_PROFILE_DIR),
     cdpPort: Number(process.env.VIDEO_AUTO_GEMINI_CDP_PORT || 0),
-    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 360),
+    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 600),
     headless: false,
     dryRun: false,
   };
@@ -70,9 +72,11 @@ function parseArgs(argv) {
       case "--prompt": args.prompt = next(); break;
       case "--duration": args.duration = Number(next()); break;
       case "--aspect-ratio": args.aspectRatio = next(); break;
+      case "--model": args.model = next(); break;
       case "--ref-image": args.refImage = path.resolve(expandHome(next())); break;
       case "--ref-video": args.refVideo = path.resolve(expandHome(next())); break;
       case "--manifest": args.manifest = path.resolve(expandHome(next())); break;
+      case "--chat": args.chat = next(); break;
       case "--beat": args.beat = next(); break;
       case "--limit": args.limit = Number(next()); break;
       case "--profile-dir": args.profileDir = path.resolve(expandHome(next())); break;
@@ -96,13 +100,15 @@ function printHelp() {
     [
       "Usage:",
       "  node scripts/gemini_web_worker.mjs inspect [--cdp-port 9223] [--profile-dir <dir>]",
-      "  node scripts/gemini_web_worker.mjs generate --out <clip.mp4> --prompt \"<text>\" [--duration 14] [--aspect-ratio 16:9] [--ref-image <img.png>] [--ref-video <ref.mp4>] [--dry-run]",
+      "  node scripts/gemini_web_worker.mjs generate --out <clip.mp4> --prompt \"<text>\" [--duration 14] [--aspect-ratio 16:9] [--model 'Neon High'] [--ref-image <img.png>] [--ref-video <ref.mp4>] [--dry-run]",
+      "  node scripts/gemini_web_worker.mjs fetch-chat --chat \"<title>\" --out <clip.mp4> [--timeout-sec 600]",
       "  node scripts/gemini_web_worker.mjs run-manifest --manifest <beat_manifest.json> [--beat <beat_id>] [--limit <N>] [--ref-image <img.png>] [--dry-run]",
       "",
       "Options:",
       "  --profile-dir <dir>   Persistent Chrome profile dir (default: ~/.video-factory/chrome-profiles/gemini-web)",
+      "  --model <name>        Gemini Web model selector label (default: 'Neon High')",
       "  --cdp-port <port>     Attach to already-running Chrome launched with --remote-debugging-port=<port>",
-      "  --timeout-sec <sec>   Max wait per generated video (default: 360)",
+      "  --timeout-sec <sec>   Max wait per generated video (default: 600)",
       "  --headless            Run Chrome headless (fails immediately if signed out)",
       "  --dry-run             Attach references and fill prompt without clicking Send",
     ].join("\n")
@@ -298,81 +304,161 @@ async function inspectGemini(page, debugDir, headless) {
 }
 
 async function selectGeminiVideoMode(page, debugDir) {
-  // 1) Check if composer video chip is already active
+  // 0) Check if an exact composer video chip is already active
   const activeChip = page
-    .locator(
-      "button:has-text('Create videos'), button:has-text('Create video'), button:has-text('Video'):not(:has-text('YouTube'))"
-    )
+    .locator("button:has-text('Create videos'), button:has-text('Create video')")
     .first();
   if ((await activeChip.count()) > 0 && (await activeChip.isVisible().catch(() => false))) {
     const pressed = await activeChip.getAttribute("aria-pressed").catch(() => null);
     const checked = await activeChip.getAttribute("aria-checked").catch(() => null);
     if (pressed === "true" || checked === "true") {
       log("Gemini Web Video tool already active.");
-      return;
+      return true;
     }
   }
 
-  // 2) Try Composer Tools -> Create videos / Create video / Video menu
+  // 1) Open composer "Upload & tools" / "Tools" menu and look for Create video(s) / Videos
   const toolsBtn = page
     .locator(
-      "button:has-text('Tools'), button[aria-label*='Tools' i], button[aria-label*='Toolbox' i]"
+      "button[aria-label='Upload & tools'], button[aria-label*='Upload & tools' i], button:has-text('Tools'), button[aria-label*='Tools' i]"
     )
     .first();
   if ((await toolsBtn.count()) > 0 && (await toolsBtn.isVisible().catch(() => false))) {
     await toolsBtn.click();
     await page.waitForTimeout(700);
-    const videoOption = page
+    await snap(page, debugDir, "01b_upload_tools_menu");
+
+    const menuItems = await page.evaluate(() => {
+      const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const container =
+        document.querySelector(".cdk-overlay-pane, [role='menu'], [role='listbox']") || document;
+      return Array.from(
+        container.querySelectorAll("[role='menuitem'], [role='menuitemcheckbox'], [role='option'], button, a")
+      )
+        .filter(visible)
+        .map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          role: el.getAttribute("role") || "",
+          text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80),
+          ariaLabel: el.getAttribute("aria-label") || "",
+          disabled: Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true",
+        }))
+        .filter((x) => x.text || x.ariaLabel);
+    });
+    log(`Upload & tools menu items: ${JSON.stringify(menuItems.slice(0, 25))}`);
+
+    const candidates = page.locator(
+      ".cdk-overlay-pane [role='menuitem'], .cdk-overlay-pane [role='menuitemcheckbox'], .cdk-overlay-pane [role='option'], .cdk-overlay-pane button, .cdk-overlay-pane a, [role='menuitem'], [role='menuitemcheckbox'], [role='option']"
+    );
+    const count = await candidates.count();
+    for (let i = 0; i < count; i++) {
+      const item = candidates.nth(i);
+      if (!(await item.isVisible().catch(() => false))) continue;
+      const text = (await item.innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+      const aria = (await item.getAttribute("aria-label").catch(() => "")) || "";
+      const label = `${text} ${aria}`.trim();
+      if (/youtube/i.test(label)) continue;
+      if (/create\s+videos?\b|^videos?$/i.test(text) || /create\s+videos?\b|^videos?$/i.test(aria)) {
+        const isDisabled =
+          (await item.isDisabled().catch(() => false)) ||
+          (await item.getAttribute("aria-disabled").catch(() => "")) === "true";
+        if (isDisabled) {
+          await page.keyboard.press("Escape").catch(() => {});
+          throw new Error(
+            `Gemini Web video option '${label}' is disabled on this account/session.`
+          );
+        }
+        await item.click();
+        log(`Selected video option from Upload & tools: '${label}'`);
+        await page.waitForTimeout(800);
+        return true;
+      }
+    }
+
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForTimeout(300);
+  }
+
+  // 2) Check left sidebar "More options" / "More" menu for a Videos link/item
+  const moreBtn = page
+    .locator("button[aria-label='More options'], button:has-text('More')")
+    .first();
+  if ((await moreBtn.count()) > 0 && (await moreBtn.isVisible().catch(() => false))) {
+    await moreBtn.click();
+    await page.waitForTimeout(700);
+    await snap(page, debugDir, "01c_more_menu");
+
+    const moreItems = await page.evaluate(() => {
+      const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const container =
+        document.querySelector(".cdk-overlay-pane, [role='menu'], [role='listbox']") || document;
+      return Array.from(
+        container.querySelectorAll("[role='menuitem'], [role='menuitemcheckbox'], a, button")
+      )
+        .filter(visible)
+        .map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          href: el.getAttribute("href") || "",
+          text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80),
+          ariaLabel: el.getAttribute("aria-label") || "",
+          disabled: Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true",
+        }))
+        .filter((x) => x.text || x.ariaLabel || x.href);
+    });
+    log(`Sidebar More menu items: ${JSON.stringify(moreItems.slice(0, 25))}`);
+
+    const sidebarVideos = page
       .locator(
-        "[role='menuitemcheckbox']:has-text('Create video'), [role='menuitem']:has-text('Create video'), [role='menuitemcheckbox']:has-text('Video'), [role='menuitem']:has-text('Video'), button:has-text('Create videos'), button:has-text('Create video')"
+        "a[href*='/video'], [role='menuitem']:has-text('Videos'), a:has-text('Videos'), button:has-text('Videos')"
       )
       .first();
-    if ((await videoOption.count()) > 0 && (await videoOption.isVisible().catch(() => false))) {
-      const isDisabled =
-        (await videoOption.isDisabled().catch(() => false)) ||
-        (await videoOption.getAttribute("aria-disabled").catch(() => "")) === "true";
-      if (isDisabled) {
-        await snap(page, debugDir, "01b_video_tool_disabled");
-        await page.keyboard.press("Escape").catch(() => {});
-        throw new Error(
-          "Gemini Web 'Create videos' tool is disabled on this account/session. Verify Google AI plan access in the gemini-web profile."
-        );
+    if ((await sidebarVideos.count()) > 0 && (await sidebarVideos.isVisible().catch(() => false))) {
+      const lockedOrDisabled = await sidebarVideos.evaluate((el) => {
+        const disabled = Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true";
+        const iconText = Array.from(el.querySelectorAll("mat-icon, svg, [aria-label]"))
+          .map((n) => `${n.textContent || ""} ${n.getAttribute("aria-label") || ""}`)
+          .join(" ");
+        return disabled || /\block\b/i.test(iconText);
+      });
+      if (!lockedOrDisabled) {
+        await sidebarVideos.click();
+        log("Opened Gemini Web sidebar 'Videos' view.");
+        await page.waitForTimeout(2000);
+        await snap(page, debugDir, "01d_videos_view");
+        return true;
       }
-      await videoOption.click();
-      log("Selected Tools -> Create videos in Gemini Web.");
-      await page.waitForTimeout(700);
-      return;
+      log("Note: sidebar 'Videos' appears locked/disabled.");
     }
+
     await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForTimeout(300);
   }
 
-  // 3) Try left sidebar "Videos" navigation link/button if unlocked
-  const sidebarVideos = page
-    .locator(
-      "nav a:has-text('Videos'), nav button:has-text('Videos'), aside a:has-text('Videos'), aside button:has-text('Videos'), a:has-text('Videos'), button:has-text('Videos')"
-    )
-    .first();
-  if ((await sidebarVideos.count()) > 0 && (await sidebarVideos.isVisible().catch(() => false))) {
-    const lockedOrDisabled = await sidebarVideos.evaluate((el) => {
-      const disabled = Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true";
-      const iconText = Array.from(el.querySelectorAll("mat-icon, svg, [aria-label]"))
-        .map((n) => `${n.textContent || ""} ${n.getAttribute("aria-label") || ""}`)
-        .join(" ");
-      const hasLock = /\block\b/i.test(iconText);
-      return disabled || hasLock;
-    });
-    if (!lockedOrDisabled) {
-      await sidebarVideos.click();
-      log("Opened Gemini Web sidebar 'Videos' view.");
+  // 3) Fallback: continue with video prompt + attached reference
+  log("Note: no explicit Video mode button was clicked; relying on video prompt + attached reference.");
+  return false;
+}
+
+async function waitForUploadPreview(page, timeoutMs = 8000) {
+  const previewLocator = page.locator(
+    "img[src^='blob:'], img[src^='data:'], button[aria-label*='Remove' i], button[aria-label*='Delete' i]"
+  );
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if ((await previewLocator.count()) > 0) {
       await page.waitForTimeout(1500);
-      return;
+      return true;
     }
-    log("Note: sidebar 'Videos' appears locked/disabled; continuing to fallback check.");
+    await page.waitForTimeout(400);
   }
-
-  // 4) Fallback: continue with video prompt + reference and capture screenshot
-  log("Note: no explicit Video mode toggle found; relying on video prompt + attached reference.");
-  await snap(page, debugDir, "01b_tools_check");
+  await page.waitForTimeout(1500);
+  return false;
 }
 
 async function attachFiles(page, files, debugDir) {
@@ -386,29 +472,46 @@ async function attachFiles(page, files, debugDir) {
   );
 
   for (const filePath of existingFiles) {
-    const directInput = page.locator("input[type='file']").first();
-    if ((await directInput.count()) > 0) {
+    const ext = path.extname(filePath).toLowerCase();
+    const isImage = [".png", ".jpg", ".jpeg", ".webp"].includes(ext);
+    const isVideo = [".mp4", ".mov", ".webm"].includes(ext);
+
+    const preferredSelectors = isImage
+      ? ["input[type='file'][accept*='image']", "input[type='file'][accept*='video']", "input[type='file']"]
+      : isVideo
+        ? ["input[type='file'][accept*='video']", "input[type='file'][accept*='image']", "input[type='file']"]
+        : ["input[type='file']"];
+
+    let attached = false;
+    for (const sel of preferredSelectors) {
+      const input = page.locator(sel).first();
+      if ((await input.count()) === 0) continue;
       try {
-        await directInput.setInputFiles(filePath);
-        log(`Attached via <input type="file">: ${path.basename(filePath)}`);
-        await page.waitForTimeout(2500);
-        continue;
+        await input.setInputFiles(filePath);
+        const sawPreview = await waitForUploadPreview(page, 8000);
+        log(
+          `Attached via ${sel}: ${path.basename(filePath)} (preview=${sawPreview ? "yes" : "unconfirmed"})`
+        );
+        attached = true;
+        break;
       } catch (err) {
-        log(`Direct file input failed (${err.message}); trying '+' upload menu...`);
+        log(`File input '${sel}' failed (${err.message}); trying next...`);
       }
     }
 
+    if (attached) continue;
+
+    // Fallback: click "Upload & tools" -> "Upload files" / "Upload"
     const uploadBtn = page
       .locator(
-        "button[aria-label*='Open upload' i], button[aria-label*='Upload' i], button[aria-label*='Add files' i], button[aria-label*='Add' i], button:has(mat-icon:text-is('add'))"
+        "button[aria-label='Upload & tools'], button[aria-label*='Upload & tools' i], button[aria-label*='Open upload' i], button[aria-label*='Upload' i], button[aria-label*='Add files' i], button[aria-label*='Add' i]"
       )
       .first();
     if ((await uploadBtn.count()) === 0) {
       await snap(page, debugDir, "gemini_upload_btn_missing");
-      throw new Error("Could not locate '+' / Upload button in Gemini Web composer.");
+      throw new Error("Could not locate 'Upload & tools' button in Gemini Web composer.");
     }
 
-    let attached = false;
     try {
       const chooserPromise = page.waitForEvent("filechooser", { timeout: 3500 });
       await uploadBtn.click();
@@ -428,9 +531,9 @@ async function attachFiles(page, files, debugDir) {
         await chooser.setFiles(filePath);
         attached = true;
       } else {
-        const injected = page.locator("input[type='file']").last();
-        if ((await injected.count()) > 0) {
-          await injected.setInputFiles(filePath);
+        const fallbackInput = page.locator("input[type='file'][accept*='image']").first();
+        if ((await fallbackInput.count()) > 0) {
+          await fallbackInput.setInputFiles(filePath);
           attached = true;
         }
       }
@@ -441,17 +544,17 @@ async function attachFiles(page, files, debugDir) {
       throw new Error(`Failed to attach reference file: ${filePath}`);
     }
 
-    log(`Uploaded ${path.basename(filePath)}; waiting for preview...`);
-    await page.waitForTimeout(3000);
+    const sawPreview = await waitForUploadPreview(page, 8000);
+    log(`Uploaded ${path.basename(filePath)} (preview=${sawPreview ? "yes" : "unconfirmed"})`);
   }
 }
 
 async function fillPromptAndSend(page, promptText, debugDir, dryRun) {
   const promptBox = page
     .locator(
-      "rich-textarea [contenteditable='true'], div.ql-editor[contenteditable='true'], [role='textbox'][contenteditable='true'], textarea"
+      "div[role='textbox'][aria-label*='prompt' i], rich-textarea .ql-editor[contenteditable='true'], [role='textbox'][contenteditable='true']:not(.ql-clipboard), textarea"
     )
-    .last();
+    .first();
 
   await promptBox.waitFor({ state: "visible", timeout: 20000 });
   await promptBox.click();
@@ -469,8 +572,7 @@ async function fillPromptAndSend(page, promptText, debugDir, dryRun) {
   }
 
   const sendSelectors = [
-    "button[aria-label*='Send message' i]:not([disabled])",
-    "button[aria-label='Send' i]:not([disabled])",
+    "button[aria-label*='Send' i]:not([disabled])",
     "button.send-button:not([disabled])",
     "button:has(mat-icon:text-is('send')):not([disabled])",
     "button[aria-label*='Submit' i]:not([disabled])",
@@ -492,33 +594,181 @@ async function fillPromptAndSend(page, promptText, debugDir, dryRun) {
   await page.waitForTimeout(2000);
 }
 
+async function collectVisibleVideos(page) {
+  return page.evaluate(() => {
+    const results = [];
+    const visit = (root) => {
+      for (const v of root.querySelectorAll("video")) {
+        const src = v.currentSrc || v.src || v.querySelector("source")?.src || "";
+        const rect = v.getBoundingClientRect();
+        results.push({
+          src,
+          readyState: v.readyState,
+          duration: Number.isFinite(v.duration) ? v.duration : 0,
+          visible: rect.width > 120 && rect.height > 80,
+          inZeroState: Boolean(v.closest("[class*='zero-state' i], [class*='starter' i]")),
+        });
+      }
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) visit(el.shadowRoot);
+      }
+    };
+    visit(document);
+    return results;
+  });
+}
+
+async function downloadVideoToPath(page, context, targetPath, generatedSrc, downloadBtnLocator) {
+  ensureDir(path.dirname(targetPath));
+
+  const videoEl = page.locator("video").last();
+  if ((await videoEl.count()) > 0) {
+    await videoEl.scrollIntoViewIfNeeded().catch(() => {});
+    await videoEl.hover().catch(() => {});
+    await page.waitForTimeout(500);
+  }
+
+  // Fallback 1: Download button
+  const dlBtn = downloadBtnLocator.last();
+  if ((await dlBtn.count()) > 0) {
+    try {
+      await dlBtn.scrollIntoViewIfNeeded().catch(() => {});
+      const dlPromise = page.waitForEvent("download", { timeout: 25000 });
+      await dlBtn.click({ force: true });
+      const download = await dlPromise;
+      await download.saveAs(targetPath);
+      log(`Saved video via Download button -> ${targetPath}`);
+      return;
+    } catch (err) {
+      log(`Download button fallback (${err.message}); trying HTTP fetch...`);
+    }
+  }
+
+  // Fallback 2: Authenticated HTTP fetch
+  if (/^https?:/i.test(generatedSrc)) {
+    const resp = await context.request.get(generatedSrc);
+    if (resp.ok()) {
+      const buf = await resp.body();
+      fs.writeFileSync(targetPath, buf);
+      log(`Saved video via HTTP fetch (${buf.length} bytes) -> ${targetPath}`);
+      return;
+    }
+  }
+
+  // Fallback 3: In-page blob/data fetch
+  if (generatedSrc) {
+    const base64Data = await page.evaluate(async (url) => {
+      const r = await fetch(url);
+      const blob = await r.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }, generatedSrc);
+    if (base64Data) {
+      const buf = Buffer.from(base64Data, "base64");
+      fs.writeFileSync(targetPath, buf);
+      log(`Saved video via in-page blob fetch (${buf.length} bytes) -> ${targetPath}`);
+      return;
+    }
+  }
+
+  throw new Error(`Could not download generated video to ${targetPath}`);
+}
+
+async function fetchVideoFromChat(page, context, chatTitle, targetPath, timeoutSec, debugDir, headless) {
+  log(`Opening Gemini Web: ${GEMINI_APP_URL}`);
+  await page.goto(GEMINI_APP_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(4000);
+  await assertSignedIn(page, debugDir, headless);
+
+  const chatLink = page.locator(`a:has-text('${chatTitle.replace(/'/g, "\\'")}')`).first();
+  if ((await chatLink.count()) === 0 || !(await chatLink.isVisible().catch(() => false))) {
+    await snap(page, debugDir, "01_chat_not_found");
+    throw new Error(`Could not find sidebar chat matching '${chatTitle}'.`);
+  }
+  await chatLink.click();
+  await page.waitForTimeout(3000);
+  await snap(page, debugDir, "01_chat_opened");
+
+  const isZeroStateSample = (src) => /zero-state/i.test(src || "");
+  const downloadBtnLocator = page.locator(
+    "button[aria-label*='Download' i], a[download], a[aria-label*='Download' i], button:has(mat-icon:text-is('download')), button:has(span:text-is('download'))"
+  );
+
+  const checkVideoReady = async () => {
+    const videos = await collectVisibleVideos(page);
+    const v = videos.find((item) => item.src && !item.inZeroState && !isZeroStateSample(item.src));
+    if (v) return { ready: true, src: v.src, via: "video_tag" };
+    const dlCount = await downloadBtnLocator.count();
+    if (dlCount > 0 && (await downloadBtnLocator.last().isVisible().catch(() => false))) {
+      return { ready: true, src: "", via: "download_button" };
+    }
+    return { ready: false, src: "", via: "" };
+  };
+
+  const isStillGenerating = async () => {
+    const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
+    if ((await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false))) return true;
+    return page.evaluate(() => /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || ""));
+  };
+
+  const readAssistantText = async () =>
+    page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll("model-response, message-content, [data-test-id*='model' i], .response-container"));
+      const txt = nodes.map((n) => (n.innerText || "").trim()).filter(Boolean).join("\n---\n");
+      return txt || (document.body.innerText || "").slice(-1500);
+    });
+
+  let state = await checkVideoReady();
+  const startMs = Date.now();
+  const deadlineMs = startMs + timeoutSec * 1000;
+  let lastLogSec = -15;
+
+  while (!state.ready) {
+    const generating = await isStillGenerating();
+    if (!generating) {
+      await snap(page, debugDir, "02_chat_response");
+      const text = await readAssistantText();
+      throw new Error(`Chat '${chatTitle}' has stopped generating with NO video found. Last response:\n${text}`);
+    }
+    const elapsedSec = Math.floor((Date.now() - startMs) / 1000);
+    if (elapsedSec >= timeoutSec) {
+      await snap(page, debugDir, "02_chat_timeout");
+      throw new Error(`Timed out after ${timeoutSec}s waiting for chat '${chatTitle}' to finish generating.`);
+    }
+    if (elapsedSec - lastLogSec >= 15) {
+      log(`  ...still generating in '${chatTitle}' (${elapsedSec}s elapsed)`);
+      lastLogSec = elapsedSec;
+    }
+    await page.waitForTimeout(5000);
+    state = await checkVideoReady();
+  }
+
+  log(`Found ready video in '${chatTitle}' via ${state.via}. Downloading...`);
+  await snap(page, debugDir, "03_video_ready");
+  await downloadVideoToPath(page, context, targetPath, state.src, downloadBtnLocator);
+
+  const stat = fs.statSync(targetPath);
+  if (stat.size < 10_000) {
+    throw new Error(`Downloaded file is too small (${stat.size} bytes): ${targetPath}`);
+  }
+  const probe = probeMedia(targetPath);
+  const durInfo = probe?.format?.duration ? `, ${Number(probe.format.duration).toFixed(2)}s` : "";
+  log(`Verified output: ${targetPath} (${(stat.size / 1024 / 1024).toFixed(2)} MB${durInfo})`);
+}
+
 async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debugDir) {
   const startMs = Date.now();
   const deadlineMs = startMs + timeoutSec * 1000;
   const isZeroStateSample = (src) => /zero-state/i.test(src || "");
 
-  const collectVideos = async () =>
-    page.evaluate(() => {
-      const results = [];
-      const visit = (root) => {
-        for (const v of root.querySelectorAll("video")) {
-          const src = v.currentSrc || v.src || v.querySelector("source")?.src || "";
-          const rect = v.getBoundingClientRect();
-          results.push({
-            src,
-            readyState: v.readyState,
-            duration: Number.isFinite(v.duration) ? v.duration : 0,
-            visible: rect.width > 120 && rect.height > 80,
-            inZeroState: Boolean(v.closest("[class*='zero-state' i], [class*='starter' i]")),
-          });
-        }
-        for (const el of root.querySelectorAll("*")) {
-          if (el.shadowRoot) visit(el.shadowRoot);
-        }
-      };
-      visit(document);
-      return results;
-    });
+  const collectVideos = async () => collectVisibleVideos(page);
 
   const downloadBtnLocator = page.locator(
     "button[aria-label*='Download' i], a[download], a[aria-label*='Download' i], button:has(mat-icon:text-is('download')), button:has(span:text-is('download'))"
@@ -583,66 +833,7 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
   }
 
   await snap(page, debugDir, "03_video_ready");
-  ensureDir(path.dirname(targetPath));
-
-  const videoEl = page.locator("video").last();
-  if ((await videoEl.count()) > 0) {
-    await videoEl.scrollIntoViewIfNeeded().catch(() => {});
-    await videoEl.hover().catch(() => {});
-    await page.waitForTimeout(500);
-  }
-
-  // Fallback 1: Download button
-  const dlBtn = downloadBtnLocator.last();
-  if ((await dlBtn.count()) > 0) {
-    try {
-      await dlBtn.scrollIntoViewIfNeeded().catch(() => {});
-      const dlPromise = page.waitForEvent("download", { timeout: 25000 });
-      await dlBtn.click({ force: true });
-      const download = await dlPromise;
-      await download.saveAs(targetPath);
-      log(`Saved video via Download button -> ${targetPath}`);
-      return;
-    } catch (err) {
-      log(`Download button fallback (${err.message}); trying HTTP fetch...`);
-    }
-  }
-
-  // Fallback 2: Authenticated HTTP fetch
-  if (/^https?:/i.test(generatedSrc)) {
-    const resp = await context.request.get(generatedSrc);
-    if (resp.ok()) {
-      const buf = await resp.body();
-      fs.writeFileSync(targetPath, buf);
-      log(`Saved video via HTTP fetch (${buf.length} bytes) -> ${targetPath}`);
-      return;
-    }
-  }
-
-  // Fallback 3: In-page blob/data fetch
-  if (generatedSrc) {
-    const base64Data = await page.evaluate(async (url) => {
-      const r = await fetch(url);
-      const blob = await r.blob();
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = String(reader.result || "");
-          resolve(res.split(",")[1] || "");
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }, generatedSrc);
-    if (base64Data) {
-      const buf = Buffer.from(base64Data, "base64");
-      fs.writeFileSync(targetPath, buf);
-      log(`Saved video via in-page blob fetch (${buf.length} bytes) -> ${targetPath}`);
-      return;
-    }
-  }
-
-  throw new Error(`Could not download generated video to ${targetPath}`);
+  await downloadVideoToPath(page, context, targetPath, generatedSrc, downloadBtnLocator);
 }
 
 function buildBeatPrompt(beat) {
@@ -666,6 +857,191 @@ function buildBeatPrompt(beat) {
   );
 }
 
+async function findModePicker(page) {
+  const byAria = page.locator("button[aria-label*='mode picker' i]").first();
+  if ((await byAria.count()) > 0 && (await byAria.isVisible().catch(() => false))) {
+    return byAria;
+  }
+  const handle = await page.evaluateHandle(() => {
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const modelRe = /^(helium|neon|carbon|hydrogen|auto|fast|thinking|pro)\b/i;
+    const buttons = Array.from(document.querySelectorAll("button")).filter(visible);
+    const matches = buttons.filter((el) => {
+      const text = (el.innerText || "").replace(/\s+/g, " ").trim();
+      const aria = (el.getAttribute("aria-label") || "").trim();
+      if (/model/i.test(aria) && text.length <= 40) return true;
+      return text.length > 0 && text.length <= 30 && modelRe.test(text);
+    });
+    return matches.length > 0 ? matches[matches.length - 1] : null;
+  });
+  return handle.asElement();
+}
+
+async function selectGeminiModel(page, targetModel, debugDir) {
+  const desired = String(targetModel || "").trim();
+  if (!desired) return true;
+
+  const tokens = desired
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const thinkingTiers = new Set(["high", "medium", "low"]);
+  const thinkingLevel = tokens.find((t) => thinkingTiers.has(t)) || "";
+  const familyTokens = tokens.filter((t) => !thinkingTiers.has(t));
+
+  const matchesTokens = (str, list) => {
+    const norm = String(str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+    return list.every((t) => new RegExp(`\\b${t}\\b`).test(norm));
+  };
+
+  const getPickerLabel = async (el) =>
+    el.evaluate((node) =>
+      `${(node.innerText || "").replace(/\s+/g, " ").trim()} ${node.getAttribute("aria-label") || ""}`.trim()
+    );
+
+  const clickOverlayItem = async (predicate) => {
+    const loc = page.locator(
+      ".cdk-overlay-pane [role='menuitem'], .cdk-overlay-pane [role='menuitemradio'], .cdk-overlay-pane [role='menuitemcheckbox'], .cdk-overlay-pane [role='option'], .cdk-overlay-pane button, [role='menu'] [role='menuitem'], [role='menu'] [role='menuitemradio'], [role='menu'] button, [role='listbox'] [role='option'], [role='radiogroup'] button"
+    );
+    const n = await loc.count();
+    for (let i = 0; i < n; i++) {
+      const item = loc.nth(i);
+      if (!(await item.isVisible().catch(() => false))) continue;
+      const text = (await item.innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+      const aria = (await item.getAttribute("aria-label").catch(() => "")) || "";
+      const label = `${text} ${aria}`.trim();
+      if (!predicate(label, text, aria)) continue;
+      const isDisabled =
+        (await item.isDisabled().catch(() => false)) ||
+        (await item.getAttribute("aria-disabled").catch(() => "")) === "true";
+      if (isDisabled) continue;
+      await item.click();
+      return label;
+    }
+    return null;
+  };
+
+  const readOverlayItems = async () =>
+    page.evaluate(() => {
+      const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const panes = Array.from(
+        document.querySelectorAll(".cdk-overlay-pane, [role='menu'], [role='listbox'], [role='radiogroup']")
+      ).filter(visible);
+      const root = panes.length > 0 ? panes : [document];
+      const out = [];
+      for (const pane of root) {
+        for (const el of pane.querySelectorAll(
+          "[role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], button"
+        )) {
+          if (!visible(el)) continue;
+          const text = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
+          const ariaLabel = (el.getAttribute("aria-label") || "").trim();
+          if (!text && !ariaLabel) continue;
+          out.push({
+            tag: el.tagName.toLowerCase(),
+            role: el.getAttribute("role") || "",
+            text,
+            ariaLabel,
+            disabled: Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true",
+          });
+        }
+      }
+      return out;
+    });
+
+  // Step A: Select model family (e.g., "Neon")
+  let picker = await findModePicker(page);
+  if (!picker) {
+    throw new Error(`Could not locate Gemini Web mode picker button to select '${desired}'.`);
+  }
+  const currentLabel = await getPickerLabel(picker);
+  if (familyTokens.length > 0 && !matchesTokens(currentLabel, familyTokens)) {
+    log(`Current mode picker: '${currentLabel}'. Opening menu to select family '${familyTokens.join(" ")}'...`);
+    await picker.click();
+    await page.waitForTimeout(600);
+    await snap(page, debugDir, "01e_model_menu");
+    const items = await readOverlayItems();
+    log(`Model menu items: ${JSON.stringify(items)}`);
+
+    const familyPicked = await clickOverlayItem(
+      (label, text) =>
+        !/thinking\s+level/i.test(label) && (matchesTokens(label, familyTokens) || matchesTokens(text, familyTokens))
+    );
+    if (!familyPicked) {
+      await page.keyboard.press("Escape").catch(() => {});
+      throw new Error(
+        `Could not find model family '${familyTokens.join(" ")}' in Gemini Web mode picker. Visible items: ${JSON.stringify(items)}`
+      );
+    }
+    log(`Selected model family: '${familyPicked}'`);
+    await page.waitForTimeout(600);
+    await snap(page, debugDir, "01f_model_after_family");
+  } else {
+    log(`Gemini Web model family already matches '${familyTokens.join(" ") || desired}' ('${currentLabel}').`);
+  }
+
+  // Step B: Select Thinking level submenu item (e.g., "High")
+  if (thinkingLevel) {
+    picker = await findModePicker(page);
+    if (!picker) {
+      throw new Error(`Could not re-locate Gemini Web mode picker to set Thinking level '${thinkingLevel}'.`);
+    }
+    await picker.click();
+    await page.waitForTimeout(600);
+
+    const thinkingTrigger = page
+      .locator(
+        ".cdk-overlay-pane [role='menuitem']:has-text('Thinking level'), .cdk-overlay-pane button:has-text('Thinking level'), [role='menu'] :has-text('Thinking level')"
+      )
+      .first();
+    if ((await thinkingTrigger.count()) === 0 || !(await thinkingTrigger.isVisible().catch(() => false))) {
+      await snap(page, debugDir, "01g_thinking_level_menu");
+      await page.keyboard.press("Escape").catch(() => {});
+      throw new Error("Could not find 'Thinking level' submenu item in Gemini Web mode picker.");
+    }
+
+    await thinkingTrigger.hover().catch(() => {});
+    await page.waitForTimeout(300);
+    await thinkingTrigger.click().catch(() => {});
+    await page.waitForTimeout(500);
+    await snap(page, debugDir, "01g_thinking_level_menu");
+
+    const tierRe = new RegExp(`\\b${thinkingLevel}\\b`, "i");
+    const subItems = await readOverlayItems();
+    log(`Thinking level submenu items: ${JSON.stringify(subItems)}`);
+
+    const tierPicked = await clickOverlayItem(
+      (label, text) => !/thinking\s+level/i.test(label) && (tierRe.test(text) || tierRe.test(label))
+    );
+    if (!tierPicked) {
+      await page.keyboard.press("Escape").catch(() => {});
+      throw new Error(
+        `Could not select Thinking level '${thinkingLevel}'. Visible items: ${JSON.stringify(subItems)}`
+      );
+    }
+
+    log(`Selected Thinking level: '${tierPicked}'`);
+    await page.waitForTimeout(500);
+    await snap(page, debugDir, "01h_model_confirmed");
+    // Close menu if still open
+    if ((await page.locator(".cdk-overlay-pane [role='menuitem']").count()) > 0) {
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(200);
+    }
+  }
+  return true;
+}
+
 async function generateOneClip(page, context, opts, debugDir) {
   log(`Opening Gemini Web: ${GEMINI_APP_URL}`);
   await page.goto(GEMINI_APP_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -674,6 +1050,7 @@ async function generateOneClip(page, context, opts, debugDir) {
   await snap(page, debugDir, "01_loaded");
 
   await selectGeminiVideoMode(page, debugDir);
+  await selectGeminiModel(page, opts.model, debugDir);
 
   const refs = [];
   if (opts.refImage && fs.existsSync(opts.refImage)) refs.push(opts.refImage);
@@ -718,12 +1095,16 @@ async function main() {
     if (!args.out || !args.prompt) {
       throw new Error("generate requires --out <path.mp4> and --prompt <text>");
     }
+  } else if (args.command === "fetch-chat") {
+    if (!args.chat || !args.out) {
+      throw new Error("fetch-chat requires --chat <title> and --out <path.mp4>");
+    }
   } else if (args.command === "run-manifest") {
     if (!args.manifest || !fs.existsSync(args.manifest)) {
       throw new Error(`run-manifest requires an existing --manifest file (got: ${args.manifest})`);
     }
   } else if (args.command !== "inspect") {
-    throw new Error(`Unknown command: ${args.command}. Use inspect, generate, or run-manifest.`);
+    throw new Error(`Unknown command: ${args.command}. Use inspect, generate, fetch-chat, or run-manifest.`);
   }
 
   const { context, close } = await openBrowserContext(args);
@@ -737,6 +1118,11 @@ async function main() {
 
     if (args.command === "generate") {
       await generateOneClip(page, context, args, debugDir);
+      return;
+    }
+
+    if (args.command === "fetch-chat") {
+      await fetchVideoFromChat(page, context, args.chat, args.out, args.timeoutSec, debugDir, args.headless);
       return;
     }
 
@@ -780,6 +1166,7 @@ async function main() {
             prompt: buildBeatPrompt(beat),
             duration: beat.estimated_sec || 14,
             aspectRatio: args.aspectRatio,
+            model: args.model,
             refImage,
             refVideo: args.refVideo,
             timeoutSec: args.timeoutSec,

@@ -14,7 +14,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROFILE_DIR = "~/.video-factory/chrome-profiles/gemini-web"
 WORKER_SCRIPT = REPO_ROOT / "scripts" / "gemini_web_worker.mjs"
 GEMINI_APP_URL = "https://gemini.google.com/app"
-DEFAULT_TIMEOUT_SEC = 360
+DEFAULT_MODEL = "Neon High"
+DEFAULT_TIMEOUT_SEC = 600
 
 
 class GeminiWebAdapter(AvatarAdapter):
@@ -90,11 +91,15 @@ class GeminiWebAdapter(AvatarAdapter):
         *,
         profile_dir: str | None = None,
         cdp_port: int | None = None,
+        model: str | None = None,
         headless: bool = False,
         timeout_sec: int = DEFAULT_TIMEOUT_SEC,
     ) -> list[str]:
         node_bin = os.environ.get("VIDEO_AUTO_GEMINI_NODE_BIN", "node")
         duration = max(5, min(15, round(beat.estimated_sec)))
+        resolved_model = (
+            os.environ.get("VIDEO_AUTO_GEMINI_MODEL", DEFAULT_MODEL) if model is None else model
+        ).strip()
         cmd = [
             node_bin,
             str(WORKER_SCRIPT),
@@ -110,6 +115,8 @@ class GeminiWebAdapter(AvatarAdapter):
             "--timeout-sec",
             str(timeout_sec),
         ]
+        if resolved_model:
+            cmd.extend(["--model", resolved_model])
         if anchor_path is not None:
             cmd.extend(["--ref-image", str(anchor_path)])
         if cdp_port:
