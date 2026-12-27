@@ -17,6 +17,8 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "min_tail_pad_sec": 0.14,
     "loudness_tolerance_lu": 1.0,
     "max_bgm_floor_db": -45.0,
+    "min_fullscreen_width": 1280.0,
+    "min_fullscreen_height": 720.0,
 }
 
 
@@ -70,6 +72,68 @@ def expected_merged_duration(clip_durations_sec: list[float], xfade_sec: float =
     return round(sum(clip_durations_sec) - max(0, n - 1) * xfade_sec, 4)
 
 
+def check_fullscreen_clip_resolution(
+    beat_id: str,
+    width: int,
+    height: int,
+    role: str,
+    *,
+    min_width: int = 1280,
+    min_height: int = 720,
+) -> list[QAFinding]:
+    """Flag fullscreen intro/outro presenter clips below 720p (prevents 360p->1080p blur jump)."""
+    if role not in {"intro", "outro", "fullscreen"}:
+        return []
+    if width < min_width or height < min_height:
+        return [
+            QAFinding(
+                timestamp_sec=0.0,
+                severity="error",
+                category="resolution_upscale_jump",
+                beat_id=beat_id,
+                detail=(
+                    f"fullscreen {role} beat is {width}x{height} (< {min_width}x{min_height} minimum); "
+                    "regenerate at 720p+ to avoid 3x upscale blur"
+                ),
+            )
+        ]
+    return []
+
+
+def check_color_tags(
+    probe: dict[str, Any],
+    *,
+    expected_colorspace: str = "bt709",
+    expected_primaries: str = "bt709",
+    expected_transfer: str = "bt709",
+) -> list[QAFinding]:
+    """Validate explicit BT.709 color tags (catches mixed smpte170m/bt709/iec61966-2-1)."""
+    streams = probe.get("streams") or []
+    v_stream = next((s for s in streams if s.get("codec_type") == "video"), None)
+    if v_stream is None:
+        return []
+
+    findings: list[QAFinding] = []
+    checks = [
+        ("color_space", expected_colorspace),
+        ("color_primaries", expected_primaries),
+        ("color_transfer", expected_transfer),
+    ]
+    for field_name, expected in checks:
+        actual = v_stream.get(field_name)
+        if actual != expected:
+            findings.append(
+                QAFinding(
+                    timestamp_sec=0.0,
+                    severity="error",
+                    category="color_tag_mismatch",
+                    beat_id="episode",
+                    detail=f"{field_name}={actual!r} != {expected!r} (lock bt709 in Stage 1 normalization)",
+                )
+            )
+    return findings
+
+
 def check_ffprobe_schema(
     probe: dict[str, Any],
     *,
@@ -79,8 +143,9 @@ def check_ffprobe_schema(
     expected_pix_fmt: str = "yuv420p",
     expected_sample_rate: int = 48000,
     expected_channels: int = 2,
+    expected_colorspace: str = "bt709",
 ) -> list[QAFinding]:
-    """Validate normalized output stream metadata against broadcast CFR requirements."""
+    """Validate normalized output stream metadata against broadcast CFR and BT.709 requirements."""
     findings: list[QAFinding] = []
     streams = probe.get("streams") or []
     v_stream = next((s for s in streams if s.get("codec_type") == "video"), None)
@@ -119,6 +184,19 @@ def check_ffprobe_schema(
                     f"pix_fmt={v_stream.get('pix_fmt')} != {expected_pix_fmt}",
                 )
             )
+        # Flag mismatched color metadata whenever any color tag is present on the stream.
+        for field_name in ("color_space", "color_primaries", "color_transfer"):
+            actual = v_stream.get(field_name)
+            if actual is not None and actual != expected_colorspace:
+                findings.append(
+                    QAFinding(
+                        0.0,
+                        "error",
+                        "color_tag_mismatch",
+                        "episode",
+                        f"{field_name}={actual!r} != {expected_colorspace!r} (lock bt709 in Stage 1 normalization)",
+                    )
+                )
 
     if a_stream is None:
         findings.append(QAFinding(0.0, "error", "av_sync_or_cfr_mismatch", "episode", "missing audio stream"))

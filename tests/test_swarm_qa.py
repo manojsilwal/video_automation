@@ -9,9 +9,12 @@ from engine.planner import build_manifest
 from engine.swarm import SwarmRunner
 from engine.validator import load_json
 from qa.refiner import load_scoped_lessons, refine_from_report
+from assembly.stitcher import build_assembly_plan, stage1_normalize_cmd
 from qa.watcher import (
     JoinBoundarySample,
+    check_color_tags,
     check_ffprobe_schema,
+    check_fullscreen_clip_resolution,
     expected_merged_duration,
     watch_boundaries,
 )
@@ -193,6 +196,69 @@ class SwarmAndQATests(unittest.TestCase):
             out = refine_from_report(report.to_dict(), domain="investor_academy", lessons_dir=Path(tmp) / "qa")
             self.assertIn("generic-freeze_or_black_frame", out["lesson_ids_updated"])
 
+
+    def test_stage1_normalization_and_generic_ffprobe_guards(self) -> None:
+        cmd = stage1_normalize_cmd("raw.mp4", "norm.mp4")
+        joined = " ".join(cmd)
+        self.assertIn("fps=30,settb=1/30000", joined)
+        self.assertIn("zscale=t=bt709:m=bt709:p=bt709:r=tv", joined)
+        self.assertIn("-colorspace bt709", joined)
+
+        payload = load_json(EXAMPLE)
+        manifest = build_manifest(payload)
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = build_assembly_plan(manifest, payload["constraints"], Path(tmp))
+            self.assertEqual(plan["fullscreen_min_resolution"], "1280x720")
+            self.assertIn("fps=30,settb=1/30000", plan["stage1_normalize_filter"])
+            self.assertEqual(plan["color_spec"]["colorspace"], "bt709")
+
+        # 640x360 fullscreen intro fails; 1280x720 passes; 360p PiP body passes
+        bad_intro = check_fullscreen_clip_resolution("ep-101_001", 640, 360, "intro")
+        self.assertEqual(len(bad_intro), 1)
+        self.assertEqual(bad_intro[0].category, "resolution_upscale_jump")
+        self.assertEqual(check_fullscreen_clip_resolution("ep-101_001", 1280, 720, "intro"), [])
+        self.assertEqual(check_fullscreen_clip_resolution("ep-101_002", 640, 360, "body"), [])
+
+        # Mixed Flow color tags fail; locked bt709 tags pass
+        mixed_probe = {
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "width": 1920,
+                    "height": 1080,
+                    "r_frame_rate": "30/1",
+                    "avg_frame_rate": "30/1",
+                    "pix_fmt": "yuv420p",
+                    "color_space": "smpte170m",
+                    "color_primaries": "bt709",
+                    "color_transfer": "iec61966-2-1",
+                },
+                {"codec_type": "audio", "sample_rate": "48000", "channels": 2},
+            ]
+        }
+        color_issues = check_color_tags(mixed_probe)
+        self.assertEqual(len(color_issues), 2)
+        self.assertTrue(all(f.category == "color_tag_mismatch" for f in color_issues))
+        self.assertTrue(any(f.category == "color_tag_mismatch" for f in check_ffprobe_schema(mixed_probe)))
+
+        bt709_probe = {
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "width": 1920,
+                    "height": 1080,
+                    "r_frame_rate": "30/1",
+                    "avg_frame_rate": "30/1",
+                    "pix_fmt": "yuv420p",
+                    "color_space": "bt709",
+                    "color_primaries": "bt709",
+                    "color_transfer": "bt709",
+                },
+                {"codec_type": "audio", "sample_rate": "48000", "channels": 2},
+            ]
+        }
+        self.assertEqual(check_color_tags(bt709_probe), [])
+        self.assertEqual(check_ffprobe_schema(bt709_probe), [])
 
 if __name__ == "__main__":
     unittest.main()
