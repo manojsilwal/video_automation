@@ -33,39 +33,56 @@ class GeminiWebAdapter(AvatarAdapter):
         presenter: dict[str, Any],
         constraints: dict[str, Any],
     ) -> str:
-        dur = max(5, min(15, round(beat.estimated_sec)))
-        speak_end = max(3.5, round(dur - 0.8, 1))
+        dur = (
+            max(5, min(10, round(beat.estimated_sec)))
+            if beat.estimated_sec <= 10.5
+            else max(5, min(15, round(beat.estimated_sec)))
+        )
+        speak_end = max(3.5, round(dur - 1.1, 1))
         cues = str(
             presenter.get(
                 "delivery_cues",
-                "calm 145 WPM institutional mentor tone, close condenser mic clarity, steady pitch and energy",
+                (
+                    "slow, calm, unhurried 130-135 WPM conversational teacher pace, "
+                    "warm soft-spoken natural Nepali-English cadence, steady low-key pitch, "
+                    "close broadcast condenser mic clarity, relaxed pauses between sentences"
+                ),
             )
         ).strip()
         spoken = " ".join(beat.text.replace('"', "").replace("`", "").split())
         anchor_clause = (
-            "Establish a clean master studio background, soft neutral lighting, and consistent presenter wardrobe."
-            if beat.anchor_ref is None
+            "Match the attached studio reference anchor image: dark charcoal knit crewneck sweater over a white "
+            "collared shirt, warm minimalist home studio with light-wood bookshelf left and floating shelves with "
+            "a framed abstract print right, soft warm diffused key lighting."
+            if beat.anchor_ref is not None
             else (
-                "Keep the exact same studio background, lighting, framing, presenter likeness, and wardrobe "
-                "as the attached reference anchor image."
+                "Establish the warm studio setup matching the attached reference anchor image: dark charcoal knit "
+                "crewneck sweater over a white collared shirt, light-wood bookshelf left, floating shelves with framed "
+                "abstract print right, soft warm diffused key lighting."
             )
         )
+        mic_clause = (
+            "Eye-level medium close-up seated calmly at a clean wooden desk directly behind a sleek matte-black "
+            "studio broadcast microphone positioned cleanly in the lower foreground well below chin level so it "
+            "never obscures his mouth or face."
+        )
         framing_clause = (
-            " Hands rest calmly below frame with relaxed, still shoulders."
+            " Relaxed still shoulders with hands resting calmly below frame."
             if beat.layout == "pip"
-            else ""
+            else " Relaxed posture, subtle natural blinking, understated lip movement."
         )
         music_clause = (
-            "Clean studio speech only, zero background music, zero sound effects."
+            "Clean studio voice only, zero background music, zero sound effects."
             if not constraints.get("background_music", False)
-            else "Clean studio speech."
+            else "Clean studio voice."
         )
         return (
-            f"Generate a {dur}-second 16:9 video. Animate this studio scene with a static locked-off "
-            f"eye-level camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. "
+            f"Generate a {dur}-second 16:9 video. {mic_clause} "
+            f"Static locked-off tripod camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. "
             f"{anchor_clause}{framing_clause} "
-            f"0.0-{speak_end} s: The presenter speaks verbatim to the camera ({cues}): \"{spoken}\" "
-            f"{speak_end}-{dur:.1f} s: Holds relaxed eye contact during a quiet closing pause. "
+            f"0.0-{speak_end} s: Speak slowly, calmly, and unhurriedly verbatim to the camera ({cues}) with natural "
+            f"relaxed pauses between sentences: \"{spoken}\" "
+            f"{speak_end}-{dur:.1f} s: Hold gentle eye contact with a subtle calm smile during a quiet closing pause. "
             f"{music_clause}"
         )
 

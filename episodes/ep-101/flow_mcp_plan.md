@@ -19,7 +19,7 @@ python3 -m entrypoints.cli gemini-login
 node scripts/gemini_web_worker.mjs run-manifest \
   --manifest jobs/ep-101/beat_manifest.json \
   --beat ep-101_001 \
-  --ref-image avatars/manoj/anchor_neutral.png
+  --ref-image avatars/manoj/studio_mic_anchor.png
 
 # 3. Or run the full episode live through the CLI
 python3 -m entrypoints.cli run --request episodes/ep-101/video_request.json --live

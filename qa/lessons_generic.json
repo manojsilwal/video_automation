@@ -118,6 +118,25 @@
       "status": "active",
       "evidence_run_id": "ep-101-ep-103-ffprobe",
       "hits": 2
+    },
+    {
+      "id": "generic-gemini-web-10s-pace-cap",
+      "scope": "generic",
+      "domain": null,
+      "target_layer": "generic_engine",
+      "issue_category": "word_count_overflow",
+      "reason": "Gemini Web renders ~10.0s clips even when 14s is requested; 35-word beats force rushed speech and dropped words.",
+      "classification_rationale": "Per-clip duration cap and word budget apply across all video domains rendered on Gemini Web.",
+      "target_component": "engine/planner.py",
+      "fix_action": "cap_gemini_web_beats_to_10s_22_words",
+      "patch": {
+        "max_clip_sec": 10,
+        "max_beat_words": 22
+      },
+      "prompt_append": "slow calm unhurried 130-135 WPM pace with natural pauses and a quiet closing pause",
+      "status": "active",
+      "evidence_run_id": "ep-101-gemini-web-neon-high",
+      "hits": 1
     }
   ]
 }

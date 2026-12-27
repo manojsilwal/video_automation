@@ -54,6 +54,7 @@ def group_sentences_into_beats(
     cur: list[str] = []
     cur_words = 0
 
+    flush_at = min(30, max(target_min_words, target_max_words - 4))
     for sent in sentences:
         w = len(sent.split())
         if cur and cur_words + w > target_max_words:
@@ -63,7 +64,7 @@ def group_sentences_into_beats(
         else:
             cur.append(sent)
             cur_words += w
-            if cur_words >= target_min_words and cur_words >= 30:
+            if cur_words >= flush_at:
                 chunks.append(" ".join(cur))
                 cur = []
                 cur_words = 0
@@ -95,9 +96,22 @@ def build_manifest(payload: dict[str, Any]) -> BeatManifest:
 
     chapters = parse_chapters(clean_md)
     wpm = float(duration["target_wpm"])
+    max_clip_sec = float(duration.get("max_clip_sec", 15.0))
+    if "max_beat_words" in duration:
+        max_beat_words = int(duration["max_beat_words"])
+    elif max_clip_sec < 15.0:
+        max_beat_words = max(14, int((max_clip_sec - 1.2) * (wpm / 60.0)))
+    else:
+        max_beat_words = 38
+    min_beat_words = max(10, min(18, max_beat_words - 8))
+
     raw_beats: list[tuple[int, str, str]] = []
     for chap_idx, chap_title, body in chapters:
-        for chunk in group_sentences_into_beats(body):
+        for chunk in group_sentences_into_beats(
+            body,
+            target_min_words=min_beat_words,
+            target_max_words=max_beat_words,
+        ):
             raw_beats.append((chap_idx, chap_title, chunk))
 
     beats: list[Beat] = []
@@ -120,8 +134,8 @@ def build_manifest(payload: dict[str, Any]) -> BeatManifest:
             else constraints["clip_res_pip"]
         )
         words = len(chunk.split())
-        # Add 0.4s micro-pause cushion per beat; cap single Omni beats at 15.0s
-        est = round(min(15.0, (words / wpm) * 60.0 + 0.4), 2)
+        pad_cushion = 0.9 if max_clip_sec <= 10.5 else 0.4
+        est = round(min(max_clip_sec, (words / wpm) * 60.0 + pad_cushion), 2)
         total_sec += est
 
         primitive = (

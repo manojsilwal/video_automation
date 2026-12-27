@@ -837,23 +837,28 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
 }
 
 function buildBeatPrompt(beat) {
-  const dur = Math.max(5, Math.min(15, Math.round(beat.estimated_sec || 14)));
-  const speakEnd = Math.max(3.5, +(dur - 0.8).toFixed(1));
+  const est = Number(beat.estimated_sec || 10);
+  const dur = est <= 10.5 ? Math.max(5, Math.min(10, Math.round(est))) : Math.max(5, Math.min(15, Math.round(est)));
+  const speakEnd = Math.max(3.5, +(dur - 1.1).toFixed(1));
   const spoken = String(beat.text || "").replace(/["`]/g, "").replace(/\s+/g, " ").trim();
   const anchorClause = beat.anchor_ref
-    ? "Keep the exact same studio background, lighting, framing, presenter likeness, and wardrobe as the attached reference anchor image."
-    : "Establish a clean master studio background, soft neutral lighting, and consistent presenter wardrobe.";
+    ? "Match the attached studio reference anchor image: dark charcoal knit crewneck sweater over a white collared shirt, warm minimalist home studio with light-wood bookshelf left and floating shelves with a framed abstract print right, soft warm diffused key lighting."
+    : "Establish the warm studio setup matching the attached reference anchor image: dark charcoal knit crewneck sweater over a white collared shirt, light-wood bookshelf left, floating shelves with framed abstract print right, soft warm diffused key lighting.";
+  const micClause =
+    "Eye-level medium close-up seated calmly at a clean wooden desk directly behind a sleek matte-black studio broadcast microphone positioned cleanly in the lower foreground well below chin level so it never obscures his mouth or face.";
   const framingClause =
     beat.layout === "pip"
-      ? " Hands rest calmly below frame with relaxed, still shoulders."
-      : "";
+      ? " Relaxed still shoulders with hands resting calmly below frame."
+      : " Relaxed posture, subtle natural blinking, understated lip movement.";
   return (
-    `Generate a ${dur}-second 16:9 video. Animate this studio scene with a static locked-off ` +
-    `eye-level camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. ` +
+    `Generate a ${dur}-second 16:9 video. ${micClause} ` +
+    `Static locked-off tripod camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. ` +
     `${anchorClause}${framingClause} ` +
-    `0.0-${speakEnd} s: The presenter speaks verbatim to the camera in a calm, clear institutional mentor tone: "${spoken}" ` +
-    `${speakEnd}-${dur.toFixed(1)} s: Holds relaxed eye contact during a quiet closing pause. ` +
-    `Clean studio speech only, zero background music, zero sound effects.`
+    `0.0-${speakEnd} s: Speak slowly, calmly, and unhurriedly verbatim to the camera ` +
+    `(slow, calm, unhurried 130-135 WPM conversational teacher pace, warm soft-spoken natural Nepali-English cadence, ` +
+    `steady low-key pitch, close broadcast condenser mic clarity, relaxed pauses between sentences): "${spoken}" ` +
+    `${speakEnd}-${dur.toFixed(1)} s: Hold gentle eye contact with a subtle calm smile during a quiet closing pause. ` +
+    `Clean studio voice only, zero background music, zero sound effects.`
   );
 }
 

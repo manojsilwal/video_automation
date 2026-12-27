@@ -36,9 +36,12 @@ class GeminiWebAdapterTests(unittest.TestCase):
             payload["presenter"],
             payload["constraints"],
         )
+        self.assertIn("microphone", intro_prompt.lower())
+        self.assertIn("slow", intro_prompt.lower())
+        self.assertIn("unhurried", intro_prompt.lower())
         self.assertIn("Generate a ", intro_prompt)
         self.assertIn("16:9 video", intro_prompt)
-        self.assertIn("Establish a clean master studio background", intro_prompt)
+        self.assertIn("attached reference anchor image", intro_prompt)
         self.assertIn("zero background music, zero sound effects", intro_prompt)
         self.assertIn(manifest.beats[0].text.replace('"', ""), intro_prompt)
 
@@ -47,8 +50,9 @@ class GeminiWebAdapterTests(unittest.TestCase):
             payload["presenter"],
             payload["constraints"],
         )
-        self.assertIn("attached reference anchor image", body_prompt)
-        self.assertIn("Hands rest calmly below frame", body_prompt)
+        self.assertIn("microphone", body_prompt.lower())
+        self.assertIn("attached studio reference anchor image", body_prompt)
+        self.assertIn("hands resting calmly below frame", body_prompt.lower())
         self.assertIn("zero background music, zero sound effects", body_prompt)
         self.assertIn(manifest.beats[1].text.replace('"', ""), body_prompt)
 
@@ -102,7 +106,7 @@ class GeminiWebAdapterTests(unittest.TestCase):
         adapter = GeminiWebAdapter()
         resolved = adapter.resolve_anchor_image(payload["presenter"], Path("jobs/ep-101/clips"))
         self.assertIsNotNone(resolved)
-        self.assertEqual(resolved, (REPO_ROOT / "avatars" / "manoj" / "anchor_neutral.png").resolve())
+        self.assertEqual(resolved, (REPO_ROOT / "avatars" / "manoj" / "studio_mic_anchor.png").resolve())
 
     def test_dry_run_and_cache_detection(self) -> None:
         payload = load_json(EP101)
@@ -147,7 +151,11 @@ class GeminiWebAdapterTests(unittest.TestCase):
             res = runner.run(payload, dry_run=True, run_id="test-gemini-ep101")
             self.assertEqual(res.status, "passed")
             self.assertEqual(res.domain, "investor_academy")
-            self.assertEqual(len(res.regenerated_beat_ids), 22)
+            self.assertGreaterEqual(len(res.regenerated_beat_ids), 30)
+            manifest = build_manifest(payload)
+            for beat in manifest.beats:
+                self.assertLessEqual(beat.word_count, 26, f"{beat.beat_id} too long: {beat.word_count}")
+                self.assertLessEqual(beat.estimated_sec, 10.0, f"{beat.beat_id} exceeds 10s: {beat.estimated_sec}")
 
 
 if __name__ == "__main__":

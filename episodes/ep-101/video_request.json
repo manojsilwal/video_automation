@@ -36,10 +36,12 @@
     ]
   },
   "duration": {
-    "target_sec": 315,
+    "target_sec": 345,
     "min_sec": 285,
-    "max_sec": 360,
-    "target_wpm": 150
+    "max_sec": 420,
+    "target_wpm": 135,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
   },
   "taste": {
     "preset": "obsidian_institutional",
@@ -61,9 +63,9 @@
     "character_ref": "@MentorAvatar",
     "voice_ref": "gemini_web_native_voice",
     "auth_mode": "browser_login_only",
-    "intro_anchor_uri": "avatars/manoj/anchor_neutral.png",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
     "voice_sample_uri": "avatars/manoj/voice_ref.wav",
-    "delivery_cues": "calm 150 WPM institutional mentor tone, close condenser mic clarity, steady pitch and energy, zero background music, zero sound effects"
+    "delivery_cues": "slow, calm, unhurried 130-135 WPM conversational teacher pace, warm soft-spoken natural Nepali-English cadence, steady low-key pitch, close broadcast condenser mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
   },
   "constraints": {
     "background_music": false,

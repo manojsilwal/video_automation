@@ -28,7 +28,7 @@ python3 -m entrypoints.cli gemini-inspect        # optional DOM check
 node scripts/gemini_web_worker.mjs run-manifest \
   --manifest jobs/ep-101/beat_manifest.json \
   --beat ep-101_001 \
-  --ref-image avatars/manoj/anchor_neutral.png
+  --ref-image avatars/manoj/studio_mic_anchor.png
 # Optional: append --ref-video avatars/manoj/motion_ref_3s.mp4
 ```
 
