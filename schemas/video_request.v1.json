@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/manojsilwal/video_automation/schemas/video_request.v1.json",
+  "title": "VideoRequestV1",
+  "description": "Self-contained job payload specifying topic context, duration budget, taste profile, presenter adapter, constraints, anchors, and outputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "job_id",
+    "content",
+    "duration",
+    "taste",
+    "presenter",
+    "constraints",
+    "outputs"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "video_request.v1"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,80}$"
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "source_markdown"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "source_markdown": {
+          "type": "string",
+          "minLength": 20
+        },
+        "brand_replacements": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "forbidden_terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "scene_hints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chapter",
+              "primitive"
+            ],
+            "properties": {
+              "chapter": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "primitive": {
+                "type": "string",
+                "enum": [
+                  "generic_cards_2d",
+                  "generic_comparison_2d",
+                  "generic_pipeline_2d",
+                  "generic_formula_2d",
+                  "three_prop_showcase"
+                ]
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "default": []
+        }
+      }
+    },
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sec",
+        "min_sec",
+        "max_sec",
+        "target_wpm"
+      ],
+      "properties": {
+        "target_sec": {
+          "type": "number",
+          "minimum": 15,
+          "maximum": 1200
+        },
+        "min_sec": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 1200
+        },
+        "max_sec": {
+          "type": "number",
+          "minimum": 15,
+          "maximum": 1800
+        },
+        "target_wpm": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 200
+        }
+      }
+    },
+    "taste": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preset",
+        "palette",
+        "layout",
+        "pip",
+        "pacing"
+      ],
+      "properties": {
+        "preset": {
+          "type": "string",
+          "minLength": 2
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bg",
+            "accent"
+          ],
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "intro_full_then_pip",
+            "fullscreen_only",
+            "pip_only"
+          ]
+        },
+        "pip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "diameter_px",
+            "corner",
+            "caption_safe_pct"
+          ],
+          "properties": {
+            "diameter_px": {
+              "type": "integer",
+              "minimum": 120,
+              "maximum": 420
+            },
+            "corner": {
+              "type": "string",
+              "enum": [
+                "bottom_right",
+                "bottom_left",
+                "top_right",
+                "top_left"
+              ]
+            },
+            "caption_safe_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            }
+          }
+        },
+        "pacing": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "presenter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "character_ref",
+        "voice_ref",
+        "auth_mode"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "enum": [
+            "flow_browser_pool",
+            "qwen3_latentsync"
+          ]
+        },
+        "character_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voice_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "auth_mode": {
+          "type": "string",
+          "enum": [
+            "browser_login_only",
+            "local_gpu"
+          ]
+        },
+        "intro_anchor_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "voice_sample_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "delivery_cues": {
+          "type": "string",
+          "default": "calm 145 WPM institutional mentor tone, close condenser mic clarity, steady pitch"
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "background_music",
+        "seam_mode",
+        "loudness_lufs",
+        "true_peak_dbtp",
+        "clip_res_intro_outro",
+        "clip_res_pip",
+        "flow_credit_reserve"
+      ],
+      "properties": {
+        "background_music": {
+          "type": "boolean"
+        },
+        "seam_mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "broadcast_cut",
+            "morph"
+          ]
+        },
+        "loudness_lufs": {
+          "type": "number",
+          "minimum": -30,
+          "maximum": -10
+        },
+        "true_peak_dbtp": {
+          "type": "number",
+          "minimum": -6,
+          "maximum": 0
+        },
+        "clip_res_intro_outro": {
+          "type": "string",
+          "enum": [
+            "360p",
+            "720p",
+            "1080p"
+          ]
+        },
+        "clip_res_pip": {
+          "type": "string",
+          "enum": [
+            "360p",
+            "720p",
+            "1080p"
+          ]
+        },
+        "flow_credit_reserve": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "video",
+        "captions",
+        "qa_contact_sheet"
+      ],
+      "properties": {
+        "video": {
+          "type": "string",
+          "enum": [
+            "1920x1080@30cfr_h264",
+            "1280x720@30cfr_h264"
+          ]
+        },
+        "captions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "vtt",
+              "srt"
+            ]
+          },
+          "minItems": 0
+        },
+        "qa_contact_sheet": {
+          "type": "boolean"
+        },
+        "callback_webhook": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    }
+  }
+}

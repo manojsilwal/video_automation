@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+*.egg-info/
+
+# Node / Remotion
+studio/node_modules/
+studio/out/
+studio/.remotion/
+
+# Secrets & local browser sessions
+.env
+.env.local
+chrome-profiles/
+*.key
+*.pem
+
+# Generated jobs & media artifacts
+jobs/
+*.mp4
+*.mov
+*.wav
+*.m4a
+*.webm
+*.png
+!studio/public/.gitkeep
+
+# OS
+.DS_Store

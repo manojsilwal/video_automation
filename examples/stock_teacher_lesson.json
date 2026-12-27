@@ -1,0 +1,74 @@
+{
+  "schema": "video_request.v1",
+  "job_id": "ep-101-pilot-demo",
+  "content": {
+    "title": "What Owning a Share Really Means: Equity, Cash Claims and Compounding",
+    "source_markdown": "# [00:00] Intro\nWelcome to StockMarketBench Investor Academy. Today we break down what owning a single share of stock actually gives you, beyond a blinking ticker price on a screen. We will cover residual cash claims and compounding.\n\n# [00:18] Residual Cash Claim\nWhen a company earns revenue, suppliers, employees, landlords, and bondholders all get paid first. Shareholders sit at the bottom of the capital stack and claim the remaining profit as retained earnings or dividends.\n\n# [00:40] Why Compounding Works\nThat residual claim becomes powerful when management reinvests retained earnings at a high return on capital. Over years, profits earn profits of their own, turning steady business execution into exponential shareholder wealth.\n\n# [01:02] Outro\nBefore you buy any ticker, ask two simple questions. How much real cash remains after obligations, and how well does management reinvest it? See you in the next StockMarketBench lesson.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 2,
+        "primitive": "generic_pipeline_2d",
+        "label": "Capital Stack Waterfall"
+      },
+      {
+        "chapter": 3,
+        "primitive": "three_prop_showcase",
+        "label": "Compounding Growth Bars"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 75,
+    "min_sec": 45,
+    "max_sec": 120,
+    "target_wpm": 145
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "intro_full_then_pip",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "flow_browser_pool",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "saved_flow_voice_ref",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": null,
+    "voice_sample_uri": null,
+    "delivery_cues": "calm 145 WPM institutional mentor tone, close condenser mic clarity, steady pitch, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}
