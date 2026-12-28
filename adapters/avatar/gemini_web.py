@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from typing import Any
@@ -15,7 +16,56 @@ DEFAULT_PROFILE_DIR = "~/.video-factory/chrome-profiles/gemini-web"
 WORKER_SCRIPT = REPO_ROOT / "scripts" / "gemini_web_worker.mjs"
 GEMINI_APP_URL = "https://gemini.google.com/app"
 DEFAULT_MODEL = "Helium"
-DEFAULT_TIMEOUT_SEC = 600
+DEFAULT_TIMEOUT_SEC = 240
+
+_ALLOWED_CUE_KEYWORDS = (
+    "below chin",
+    "lip",
+    "micro-pause",
+    "closing pause",
+    "unhurried",
+    "microphone distance",
+)
+_META_CUE_BLOCKLIST = (
+    "introstudioanchor",
+    "720p",
+    "refer exclusively",
+    "teach 1 to 2",
+    "everyday example",
+    "plain layman",
+)
+_REDUNDANT_MUSIC_RE = re.compile(
+    r",?\s*zero\s+(?:background music|ambient noise|sound effects)",
+    re.IGNORECASE,
+)
+
+
+def _clean_delivery_cues(raw_cues: str) -> str:
+    """Keep concise vocal/framing cues and strip planner/pipeline meta-strings."""
+    segments = [s.strip() for s in str(raw_cues or "").split(";") if s.strip()]
+    kept: list[str] = []
+    seen: set[str] = set()
+    for idx, seg in enumerate(segments):
+        seg_l = seg.lower()
+        if any(bad in seg_l for bad in _META_CUE_BLOCKLIST):
+            continue
+        if idx > 0 and not any(ok in seg_l for ok in _ALLOWED_CUE_KEYWORDS):
+            continue
+        cleaned = _REDUNDANT_MUSIC_RE.sub("", seg).strip(" ,.;")
+        if not cleaned:
+            continue
+        key = cleaned.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        candidate = "; ".join([*kept, cleaned])
+        if kept and len(candidate) > 210:
+            break
+        kept.append(cleaned)
+    result = "; ".join(kept)
+    if len(result) > 210:
+        result = result[:210].rsplit(" ", 1)[0].rstrip(" ,.;")
+    return result
 
 
 class GeminiWebAdapter(AvatarAdapter):
@@ -38,17 +88,16 @@ class GeminiWebAdapter(AvatarAdapter):
             if beat.estimated_sec <= 10.5
             else max(5, min(15, round(beat.estimated_sec)))
         )
-        speak_end = round(dur - 1.8, 1) if dur == 10 else max(3.5, round(dur - 1.1, 1))
-        cues = str(
-            presenter.get(
-                "delivery_cues",
-                (
-                    "slow, calm, unhurried 130 WPM conversational teacher pace, "
-                    "warm soft-spoken voice, steady low-key pitch, close studio mic clarity, "
-                    "relaxed pauses between sentences"
-                ),
-            )
-        ).strip()
+        if dur == 10:
+            speak_end = min(8.2, max(6.8, round((beat.word_count / 130.0) * 60.0 + 0.8, 1)))
+        else:
+            speak_end = max(3.5, round(dur - 1.1, 1))
+        default_cues = (
+            "slow, calm, unhurried 130 WPM conversational teacher pace, "
+            "warm soft-spoken voice, steady low-key pitch, close studio mic clarity, "
+            "relaxed pauses between sentences"
+        )
+        cues = _clean_delivery_cues(str(presenter.get("delivery_cues") or default_cues)) or default_cues
         spoken = " ".join(beat.text.replace('"', "").replace("`", "").split())
         framing_clause = (
             "with relaxed still shoulders and hands resting calmly below frame."
@@ -62,12 +111,11 @@ class GeminiWebAdapter(AvatarAdapter):
         )
         return (
             f"Generate a {dur}-second 16:9 video. Animate this studio portrait with a static locked-off "
-            f"eye-level camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. "
+            f"eye-level camera, zero cuts, zero on-screen text. "
             f"Keep the exact studio background, lighting, wardrobe, and desk microphone from the attached image, "
             f"{framing_clause} "
-            f"0.0-{speak_end} s: The presenter speaks slowly, calmly, and unhurriedly directly to the camera "
-            f"({cues}): \"{spoken}\" "
-            f"{speak_end}-{dur:.1f} s: Holds calm eye contact with a subtle warm smile during a quiet closing pause. "
+            f"0.0-{speak_end} s: Speaks slowly and unhurriedly to camera ({cues}): \"{spoken}\" "
+            f"{speak_end}-{dur:.1f} s: Calm eye contact and subtle warm smile closing pause. "
             f"{music_clause}"
         )
 

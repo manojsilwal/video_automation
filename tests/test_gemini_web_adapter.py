@@ -58,6 +58,21 @@ class GeminiWebAdapterTests(unittest.TestCase):
         self.assertIn("zero background music, zero sound effects", body_prompt)
         self.assertIn(manifest.beats[1].text.replace('"', ""), body_prompt)
 
+    def test_build_prompt_stays_concise_after_lessons_applied(self) -> None:
+        from qa.refiner import apply_lessons_to_payload, load_scoped_lessons
+
+        payload = load_json(EP101)
+        tuned = apply_lessons_to_payload(payload, load_scoped_lessons("investor_academy"))
+        manifest = build_manifest(tuned)
+        adapter = GeminiWebAdapter()
+        prompt = adapter.build_prompt(manifest.beats[1], tuned["presenter"], tuned["constraints"])
+        self.assertLessEqual(len(prompt), 820, f"prompt bloated ({len(prompt)} chars): {prompt}")
+        self.assertNotIn("IntroStudioAnchor", prompt)
+        self.assertNotIn("720p", prompt)
+        self.assertNotIn("teach 1 to 2", prompt)
+        self.assertNotIn("refer exclusively", prompt)
+        self.assertEqual(prompt.count("zero background music, zero sound effects"), 1)
+
     def test_build_worker_command_options(self) -> None:
         payload = load_json(EP101)
         manifest = build_manifest(payload)

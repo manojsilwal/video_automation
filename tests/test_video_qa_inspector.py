@@ -161,6 +161,32 @@ class VideoQAInspectorTests(unittest.TestCase):
         self.assertIn("speech_rate_too_fast", bad_cats)
         self.assertIn("script_drop_or_hallucination", bad_cats)
 
+    def test_number_word_normalization_and_stutter_detection(self) -> None:
+        num_metrics, num_findings = check_script_fidelity(
+            "In the next 90 seconds, $40,000 equals 40 times 1,000.",
+            "In the next ninety seconds, forty thousand equals forty times one thousand.",
+            beat_id="ep-101_002",
+            spoken_span_sec=6.5,
+            duration_sec=10.0,
+            max_wpm=165.0,
+        )
+        self.assertEqual(num_metrics["coverage_ratio"], 1.0)
+        self.assertEqual([f for f in num_findings if f.severity == "error"], [])
+
+        stutter_metrics, stutter_findings = check_script_fidelity(
+            "Think of stock price as the price tag you see flashing on your phone right now, right now.",
+            "Think of stock price as the price tag you see flashing on your phone right now.",
+            beat_id="ep-101_003",
+            spoken_span_sec=7.0,
+            duration_sec=10.0,
+            max_wpm=165.0,
+        )
+        self.assertIn("right now", stutter_metrics["repeated_phrases"])
+        self.assertIn(
+            "script_drop_or_hallucination",
+            {f.category for f in stutter_findings if f.severity == "error"},
+        )
+
     def test_closed_loop_feedback_routes_and_patches_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)

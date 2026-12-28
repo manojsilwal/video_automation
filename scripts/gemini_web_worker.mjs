@@ -54,7 +54,7 @@ function parseArgs(argv) {
     limit: 0,
     profileDir: expandHome(process.env.VIDEO_AUTO_GEMINI_PROFILE_DIR || DEFAULT_PROFILE_DIR),
     cdpPort: Number(process.env.VIDEO_AUTO_GEMINI_CDP_PORT || 0),
-    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 600),
+    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 240),
     headless: false,
     dryRun: false,
   };
@@ -108,7 +108,7 @@ function printHelp() {
       "  --profile-dir <dir>   Persistent Chrome profile dir (default: ~/.video-factory/chrome-profiles/gemini-web)",
       "  --model <name>        Gemini Web model selector label (default: 'Helium')",
       "  --cdp-port <port>     Attach to already-running Chrome launched with --remote-debugging-port=<port>",
-      "  --timeout-sec <sec>   Max wait per generated video (default: 600)",
+      "  --timeout-sec <sec>   Max wait per generated video (default: 240)",
       "  --headless            Run Chrome headless (fails immediately if signed out)",
       "  --dry-run             Attach references and fill prompt without clicking Send",
     ].join("\n")
@@ -793,7 +793,7 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
     }
 
     // Periodically reload persisted /app/<chat_id> pages to recover from stale SSE streams
-    if (elapsedSec >= 180 && elapsedSec - lastReloadSec >= 120 && page.url().includes("/app/")) {
+    if (elapsedSec >= 120 && elapsedSec - lastReloadSec >= 60 && page.url().includes("/app/")) {
       log(`  ...reloading persisted chat (${page.url()}) to check server-side render completion...`);
       await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
       await page.waitForTimeout(4000);

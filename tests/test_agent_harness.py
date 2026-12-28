@@ -62,7 +62,11 @@ class _QuotaThenPassAdapter(AvatarAdapter):
         out = output_dir / f"{beat.beat_id}.mp4"
         if beat.beat_id.endswith("_002") and self.pause_once:
             self.pause_once = False
-            raise RuntimeError("QUOTA_EXCEEDED: Videos will be available again on Dec 27 at 5:23 PM")
+            raise RuntimeError(
+                "Gemini Web generation failed.\n"
+                "Stderr:\n"
+                "[ERROR] Error: QUOTA_EXCEEDED: Videos will be available again on Dec 27 at 5:23 PM"
+            )
         _make_clip(out, size="1280x720", fps="24", duration="2")
         return AdapterResult(beat_id=beat.beat_id, provider=self.name, video_path=str(out), duration_sec=2.0, cached=False)
 
@@ -116,7 +120,10 @@ class AgentHarnessTests(unittest.TestCase):
             # Pass 1: beat 1 succeeds, beat 2 pauses on quota
             res1 = harness.run(payload, dry_run=False, beats_filter=["ep-101_001", "ep-101_002"], resume=True)
             self.assertEqual(res1.status, "quota_paused")
-            self.assertIn("5:23 PM", res1.quota_resume_hint or "")
+            self.assertEqual(
+                res1.quota_resume_hint,
+                "QUOTA_EXCEEDED: Videos will be available again on Dec 27 at 5:23 PM",
+            )
             self.assertEqual(res1.passed_beat_ids, ["ep-101_001"])
 
             # Pass 2: resume skips beat 1, generates beat 2, assembles 1080p@30fps CFR BT.709 final + captions, passes final QA

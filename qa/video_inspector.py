@@ -367,7 +367,83 @@ def transcribe_whisper(
 
 
 def _norm_tokens(text: str) -> list[str]:
-    return [t for t in re.sub(r"[^a-z0-9\s]", " ", text.lower()).split() if t]
+    cleaned = re.sub(r"(?<=\d),(?=\d)", "", text.lower())
+    return [t for t in re.sub(r"[^a-z0-9\s]", " ", cleaned).split() if t]
+
+
+_NUM_UNITS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_NUM_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+_NUM_SCALES = {"hundred": 100, "thousand": 1000, "million": 1_000_000}
+
+
+def _canonicalize_number_tokens(tokens: list[str]) -> list[str]:
+    """Convert English cardinal number word sequences into decimal strings."""
+    out: list[str] = []
+    i = 0
+    n = len(tokens)
+    while i < n:
+        tok = tokens[i]
+        if tok not in _NUM_UNITS and tok not in _NUM_TENS and tok not in _NUM_SCALES:
+            out.append(tok)
+            i += 1
+            continue
+        # Parse a full cardinal number phrase
+        total = 0
+        current = 0
+        j = i
+        while j < n:
+            w = tokens[j]
+            if w in _NUM_UNITS:
+                current += _NUM_UNITS[w]
+            elif w in _NUM_TENS:
+                current += _NUM_TENS[w]
+            elif w == "hundred":
+                current = (current or 1) * 100
+            elif w in ("thousand", "million"):
+                total += (current or 1) * _NUM_SCALES[w]
+                current = 0
+            else:
+                break
+            j += 1
+        out.append(str(total + current))
+        i = j
+    return out
+
+
+def _detect_repeated_phrases(act_toks: list[str], exp_toks: list[str]) -> list[str]:
+    """Detect consecutive stuttered phrases/words absent from the expected script."""
+    def _consec_repeats(toks: list[str], span: int) -> set[tuple[str, ...]]:
+        found: set[tuple[str, ...]] = set()
+        for idx in range(len(toks) - 2 * span + 1):
+            chunk = tuple(toks[idx : idx + span])
+            if chunk == tuple(toks[idx + span : idx + 2 * span]):
+                if span == 1 and len(chunk[0]) < 3:
+                    continue
+                found.add(chunk)
+        return found
+
+    repeated: list[str] = []
+    seen: set[str] = set()
+    for span in (3, 2, 1):
+        exp_rep = _consec_repeats(exp_toks, span)
+        for chunk in _consec_repeats(act_toks, span):
+            if chunk in exp_rep:
+                continue
+            phrase = " ".join(chunk)
+            # Skip sub-phrases already reported as part of a longer repeated span
+            if any(phrase in prev for prev in seen):
+                continue
+            seen.add(phrase)
+            repeated.append(phrase)
+    return repeated
 
 
 def _collapse_compound_matches(actual: list[str], expected: list[str]) -> list[str]:
@@ -460,27 +536,32 @@ def check_script_fidelity(
     coverage_ratio = 1.0
     missing_words: list[str] = []
     extra_trailing_words: list[str] = []
+    repeated_phrases: list[str] = []
     if exp_toks:
+        exp_cov = _canonicalize_number_tokens(exp_toks)
+        act_cov = _canonicalize_number_tokens(act_toks)
         # Multiset / order-tolerant coverage check
-        remaining = list(act_toks)
+        remaining = list(act_cov)
         matched = 0
-        for tok in exp_toks:
+        for tok in exp_cov:
             if tok in remaining:
                 remaining.remove(tok)
                 matched += 1
             else:
                 missing_words.append(tok)
-        coverage_ratio = round(matched / len(exp_toks), 3)
+        coverage_ratio = round(matched / len(exp_cov), 3)
 
         # Detect trailing off-script hallucinations after final matched expected word
-        tail_anchor = exp_toks[-1]
+        tail_anchor = exp_cov[-1]
         last_idx = -1
-        for i in range(len(act_toks) - 1, -1, -1):
-            if act_toks[i] == tail_anchor:
+        for i in range(len(act_cov) - 1, -1, -1):
+            if act_cov[i] == tail_anchor:
                 last_idx = i
                 break
-        if last_idx >= 0 and last_idx < len(act_toks) - 1:
-            extra_trailing_words = [w for w in act_toks[last_idx + 1 :] if len(w) >= 3]
+        if last_idx >= 0 and last_idx < len(act_cov) - 1:
+            extra_trailing_words = [w for w in act_cov[last_idx + 1 :] if len(w) >= 3]
+
+        repeated_phrases = _detect_repeated_phrases(act_cov, exp_cov)
 
         if coverage_ratio < min_coverage:
             findings.append(
@@ -495,7 +576,7 @@ def check_script_fidelity(
                     ),
                 )
             )
-        if len(extra_trailing_words) >= 3:
+        if len(extra_trailing_words) >= 2:
             findings.append(
                 QAFinding(
                     timestamp_sec=round(duration_sec, 2),
@@ -505,6 +586,16 @@ def check_script_fidelity(
                     detail=f"trailing off-script words detected: {' '.join(extra_trailing_words[:10])}",
                 )
             )
+        if repeated_phrases:
+            findings.append(
+                QAFinding(
+                    timestamp_sec=round(duration_sec, 2),
+                    severity="error",
+                    category="script_drop_or_hallucination",
+                    beat_id=beat_id,
+                    detail=f"stuttered/repeated phrase detected: {', '.join(repeated_phrases[:4])}",
+                )
+            )
 
     metrics = {
         "expected_words": len(exp_toks),
@@ -512,6 +603,7 @@ def check_script_fidelity(
         "coverage_ratio": coverage_ratio,
         "missing_words": missing_words[:12],
         "extra_trailing_words": extra_trailing_words[:12],
+        "repeated_phrases": repeated_phrases[:8],
         "measured_wpm": measured_wpm,
         "articulation_wpm": articulation_wpm,
         "spoken_span_sec": round(span_base_sec, 3),

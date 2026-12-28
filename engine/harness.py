@@ -360,7 +360,11 @@ class AgentHarness:
                     bs["last_error"] = err_str
                     if QUOTA_ERROR_RE.search(err_str):
                         bs["status"] = "quota_paused"
-                        quota_hint = err_str.splitlines()[0][:240]
+                        quota_line = next(
+                            (ln.strip() for ln in err_str.splitlines() if QUOTA_ERROR_RE.search(ln)),
+                            err_str.splitlines()[0],
+                        )
+                        quota_hint = re.sub(r"^\[ERROR\]\s*Error:\s*", "", quota_line)[:240]
                         state["status"] = "quota_paused"
                         state["quota_resume_hint"] = quota_hint
                         sp = self._save_state(job_root, state)
