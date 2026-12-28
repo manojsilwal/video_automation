@@ -708,10 +708,6 @@ async function fetchVideoFromChat(page, context, chatTitle, targetPath, timeoutS
     const videos = await collectVisibleVideos(page);
     const v = videos.find((item) => item.src && !item.inZeroState && !isZeroStateSample(item.src));
     if (v) return { ready: true, src: v.src, via: "video_tag" };
-    const dlCount = await downloadBtnLocator.count();
-    if (dlCount > 0 && (await downloadBtnLocator.last().isVisible().catch(() => false))) {
-      return { ready: true, src: "", via: "download_button" };
-    }
     return { ready: false, src: "", via: "" };
   };
 
@@ -782,10 +778,6 @@ async function fetchVideoFromUrl(page, context, chatUrl, targetPath, timeoutSec,
     const videos = await collectVisibleVideos(page);
     const v = videos.find((item) => item.src && !item.inZeroState && !isZeroStateSample(item.src));
     if (v) return { ready: true, src: v.src, via: "video_tag" };
-    const dlCount = await downloadBtnLocator.count();
-    if (dlCount > 0 && (await downloadBtnLocator.last().isVisible().catch(() => false))) {
-      return { ready: true, src: "", via: "download_button" };
-    }
     return { ready: false, src: "", via: "" };
   };
 
@@ -927,7 +919,7 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
         });
         if (
           inlineErr &&
-          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|high traffic|full capacity|try again later|violat/i.test(
+          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|can't make|cannot make|unable to make|can't create|cannot create|help you with something else|high traffic|full capacity|try again later|violat/i.test(
             inlineErr
           )
         ) {
