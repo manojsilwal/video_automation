@@ -840,7 +840,7 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
         });
         if (
           inlineErr &&
-          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|violat/i.test(
+          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|high traffic|full capacity|try again later|violat/i.test(
             inlineErr
           )
         ) {
