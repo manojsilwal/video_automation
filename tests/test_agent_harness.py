@@ -131,6 +131,24 @@ class AgentHarnessTests(unittest.TestCase):
                 self.assertTrue(Path(cap).exists())
             self.assertIsNotNone(res2.final_qa_report_path)
             self.assertTrue(Path(res2.final_qa_report_path or "").exists())
+            probe = subprocess.run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-select_streams",
+                    "v:0",
+                    "-show_entries",
+                    "stream=r_frame_rate,avg_frame_rate",
+                    "-of",
+                    "csv=p=0",
+                    str(res2.final_video_path),
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertEqual(probe.stdout.strip(), "30/1,30/1")
 
     def test_closed_loop_clip_qa_fail_refines_and_retries(self) -> None:
         payload = load_json(EP101)

@@ -170,17 +170,16 @@ def _analyze_pcm_metrics(pcm_bytes: bytes, sample_rate: int = 48000) -> dict[str
             frames5 = samples[: n5 * hop5].reshape(n5, hop5)
             rms5 = np.sqrt(np.mean(frames5 * frames5, axis=1) + 1e-18)
             db5 = 20.0 * np.log10(np.maximum(rms5, 1e-9))
-            diffs = np.diff(db5)
-            loud_mask = db5[1:] > -12.0
-            # Ignore normal speech onset from near-silence (< -42 dB -> speech)
-            prev_audible = db5[:-1] > -42.0
-            valid = loud_mask & prev_audible
-            if np.any(valid):
-                cand = np.where(valid, diffs, -999.0)
-                idx = int(np.argmax(cand))
-                if cand[idx] > 0:
-                    max_spike = float(cand[idx])
-                    max_spike_t = float(idx + 1) * 0.005
+            # A genuine click/pop rises sharply AND drops back down within 5-10ms,
+            # unlike a sustained spoken consonant/vowel onset.
+            center = db5[1:-2]
+            rise = center - db5[:-3]
+            fall = np.maximum(center - db5[2:-1], center - db5[3:])
+            prom = np.where(center > -12.0, np.minimum(rise, fall), -999.0)
+            idx = int(np.argmax(prom))
+            if prom[idx] > 0:
+                max_spike = float(prom[idx])
+                max_spike_t = float(idx + 1) * 0.005
     except ImportError:
         arr = array("h")
         arr.frombytes(pcm_bytes[: len(pcm_bytes) - (len(pcm_bytes) % 2)])
@@ -432,7 +431,7 @@ def check_script_fidelity(
         spoken_span_sec if spoken_span_sec >= 1.5 else (active_speech_sec if active_speech_sec >= 1.5 else duration_sec),
     )
     burst_base_sec = max(1.0, active_speech_sec if active_speech_sec >= 1.5 else span_base_sec)
-    word_count = len(raw_act_toks)
+    word_count = len(act_toks)
     measured_wpm = round((word_count / span_base_sec) * 60.0, 1) if word_count > 0 else 0.0
     articulation_wpm = round((word_count / burst_base_sec) * 60.0, 1) if word_count > 0 else 0.0
 

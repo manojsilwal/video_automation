@@ -200,6 +200,28 @@ def _probe_duration_sec(media_path: Path) -> float:
     return round(float((data.get("format") or {}).get("duration") or 0.0), 4)
 
 
+def _probe_video_duration_sec(media_path: Path) -> float:
+    proc = _run_ffmpeg(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=duration",
+            "-print_format",
+            "json",
+            str(media_path),
+        ]
+    )
+    data = json.loads(proc.stdout)
+    streams = data.get("streams") or []
+    if streams and streams[0].get("duration") not in (None, "", "N/A"):
+        return round(float(streams[0]["duration"]), 4)
+    return _probe_duration_sec(media_path)
+
+
 def normalize_clip(
     input_mp4: Path,
     output_mp4: Path,
@@ -375,11 +397,32 @@ def assemble_clips(
             raise FileNotFoundError(f"Clip missing for assembly: {src}")
         norm_mp4 = norm_dir / f"{beat_id}_norm.mp4"
         normalize_clip(src, norm_mp4, crf=crf, sample_rate=sample_rate)
-        dur = _probe_duration_sec(norm_mp4)
+        dur = _probe_video_duration_sec(norm_mp4)
         clip_durations[beat_id] = dur
-        norm_paths.append(norm_mp4)
+
+        # Extract video-only stream-copy segment so concat demuxer uses exact video duration
+        # instead of AAC-padded container duration (prevents 26ms seam gaps / non-CFR avg_frame_rate).
+        norm_v = norm_dir / f"{beat_id}_v.mp4"
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-i",
+                str(norm_mp4),
+                "-map",
+                "0:v:0",
+                "-an",
+                "-c:v",
+                "copy",
+                *BT709_COLOR_ARGS,
+                str(norm_v),
+            ]
+        )
+        norm_paths.append(norm_v)
 
         wav_path = norm_dir / f"{beat_id}.wav"
+        fade_out_st = max(0.0, dur - 0.005)
         _run_ffmpeg(
             [
                 "ffmpeg",
@@ -388,6 +431,8 @@ def assemble_clips(
                 "-i",
                 str(norm_mp4),
                 "-vn",
+                "-af",
+                f"apad,atrim=0:{dur:.6f},afade=t=in:st=0:d=0.005,afade=t=out:st={fade_out_st:.6f}:d=0.005",
                 "-ac",
                 "2",
                 "-ar",

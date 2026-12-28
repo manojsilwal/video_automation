@@ -79,7 +79,7 @@ class GeminiWebAdapterTests(unittest.TestCase):
         self.assertIn("--prompt", cmd_profile)
         self.assertIn("--duration", cmd_profile)
         self.assertIn("--model", cmd_profile)
-        self.assertIn("Neon High", cmd_profile)
+        self.assertIn("Helium", cmd_profile)
         self.assertIn("--ref-image", cmd_profile)
         self.assertIn(str(anchor_path), cmd_profile)
         self.assertIn("--profile-dir", cmd_profile)

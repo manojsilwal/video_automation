@@ -286,7 +286,7 @@ class AgentHarness:
                 break
 
             beat_ok = False
-            cur_model = model or os.environ.get("VIDEO_AUTO_GEMINI_MODEL", "Neon High")
+            cur_model = model or os.environ.get("VIDEO_AUTO_GEMINI_MODEL", "Helium")
             max_attempts = 1 + self.max_retries_per_beat
 
             for attempt in range(1, max_attempts + 1):

@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROFILE_DIR = "~/.video-factory/chrome-profiles/gemini-web"
 WORKER_SCRIPT = REPO_ROOT / "scripts" / "gemini_web_worker.mjs"
 GEMINI_APP_URL = "https://gemini.google.com/app"
-DEFAULT_MODEL = "Neon High"
+DEFAULT_MODEL = "Helium"
 DEFAULT_TIMEOUT_SEC = 600
 
 

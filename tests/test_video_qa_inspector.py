@@ -8,6 +8,7 @@ import unittest
 
 from qa.refiner import apply_lessons_to_payload, load_scoped_lessons, refine_from_report
 from qa.video_inspector import (
+    _analyze_pcm_metrics,
     append_findings_to_report,
     check_script_fidelity,
     inspect_video,
@@ -141,6 +142,7 @@ class VideoQAInspectorTests(unittest.TestCase):
             max_wpm=165.0,
         )
         self.assertEqual(clean_metrics["coverage_ratio"], 1.0)
+        self.assertEqual(clean_metrics["transcript_words"], clean_metrics["expected_words"])
         self.assertEqual([f for f in clean_findings if f.severity == "error"], [])
 
         # Dropped words + trailing hallucination + brand leak + too fast
@@ -212,6 +214,27 @@ class VideoQAInspectorTests(unittest.TestCase):
             self.assertEqual(patched["duration"]["target_wpm"], 130.0)
             self.assertEqual(patched["duration"]["max_beat_words"], 20)
             self.assertIn("below chin level", patched["presenter"]["delivery_cues"])
+
+    def test_pop_click_detector_distinguishes_onset_from_impulse(self) -> None:
+        import numpy as np
+
+        sr = 48000
+        hop = int(sr * 0.005)  # 240 samples per 5ms
+        # 1) Sustained spoken syllable onset: -30 dB -> -10 dB held for 100ms (20 frames)
+        t_axis = np.arange(sr * 1, dtype=np.float32) / sr
+        carrier = np.sin(2.0 * np.pi * 440.0 * t_axis)
+        amp_onset = np.full(sr, 10 ** (-30.0 / 20.0) * np.sqrt(2.0), dtype=np.float32)
+        amp_onset[hop * 50 : hop * 70] = 10 ** (-10.0 / 20.0) * np.sqrt(2.0)
+        pcm_onset = (np.clip(carrier * amp_onset, -1.0, 1.0) * 32767.0).astype(np.int16).tobytes()
+        m_onset = _analyze_pcm_metrics(pcm_onset, sr)
+        self.assertLess(m_onset["max_pop_spike_db"], 18.0, f"sustained onset falsely flagged: {m_onset}")
+
+        # 2) Genuine 5ms loud click impulse: -45 dB -> -3 dB (5ms) -> -45 dB
+        amp_click = np.full(sr, 10 ** (-45.0 / 20.0) * np.sqrt(2.0), dtype=np.float32)
+        amp_click[hop * 50 : hop * 51] = 10 ** (-3.0 / 20.0) * np.sqrt(2.0)
+        pcm_click = (np.clip(carrier * amp_click, -1.0, 1.0) * 32767.0).astype(np.int16).tobytes()
+        m_click = _analyze_pcm_metrics(pcm_click, sr)
+        self.assertGreater(m_click["max_pop_spike_db"], 18.0, f"impulse click missed: {m_click}")
 
 
 if __name__ == "__main__":
