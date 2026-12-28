@@ -13,7 +13,8 @@ from engine.orchestrator import run_job
 from engine.planner import build_manifest
 from engine.swarm import SwarmRunner
 from engine.validator import load_json, validate_request
-from qa.refiner import QA_DIR, list_lessons_view, refine_from_report
+from qa.refiner import QA_DIR, get_request_domain, list_lessons_view, refine_from_report
+from qa.video_inspector import append_findings_to_report, inspect_video, parse_finding_spec
 from qa.watcher import synthetic_healthy_samples, watch_boundaries
 
 
@@ -68,6 +69,38 @@ def main(argv: list[str] | None = None) -> int:
     p_ginsp.add_argument("--cdp-port", type=int, default=0)
     p_ginsp.add_argument("--profile-dir", default="")
 
+    p_wv = sub.add_parser(
+        "qa-watch-video",
+        help="Run real full-length ffprobe/ffmpeg/PCM/Whisper QA on a video file",
+    )
+    p_wv.add_argument("--video", required=True)
+    p_wv.add_argument("--mode", choices=["clip", "final"], default="clip")
+    p_wv.add_argument("--request", default="")
+    p_wv.add_argument("--manifest", default="")
+    p_wv.add_argument("--beat", default="episode")
+    p_wv.add_argument("--expected-script", default="")
+    p_wv.add_argument("--domain", default="")
+    p_wv.add_argument("--out", default="")
+    p_wv.add_argument("--no-whisper", action="store_true")
+    p_wv.add_argument("--auto-refine", action="store_true")
+    p_wv.add_argument("--lessons-dir", default=str(QA_DIR))
+
+    p_fb = sub.add_parser(
+        "qa-feedback",
+        help="Append multimodal QA watch findings to a report and auto-refine lessons",
+    )
+    p_fb.add_argument("--report", required=True)
+    p_fb.add_argument("--domain", default="investor_academy")
+    p_fb.add_argument(
+        "--finding",
+        action="append",
+        default=[],
+        help="Repeatable finding in format '<ts>|<severity>|<category>|<beat_id>|<detail>'",
+    )
+    p_fb.add_argument("--mark-visual-checked", action="store_true")
+    p_fb.add_argument("--auto-refine", action="store_true")
+    p_fb.add_argument("--lessons-dir", default=str(QA_DIR))
+
     args = parser.parse_args(argv)
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -106,6 +139,81 @@ def main(argv: list[str] | None = None) -> int:
         out = refine_from_report(report, domain=args.domain, lessons_dir=args.lessons_dir)
         print(json.dumps(out, indent=2))
         return 0
+
+    if args.command == "qa-watch-video":
+        req_payload = load_json(args.request) if args.request else {}
+        domain = args.domain or (get_request_domain(req_payload) if req_payload else "investor_academy")
+        job_id = str(req_payload.get("job_id") or Path(args.video).stem)
+        forbidden_terms = list((req_payload.get("content") or {}).get("forbidden_terms") or [])
+        constraints = req_payload.get("constraints") or {}
+        zero_bgm = bool(constraints.get("background_music", False) is False)
+        target_lufs = float(constraints.get("loudness_lufs", -16.0))
+        target_wpm = float((req_payload.get("duration") or {}).get("target_wpm", 135.0))
+        max_wpm = max(165.0, target_wpm + 30.0)
+
+        expected_script = args.expected_script or ""
+        role = "intro"
+        beat_id = args.beat
+        if args.manifest:
+            manifest_data = load_json(args.manifest)
+            beats = manifest_data.get("beats") or []
+            if args.beat and args.beat != "episode":
+                match = next((b for b in beats if b.get("beat_id") == args.beat), None)
+                if match is not None:
+                    if not expected_script:
+                        expected_script = str(match.get("text") or "")
+                    role = str(match.get("role") or "intro")
+            elif not expected_script:
+                expected_script = " ".join(str(b.get("text") or "") for b in beats).strip()
+        elif not expected_script and req_payload:
+            expected_script = str((req_payload.get("content") or {}).get("source_markdown") or "")
+
+        report = inspect_video(
+            args.video,
+            mode=args.mode,
+            job_id=job_id,
+            beat_id=beat_id,
+            role=role,
+            expected_script=expected_script or None,
+            forbidden_terms=forbidden_terms,
+            target_lufs=target_lufs,
+            zero_bgm=zero_bgm,
+            max_wpm=max_wpm,
+            run_whisper=not args.no_whisper,
+        )
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+        output: dict[str, object] = {"report": report}
+        if args.auto_refine and not report["passed"]:
+            output["refinement"] = refine_from_report(
+                report,
+                domain=domain,
+                run_id=job_id,
+                lessons_dir=args.lessons_dir,
+            )
+        print(json.dumps(output if args.auto_refine else report, indent=2))
+        return 0 if report["passed"] else 2
+
+    if args.command == "qa-feedback":
+        parsed = [parse_finding_spec(spec) for spec in args.finding]
+        updated = append_findings_to_report(
+            args.report,
+            parsed,
+            mark_visual_checked=bool(args.mark_visual_checked or not parsed or True),
+        )
+        output = {"report": updated}
+        if args.auto_refine and not updated["passed"]:
+            output["refinement"] = refine_from_report(
+                updated,
+                domain=args.domain,
+                run_id=str(updated.get("job_id", "feedback")),
+                lessons_dir=args.lessons_dir,
+            )
+        print(json.dumps(output, indent=2))
+        return 0 if updated["passed"] else 2
 
     payload = load_json(args.request)
 

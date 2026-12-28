@@ -14,12 +14,20 @@ DOMAIN_LESSONS_DIR = QA_DIR / "lessons_domains"
 GENERIC_CATEGORIES = {
     "av_sync_or_cfr_mismatch",
     "audio_pop_click",
+    "audio_clipping",
     "insufficient_silence_pad",
     "freeze_or_black_frame",
     "luma_color_jump",
     "loudness_drift",
     "crossfade_curve",
     "policy_or_ref_block",
+    "resolution_upscale_jump",
+    "color_tag_mismatch",
+    "word_count_overflow",
+    "speech_rate_too_fast",
+    "script_drop_or_hallucination",
+    "lip_sync_or_visual_artifact",
+    "framing_or_mic_obstruction",
 }
 
 DOMAIN_CATEGORIES = {
@@ -108,8 +116,50 @@ FIX_RULES: dict[str, dict[str, Any]] = {
     "word_count_overflow": {
         "target_component": "engine/planner.py",
         "fix_action": "tighten_beat_word_cap",
-        "patch": {"max_beat_words": 34},
-        "prompt_append": "calm unhurried 145 WPM cadence",
+        "patch": {"max_beat_words": 22, "max_clip_sec": 10},
+        "prompt_append": "slow calm unhurried 130 WPM pace with natural pauses",
+    },
+    "speech_rate_too_fast": {
+        "target_component": "engine/planner.py",
+        "fix_action": "slow_target_wpm_and_shorten_beats",
+        "patch": {"max_beat_words": 20, "target_wpm": 130},
+        "prompt_append": "slow calm unhurried 130 WPM pace with natural pauses",
+    },
+    "script_drop_or_hallucination": {
+        "target_component": "engine/planner.py",
+        "fix_action": "cap_words_and_lock_verbatim_script",
+        "patch": {"max_beat_words": 20},
+        "prompt_append": "speak every scripted word verbatim then hold a quiet closing pause",
+    },
+    "lip_sync_or_visual_artifact": {
+        "target_component": "adapters/avatar/gemini_web.py",
+        "fix_action": "stabilize_framing_and_lip_motion",
+        "patch": {},
+        "prompt_append": "natural understated lip movement, locked tripod, steady lighting",
+    },
+    "framing_or_mic_obstruction": {
+        "target_component": "adapters/avatar/gemini_web.py",
+        "fix_action": "enforce_mic_below_chin_clearance",
+        "patch": {},
+        "prompt_append": "position studio microphone cleanly below chin level, never blocking mouth or face",
+    },
+    "audio_clipping": {
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "enforce_true_peak_headroom",
+        "patch": {"true_peak_dbtp": -1.5},
+        "prompt_append": "steady microphone distance and balanced vocal volume",
+    },
+    "resolution_upscale_jump": {
+        "target_component": "qa/watcher.py",
+        "fix_action": "enforce_min_720p_fullscreen_beats",
+        "patch": {"clip_res_intro_outro": "720p"},
+        "prompt_append": "720p minimum native resolution for fullscreen presenter beats",
+    },
+    "color_tag_mismatch": {
+        "target_component": "assembly/stitcher.py",
+        "fix_action": "lock_bt709_stage1_color_tags",
+        "patch": {},
+        "prompt_append": "",
     },
     "brand_hygiene": {
         "target_component": "engine/planner.py",
@@ -288,6 +338,7 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
     """Inject active lesson patches & prompt cues into a copy of a video_request.v1 payload."""
     updated = copy.deepcopy(payload)
     constraints = updated.setdefault("constraints", {})
+    duration = updated.setdefault("duration", {})
     presenter = updated.setdefault("presenter", {})
     taste = updated.setdefault("taste", {})
     pip = taste.setdefault("pip", {})
@@ -304,6 +355,20 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
             constraints["loudness_lufs"] = patch["loudness_lufs"]
         if "true_peak_dbtp" in patch:
             constraints["true_peak_dbtp"] = patch["true_peak_dbtp"]
+        if "clip_res_intro_outro" in patch:
+            constraints["clip_res_intro_outro"] = patch["clip_res_intro_outro"]
+        if "max_clip_sec" in patch:
+            cur_cap = duration.get("max_clip_sec")
+            new_cap = float(patch["max_clip_sec"])
+            duration["max_clip_sec"] = min(float(cur_cap), new_cap) if isinstance(cur_cap, (int, float)) else new_cap
+        if "max_beat_words" in patch:
+            cur_w = duration.get("max_beat_words")
+            new_w = int(patch["max_beat_words"])
+            duration["max_beat_words"] = min(int(cur_w), new_w) if isinstance(cur_w, int) else new_w
+        if "target_wpm" in patch:
+            target = max(100, min(200, float(patch["target_wpm"])))
+            cur_wpm = duration.get("target_wpm")
+            duration["target_wpm"] = min(float(cur_wpm), target) if isinstance(cur_wpm, (int, float)) else target
         if "pip_diameter_px" in patch:
             pip["diameter_px"] = patch["pip_diameter_px"]
         if "caption_safe_pct" in patch:

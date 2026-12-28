@@ -32,6 +32,27 @@ node scripts/gemini_web_worker.mjs run-manifest \
 # Optional: append --ref-video avatars/manoj/motion_ref_3s.mp4
 ```
 
+```bash
+# Full-length video + audio QA (ffprobe, black/freeze, PCM pops/BGM, Whisper transcript/WPM)
+python3 -m entrypoints.cli qa-watch-video \
+  --video jobs/ep-101/clips/ep-101_001.mp4 \
+  --mode clip \
+  --request episodes/ep-101/video_request.json \
+  --manifest jobs/ep-101/beat_manifest.json \
+  --beat ep-101_001 \
+  --out jobs/ep-101/qa_ep-101_001.json \
+  --auto-refine
+
+# Feed multimodal watch findings back into scoped self-improvement stores
+python3 -m entrypoints.cli qa-feedback \
+  --report jobs/ep-101/qa_ep-101_001.json \
+  --domain investor_academy \
+  --finding "00:04.2|error|framing_or_mic_obstruction|ep-101_001|Mic slightly high" \
+  --auto-refine
+```
+
+See `.agents/skills/video-qa-watch/SKILL.md` for the full-length multimodal watch-and-refine workflow.
+
 Every `swarm-run` writes `runs/<run_id>/events.jsonl`, `plan.json`, `qa_report.json`, and `refiner_diffs.jsonl` (when fixes apply) with automatic secret/token redaction. See `docs/SWARM_ARCHITECTURE.md` for role handoffs and circuit-breaker retries.
 
 ## Optional Extras

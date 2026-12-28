@@ -8,8 +8,8 @@
 2. **`AvatarGeneratorAgent`** — Runs the configured adapter (`gemini_web` default, or legacy `flow_browser_pool` / `qwen3_latentsync`) with active prompt guards injected. Reuses cached clips so passing beats are never regenerated.
 3. **`StageRendererAgent`** — Prepares the continuous Remotion + Three.js render spec (`--gl=angle` on macOS, `--gl=swangle` on Linux, `--concurrency=2`).
 4. **`AssemblerAgent`** — Builds zero-overlap PCM breath-padded audio, two-pass linear EBU R128 loudness (`-16 LUFS` / `-1.5 dBTP`), and adaptive `1.00× ↔ 1.07×` PiP seam plans.
-5. **`QAWatcherAgent`** — Audits join boundaries (`t-0.1s`..`t+0.1s`) for luma/color jumps, freeze/black frames, pop/click spikes, silence pads, loudness variance, zero-BGM floor, CFR `30/1`, and exact duration (`sum(durs) - (N-1)*xfade_d` within `0.05s`).
-6. **`RefinerAgent`** — Classifies every QA error into `scope: "generic"` or `scope: "domain"`, logs `scope_classified` to `events.jsonl` and `refiner_diffs.jsonl`, persists the lesson to the matching store, and returns only failing `beat_id`s for targeted retry.
+5. **`QAWatcherAgent`** — Runs real full-video inspection via `qa/video_inspector.py` (`qa-watch-video`: `ffprobe` schema/BT.709, `blackdetect`/`freezedetect`, EBU R128 loudness, PCM pops/clicks & zero-BGM floor, offline `whisper-cli` script fidelity/WPM/brand leaks) plus cut-boundary audits (`t-0.1s`..`t+0.1s`) and the `.agents/skills/video-qa-watch/SKILL.md` multimodal watch checklist.
+6. **`RefinerAgent`** — Classifies every QA error (from signal checks OR `qa-feedback`) into `scope: "generic"` or `scope: "domain"`, logs `scope_classified` to `events.jsonl` and `refiner_diffs.jsonl`, persists the lesson to the matching store, and returns only failing `beat_id`s for targeted retry.
 
 ## Scope-Routing Decision Matrix
 

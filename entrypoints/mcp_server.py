@@ -5,6 +5,8 @@ from typing import Any
 from engine.orchestrator import run_job
 from engine.planner import build_manifest
 from engine.validator import validate_request
+from qa.refiner import refine_from_report
+from qa.video_inspector import append_findings_to_report, inspect_video, parse_finding_spec
 
 
 def build_mcp_server() -> Any:
@@ -28,6 +30,44 @@ def build_mcp_server() -> Any:
     @mcp.tool()
     def submit_video_job(payload: dict[str, Any], dry_run: bool = True) -> dict[str, Any]:
         return run_job(payload, dry_run=dry_run)
+
+    @mcp.tool()
+    def watch_video_qa(
+        video_path: str,
+        mode: str = "clip",
+        beat_id: str = "episode",
+        expected_script: str | None = None,
+        zero_bgm: bool = True,
+        run_whisper: bool = True,
+    ) -> dict[str, Any]:
+        """Run full-length ffprobe/ffmpeg/PCM/Whisper QA on a video file."""
+        return inspect_video(
+            video_path,
+            mode=mode,
+            beat_id=beat_id,
+            expected_script=expected_script,
+            zero_bgm=zero_bgm,
+            run_whisper=run_whisper,
+        )
+
+    @mcp.tool()
+    def submit_qa_feedback(
+        report_path: str,
+        findings: list[str],
+        domain: str = "investor_academy",
+        auto_refine: bool = True,
+    ) -> dict[str, Any]:
+        """Append multimodal QA findings ('<ts>|<severity>|<category>|<beat_id>|<detail>') and auto-refine lessons."""
+        parsed = [parse_finding_spec(spec) for spec in findings]
+        updated = append_findings_to_report(report_path, parsed, mark_visual_checked=True)
+        result: dict[str, Any] = {"report": updated}
+        if auto_refine and not updated["passed"]:
+            result["refinement"] = refine_from_report(
+                updated,
+                domain=domain,
+                run_id=str(updated.get("job_id", "feedback")),
+            )
+        return result
 
     return mcp
 
