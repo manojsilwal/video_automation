@@ -65,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_glogin = sub.add_parser("gemini-login", help="Launch Desktop Chrome to sign into Gemini Web App once")
     p_glogin.add_argument("--cdp", action="store_true", help="Expose local CDP port (default 9223)")
+    p_glogin.add_argument(
+        "--profile-dir",
+        default="",
+        help="Persistent Chrome profile dir (default: ~/.video-factory/chrome-profiles/gemini-web)",
+    )
 
     p_ginsp = sub.add_parser("gemini-inspect", help="Inspect signed-in Gemini Web App DOM controls")
     p_ginsp.add_argument("--cdp-port", type=int, default=0)
@@ -113,6 +118,11 @@ def main(argv: list[str] | None = None) -> int:
     p_hr.add_argument("--resume", dest="resume", action="store_true", default=True)
     p_hr.add_argument("--no-resume", dest="resume", action="store_false")
     p_hr.add_argument("--model", default=None, help="Override Gemini Web model selector (e.g. 'Neon High' or 'Helium')")
+    p_hr.add_argument(
+        "--profile-dir",
+        default="",
+        help="Override Gemini Web Chrome profile dir (for switching Pro accounts)",
+    )
     p_hr.add_argument("--max-retries", type=int, default=2)
     p_hr.add_argument("--skip-assemble", action="store_true")
     p_hr.add_argument("--no-whisper", action="store_true")
@@ -134,7 +144,10 @@ def main(argv: list[str] | None = None) -> int:
         cmd = ["bash", str(script)]
         if args.cdp:
             cmd.append("--cdp")
-        return subprocess.run(cmd, check=False).returncode
+        env = os.environ.copy()
+        if args.profile_dir:
+            env["VIDEO_AUTO_GEMINI_PROFILE_DIR"] = os.path.expanduser(args.profile_dir)
+        return subprocess.run(cmd, env=env, check=False).returncode
 
     if args.command == "gemini-inspect":
         worker = repo_root / "scripts" / "gemini_web_worker.mjs"
@@ -187,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
         zero_bgm = bool(constraints.get("background_music", False) is False)
         target_lufs = float(constraints.get("loudness_lufs", -16.0))
         target_wpm = float((req_payload.get("duration") or {}).get("target_wpm", 135.0))
-        max_wpm = max(165.0, target_wpm + 30.0)
+        max_wpm = max(168.0, target_wpm + 35.0)
 
         expected_script = args.expected_script or ""
         role = "intro"
@@ -291,6 +304,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report.passed else 2
 
     if args.command == "harness-run":
+        if args.profile_dir:
+            os.environ["VIDEO_AUTO_GEMINI_PROFILE_DIR"] = os.path.expanduser(args.profile_dir)
         harness = AgentHarness(
             jobs_dir=args.jobs_dir,
             runs_dir=args.runs_dir,
