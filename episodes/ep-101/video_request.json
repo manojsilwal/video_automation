@@ -13,39 +13,134 @@
     ],
     "scene_hints": [
       {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "90-Second Bakery Test",
+        "card": {
+          "type": "hero_card",
+          "kicker": "90-SECOND TEST",
+          "headline": "One Simple Bakery",
+          "highlight": "Price vs. Value",
+          "subtitle": "Plain English — zero Wall Street jargon"
+        }
+      },
+      {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Price Tag vs. True Worth"
+        "label": "Price Tag vs. True Worth",
+        "card": {
+          "type": "comparison",
+          "headline": "Price Tag vs. True Worth",
+          "left": {
+            "tag": "STOCK PRICE",
+            "value": "Flashing Tag",
+            "note": "Moves every second on your phone",
+            "active": true
+          },
+          "right": {
+            "tag": "INTRINSIC VALUE",
+            "value": "True Worth",
+            "note": "Coming next →",
+            "active": false
+          }
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "Price Tag vs. True Worth"
+        "label": "Price Tag vs. True Worth",
+        "card": {
+          "type": "comparison",
+          "headline": "Price Tag vs. True Worth",
+          "left": {
+            "tag": "STOCK PRICE",
+            "value": "What You Pay",
+            "note": "Price tag on your screen",
+            "active": false
+          },
+          "right": {
+            "tag": "INTRINSIC VALUE",
+            "value": "Real Cash",
+            "note": "What the business truly earns",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_formula_2d",
-        "label": "Neighborhood Bakery Math"
+        "label": "Neighborhood Bakery Setup",
+        "card": {
+          "type": "formula",
+          "kicker": "OAK STREET BAKERY",
+          "headline": "The Neighborhood Shop",
+          "parts": ["1,000 Shares", "@", "$40 / Share"],
+          "result": "1 Clean Price Tag",
+          "subtitle": "Split evenly into 1,000 ownership pieces"
+        }
       },
       {
         "chapter": 6,
         "primitive": "generic_formula_2d",
-        "label": "Neighborhood Bakery Math"
+        "label": "Total Price Tag",
+        "card": {
+          "type": "formula",
+          "kicker": "STEP 1 — TOTAL PRICE",
+          "headline": "Buying the Whole Bakery",
+          "parts": ["1,000 shares", "×", "$40"],
+          "result": "$40,000",
+          "subtitle": "Total asking price for the entire shop today"
+        }
       },
       {
         "chapter": 7,
-        "primitive": "generic_formula_2d",
-        "label": "Neighborhood Bakery Math"
+        "primitive": "generic_cards_2d",
+        "label": "Real Yearly Cash",
+        "card": {
+          "type": "hero_card",
+          "kicker": "STEP 2 — REAL CASH",
+          "headline": "Behind the Counter",
+          "highlight": "$6,000 / year",
+          "subtitle": "Cash kept after rent, flour, and staff",
+          "tone": "emerald"
+        }
       },
       {
         "chapter": 8,
         "primitive": "generic_formula_2d",
-        "label": "Neighborhood Bakery Math"
+        "label": "Simple Value Rule",
+        "card": {
+          "type": "formula",
+          "kicker": "STEP 3 — SIMPLE RULE",
+          "headline": "10× Yearly Cash",
+          "parts": ["$6,000 / yr", "×", "10"],
+          "result": "$60,000",
+          "subtitle": "Estimated value of the whole bakery",
+          "tone": "emerald"
+        }
       },
       {
         "chapter": 9,
         "primitive": "generic_comparison_2d",
-        "label": "$40 Price vs. $60 Value"
+        "label": "$40 Price vs. $60 Value",
+        "card": {
+          "type": "comparison",
+          "headline": "$60,000 ÷ 1,000 Bakery Shares",
+          "left": {
+            "tag": "TODAY'S PRICE",
+            "value": "$40",
+            "note": "Per share price tag",
+            "active": true
+          },
+          "right": {
+            "tag": "ESTIMATED VALUE",
+            "value": "$60",
+            "note": "Per share true worth",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       }
     ]
   },

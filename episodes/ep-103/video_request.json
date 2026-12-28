@@ -13,34 +13,115 @@
     ],
     "scene_hints": [
       {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "No Spreadsheets Needed",
+        "card": {
+          "type": "hero_card",
+          "kicker": "BEGINNER FRIENDLY",
+          "headline": "Zero Spreadsheets",
+          "highlight": "3 Simple Checks",
+          "subtitle": "Compare price against value in under a minute"
+        }
+      },
+      {
         "chapter": 3,
         "primitive": "generic_pipeline_2d",
-        "label": "3-Step StockMarketBench Check"
+        "label": "Open StockMarketBench",
+        "card": {
+          "type": "pipeline",
+          "headline": "Start on stockmarketbench.com",
+          "steps": [
+            {"num": "1", "label": "Open Site", "note": "stockmarketbench.com", "active": true},
+            {"num": "2", "label": "Search Bar", "note": "Type any company", "active": true},
+            {"num": "3", "label": "Open View", "note": "One-click check", "active": false}
+          ]
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_pipeline_2d",
-        "label": "3-Step StockMarketBench Check"
+        "label": "Step One: Price Tag",
+        "card": {
+          "type": "pipeline",
+          "headline": "3-Step Stock Check",
+          "steps": [
+            {"num": "1", "label": "Stock Price", "note": "Shop price tag at top", "active": true},
+            {"num": "2", "label": "Value Estimate", "note": "Scroll down", "active": false},
+            {"num": "3", "label": "Compare Both", "note": "Side by side", "active": false}
+          ]
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "3-Step StockMarketBench Check"
+        "label": "Step Two: Value Estimate",
+        "card": {
+          "type": "pipeline",
+          "headline": "3-Step Stock Check",
+          "steps": [
+            {"num": "1", "label": "Stock Price", "note": "Shop price tag at top", "active": false},
+            {"num": "2", "label": "Value Estimate", "note": "Estimated true worth", "active": true},
+            {"num": "3", "label": "Compare Both", "note": "Side by side", "active": false}
+          ]
+        }
       },
       {
         "chapter": 6,
         "primitive": "generic_pipeline_2d",
-        "label": "3-Step StockMarketBench Check"
+        "label": "Step Three: Compare",
+        "card": {
+          "type": "pipeline",
+          "headline": "3-Step Stock Check",
+          "steps": [
+            {"num": "1", "label": "Stock Price", "note": "Today's quote", "active": false},
+            {"num": "2", "label": "Value Estimate", "note": "True worth estimate", "active": false},
+            {"num": "3", "label": "Compare Both", "note": "Is price below value?", "active": true, "tone": "emerald"}
+          ]
+        }
       },
       {
         "chapter": 7,
         "primitive": "generic_comparison_2d",
-        "label": "Buy Study vs. Watchlist Patience"
+        "label": "Price Below Value",
+        "card": {
+          "type": "comparison",
+          "headline": "How to Read the Gap",
+          "left": {
+            "tag": "PRICE BELOW VALUE",
+            "value": "Study Deeper",
+            "note": "Safety cushion spotted",
+            "active": true,
+            "tone": "emerald"
+          },
+          "right": {
+            "tag": "PRICE ABOVE VALUE",
+            "value": "Wait Patiently",
+            "note": "Add to watchlist",
+            "active": false
+          }
+        }
       },
       {
         "chapter": 8,
         "primitive": "generic_comparison_2d",
-        "label": "Buy Study vs. Watchlist Patience"
+        "label": "Price Above Value",
+        "card": {
+          "type": "comparison",
+          "headline": "How to Read the Gap",
+          "left": {
+            "tag": "PRICE BELOW VALUE",
+            "value": "Study Deeper",
+            "note": "Safety cushion spotted",
+            "active": false
+          },
+          "right": {
+            "tag": "PRICE ABOVE VALUE",
+            "value": "Watchlist",
+            "note": "Wait patiently for a better price",
+            "active": true
+          }
+        }
       }
     ]
   },

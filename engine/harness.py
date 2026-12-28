@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 from adapters.avatar import AvatarAdapter, get_adapter
+from assembly.slides import render_slides
 from assembly.stitcher import assemble_clips, build_assembly_plan
 from qa.refiner import (
     QA_DIR,
@@ -506,18 +507,35 @@ class AgentHarness:
 
         all_passed = len(passed_ids) == len(selected_beats) and not escalated_ids and not limit_hit
         if not dry_run and not skip_assemble and all_passed:
+            slide_assets: dict[str, Any] = {}
+            pip_cfg = (tuned_payload.get("taste") or {}).get("pip") or {}
+            if (tuned_payload.get("taste") or {}).get("layout") != "fullscreen_only":
+                with logger.stage(
+                    agent_role="SlideRendererAgent",
+                    stage="render_slides",
+                    metadata={"job_id": manifest.job_id},
+                ):
+                    slide_assets = render_slides(manifest, tuned_payload, build_dir / "slides")
+            beat_slides = slide_assets.get("beat_slides") or {}
+            pip_mask_png = slide_assets.get("pip_mask_png")
+
             clip_entries = [
                 {
                     "beat_id": b.beat_id,
+                    "role": b.role,
                     "clip_path": beat_states[b.beat_id]["clip_path"],
                     "text": b.text,
+                    "slide_png": beat_slides.get(b.beat_id) if b.layout == "pip" else None,
+                    "pip_mask_png": pip_mask_png if (b.layout == "pip" and beat_slides.get(b.beat_id)) else None,
+                    "pip_diameter": int(pip_cfg.get("diameter_px", 264)),
+                    "pip_caption_safe_pct": float(pip_cfg.get("caption_safe_pct", 14.0)),
                 }
                 for b in selected_beats
             ]
             with logger.stage(
                 agent_role="AssemblerAgent",
                 stage="assemble_clips",
-                metadata={"clip_count": len(clip_entries)},
+                metadata={"clip_count": len(clip_entries), "slides_rendered": len(beat_slides), "trim_silence": True},
             ):
                 asm = assemble_clips(
                     clip_entries,
@@ -526,6 +544,7 @@ class AgentHarness:
                     target_lufs=target_lufs,
                     true_peak=true_peak,
                     captions=list((tuned_payload.get("outputs") or {}).get("captions") or ["srt", "vtt"]),
+                    trim_silence=True,
                 )
             final_video_path = asm["final_video_path"]
             captions_written = asm["captions"]

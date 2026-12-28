@@ -57,6 +57,42 @@ def probe_media(video_path: Path) -> dict[str, Any]:
     return json.loads(proc.stdout)
 
 
+def _parse_freeze_events(stderr: str) -> list[dict[str, float]]:
+    freeze_events: list[dict[str, float]] = []
+    pending_start: float | None = None
+    for line in stderr.splitlines():
+        ms = FREEZE_START_RE.search(line)
+        if ms:
+            pending_start = float(ms.group(1))
+        md = FREEZE_DUR_RE.search(line)
+        if md and pending_start is not None:
+            dur = float(md.group(1))
+            freeze_events.append(
+                {
+                    "start_sec": round(pending_start, 3),
+                    "end_sec": round(pending_start + dur, 3),
+                    "duration_sec": round(dur, 3),
+                }
+            )
+            pending_start = None
+    return freeze_events
+
+
+def _intersect_intervals(
+    a: list[dict[str, float]],
+    b: list[dict[str, float]],
+    min_sec: float,
+) -> list[dict[str, float]]:
+    out: list[dict[str, float]] = []
+    for ea in a:
+        for eb in b:
+            s = max(ea["start_sec"], eb["start_sec"])
+            e = min(ea["end_sec"], eb["end_sec"])
+            if e - s >= min_sec:
+                out.append({"start_sec": round(s, 3), "end_sec": round(e, 3), "duration_sec": round(e - s, 3)})
+    return out
+
+
 def detect_black_and_freeze(
     video_path: Path,
     *,
@@ -64,6 +100,7 @@ def detect_black_and_freeze(
     black_pix_th: float = 0.10,
     freeze_noise_db: float = -60.0,
     freeze_min_sec: float = 0.60,
+    pip_crop: tuple[int, int, int, int] | None = None,
 ) -> dict[str, list[dict[str, float]]]:
     vf = (
         f"blackdetect=d={black_min_sec}:pix_th={black_pix_th},"
@@ -83,23 +120,18 @@ def detect_black_and_freeze(
             }
         )
 
-    freeze_events: list[dict[str, float]] = []
-    pending_start: float | None = None
-    for line in proc.stderr.splitlines():
-        ms = FREEZE_START_RE.search(line)
-        if ms:
-            pending_start = float(ms.group(1))
-        md = FREEZE_DUR_RE.search(line)
-        if md and pending_start is not None:
-            dur = float(md.group(1))
-            freeze_events.append(
-                {
-                    "start_sec": round(pending_start, 3),
-                    "end_sec": round(pending_start + dur, 3),
-                    "duration_sec": round(dur, 3),
-                }
-            )
-            pending_start = None
+    freeze_events = _parse_freeze_events(proc.stderr)
+    # On static slide + moving circular PiP layouts, ignore full-frame freeze hits
+    # unless the PiP avatar crop region itself is also frozen.
+    if freeze_events and pip_crop is not None:
+        pw, ph, px, py = pip_crop
+        pip_vf = f"crop={pw}:{ph}:{px}:{py},freezedetect=n=-54dB:d={freeze_min_sec}"
+        pip_proc = _run(
+            ["ffmpeg", "-hide_banner", "-i", str(video_path), "-vf", pip_vf, "-an", "-f", "null", "-"],
+            check=False,
+        )
+        pip_freezes = _parse_freeze_events(pip_proc.stderr)
+        freeze_events = _intersect_intervals(freeze_events, pip_freezes, freeze_min_sec)
     return {"black": black_events, "freeze": freeze_events}
 
 
@@ -687,7 +719,14 @@ def inspect_video(
             )
 
     # 2. Full-length black & freeze frame scan
-    bf = detect_black_and_freeze(vpath)
+    pip_crop: tuple[int, int, int, int] | None = None
+    if mode == "final" and v_stream is not None:
+        vw = int(v_stream.get("width") or 0)
+        vh = int(v_stream.get("height") or 0)
+        if vw >= 1280 and vh >= 720:
+            pip_d = 264
+            pip_crop = (pip_d, pip_d, vw - pip_d - 48, int(round(vh * 0.86)) - pip_d)
+    bf = detect_black_and_freeze(vpath, pip_crop=pip_crop)
     for ev in bf["black"]:
         findings.append(
             QAFinding(

@@ -81,6 +81,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "card": {
+                "type": "object"
               }
             }
           },

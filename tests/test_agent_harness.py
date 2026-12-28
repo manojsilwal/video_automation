@@ -221,6 +221,47 @@ class AgentHarnessTests(unittest.TestCase):
             stale_files = list((t / "jobs" / "ep-101" / "rejected").glob("ep-101_002_stale_*.mp4"))
             self.assertEqual(len(stale_files), 1)
 
+    def test_slide_specs_and_silence_trim_window(self) -> None:
+        from assembly.slides import build_slide_specs
+        from assembly.stitcher import compute_speech_trim_window
+        from engine.planner import build_manifest
+
+        payload = load_json(EP101)
+        manifest = build_manifest(payload)
+        spec = build_slide_specs(manifest, payload)
+        slide_ids = [s["beat_id"] for s in spec["slides"]]
+        self.assertEqual(len(slide_ids), len(manifest.beats) - 2)
+        self.assertNotIn("ep-101_001", slide_ids)
+        self.assertNotIn(manifest.beats[-1].beat_id, slide_ids)
+        self.assertEqual(spec["slides"][0]["card"]["type"], "hero_card")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            short_clip = Path(tmp) / "short.mp4"
+            _make_clip(short_clip, size="1280x720", fps="24", duration="2")
+            self.assertIsNone(compute_speech_trim_window(short_clip))
+
+            padded_clip = Path(tmp) / "padded.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                    "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=24:duration=6",
+                    "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+                    "-af", "adelay=1000|1000,apad=whole_dur=6",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-ar", "48000", "-ac", "2",
+                    str(padded_clip),
+                ],
+                check=True,
+            )
+            win = compute_speech_trim_window(padded_clip, role="body")
+            self.assertIsNotNone(win)
+            start, end = win or (0.0, 0.0)
+            self.assertGreater(start, 0.5)
+            self.assertLess(end, 5.2)
+            # Frame-snapped to exact 1/30 s boundaries
+            self.assertAlmostEqual(start * 30.0, round(start * 30.0), places=3)
+            self.assertAlmostEqual(end * 30.0, round(end * 30.0), places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

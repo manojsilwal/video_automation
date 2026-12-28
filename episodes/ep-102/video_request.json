@@ -15,32 +15,128 @@
       {
         "chapter": 2,
         "primitive": "generic_cards_2d",
-        "label": "The 10-Ton Bridge Analogy"
+        "label": "The 10-Ton Bridge Analogy",
+        "card": {
+          "type": "comparison",
+          "headline": "The Bridge Analogy",
+          "left": {
+            "tag": "YOUR CAR",
+            "value": "2 Tons",
+            "note": "What you actually drive",
+            "active": true
+          },
+          "right": {
+            "tag": "BRIDGE LIMIT",
+            "value": "10 Tons",
+            "note": "Huge built-in safety cushion",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_cards_2d",
+        "label": "Why Cushions Matter",
+        "card": {
+          "type": "hero_card",
+          "kicker": "SAFETY HABIT",
+          "headline": "Why Leave Room?",
+          "highlight": "Protect Against Surprises",
+          "subtitle": "One bad year shouldn't break your plan"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "$40 Paid vs. $60 Worth"
+        "label": "$40 Paid vs. $60 Worth",
+        "card": {
+          "type": "comparison",
+          "headline": "Back to Our Bakery",
+          "left": {
+            "tag": "PRICE PAID",
+            "value": "$40",
+            "note": "Per share price tag",
+            "active": true
+          },
+          "right": {
+            "tag": "TRUE VALUE",
+            "value": "$60",
+            "note": "Estimated per share worth",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 5,
-        "primitive": "generic_comparison_2d",
-        "label": "$40 Paid vs. $60 Worth"
+        "primitive": "generic_formula_2d",
+        "label": "Your Safety Gap",
+        "card": {
+          "type": "formula",
+          "kicker": "MARGIN OF SAFETY",
+          "headline": "Your Built-In Cushion",
+          "parts": ["$20 Gap", "÷", "$60 Value"],
+          "result": "33% Cushion",
+          "subtitle": "Paying ~67¢ for every $1 of value",
+          "tone": "emerald"
+        }
       },
       {
         "chapter": 6,
         "primitive": "generic_formula_2d",
-        "label": "Slow-Year Stress Test"
+        "label": "A Slow Year Hits",
+        "card": {
+          "type": "comparison",
+          "headline": "Stress Test: A Slow Year",
+          "left": {
+            "tag": "NORMAL YEAR",
+            "value": "$6,000",
+            "note": "Yearly bakery cash",
+            "active": false
+          },
+          "right": {
+            "tag": "SLOW YEAR",
+            "value": "$5,000",
+            "note": "Cash drops by $1,000",
+            "active": true
+          }
+        }
       },
       {
         "chapter": 7,
         "primitive": "generic_formula_2d",
-        "label": "Slow-Year Stress Test"
+        "label": "New True Value",
+        "card": {
+          "type": "formula",
+          "kicker": "RECALCULATED VALUE",
+          "headline": "10× Slow-Year Cash",
+          "parts": ["$5,000", "×", "10"],
+          "result": "$50,000 Total",
+          "subtitle": "$50 per share across 1,000 shares"
+        }
       },
       {
         "chapter": 8,
-        "primitive": "generic_formula_2d",
-        "label": "Slow-Year Stress Test"
+        "primitive": "generic_comparison_2d",
+        "label": "Still Protected",
+        "card": {
+          "type": "comparison",
+          "headline": "Still Protected After Drop",
+          "left": {
+            "tag": "YOU PAID",
+            "value": "$40",
+            "note": "Original purchase price",
+            "active": true
+          },
+          "right": {
+            "tag": "SLOW-YEAR VALUE",
+            "value": "$50",
+            "note": "Still a safe $10 cushion",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       }
     ]
   },

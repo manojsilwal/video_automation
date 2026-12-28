@@ -222,23 +222,138 @@ def _probe_video_duration_sec(media_path: Path) -> float:
     return _probe_duration_sec(media_path)
 
 
+def compute_speech_trim_window(
+    clip_path: Path,
+    *,
+    role: str = "body",
+    keep_lead_sec: float = 0.20,
+    keep_tail_sec: float = 0.65,
+    intro_lead_sec: float = 0.35,
+    outro_tail_sec: float = 0.90,
+    fps: int = 30,
+) -> tuple[float, float] | None:
+    """Return frame-snapped (start_sec, end_sec) trimming excess lead/tail silence safely."""
+    from qa.video_inspector import analyze_audio
+
+    video_dur = _probe_video_duration_sec(clip_path)
+    if video_dur < 3.5:
+        return None
+    audio = analyze_audio(clip_path)
+    if float(audio.get("active_speech_sec") or 0.0) < 1.5:
+        return None
+    lead_pad = float(audio.get("lead_pad_sec") or 0.0)
+    tail_pad = float(audio.get("tail_pad_sec") or 0.0)
+
+    lead_keep = intro_lead_sec if role == "intro" else keep_lead_sec
+    tail_keep = outro_tail_sec if role == "outro" else keep_tail_sec
+
+    raw_start = max(0.0, lead_pad - lead_keep)
+    raw_end = min(video_dur, (video_dur - tail_pad) + tail_keep)
+    start = round(raw_start * fps) / fps
+    end = round(raw_end * fps) / fps
+    if (end - start) < 2.0 or (video_dur - (end - start)) < 0.25:
+        return None
+    return (round(start, 6), round(end, 6))
+
+
 def normalize_clip(
     input_mp4: Path,
     output_mp4: Path,
     *,
     crf: int = 18,
     sample_rate: int = 48000,
+    trim_start: float | None = None,
+    trim_end: float | None = None,
+    slide_png: Path | None = None,
+    pip_mask_png: Path | None = None,
+    pip_diameter: int = 264,
+    pip_right_px: int = 48,
+    pip_caption_safe_pct: float = 14.0,
 ) -> Path:
-    """Normalize a raw clip to 1080p@30fps CFR, 1/30000 timebase, BT.709, and 48kHz stereo."""
+    """Normalize a raw clip to 1080p@30fps CFR BT.709, optional exact speech trim, and optional circular PiP slide."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
-    cmd = stage1_normalize_cmd(str(input_mp4), str(output_mp4), crf=crf, sample_rate=sample_rate)
-    if not _has_ffmpeg_filter("zscale"):
+    has_trim = trim_start is not None and trim_end is not None and trim_end > trim_start
+    has_pip = slide_png is not None and pip_mask_png is not None and slide_png.exists() and pip_mask_png.exists()
+
+    v_trim = f"trim=start={trim_start:.6f}:end={trim_end:.6f},setpts=PTS-STARTPTS," if has_trim else ""
+    a_trim = f"atrim=start={trim_start:.6f}:end={trim_end:.6f},asetpts=PTS-STARTPTS" if has_trim else ""
+    base_scale = (
+        "scale=1920:1080:flags=lanczos,setsar=1,zscale=t=bt709:m=bt709:p=bt709:r=tv,format=yuv420p"
+        if _has_ffmpeg_filter("zscale")
+        else "scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p"
+    )
+
+    if has_pip:
+        pip_x = 1920 - int(pip_diameter) - int(pip_right_px)
+        pip_y = int(round(1080 * (1.0 - float(pip_caption_safe_pct) / 100.0))) - int(pip_diameter)
+        # Keep head + behind-the-mic studio framing centered cleanly in the circular PiP
+        fc_parts = [
+            f"[0:v]{v_trim}fps=30,crop=ih*0.82:ih*0.82:(iw-ih*0.82)/2:ih*0.04,"
+            f"scale={pip_diameter}:{pip_diameter}:flags=lanczos,format=rgba[pip_sq]",
+            "[pip_sq][2:v]alphamerge[pip_circ]",
+            f"[1:v][pip_circ]overlay=x={pip_x}:y={pip_y}:shortest=1:format=auto,"
+            f"fps=30,settb=1/30000,{base_scale}[vout]",
+            f"[0:a]{a_trim + ',' if a_trim else ''}aresample={sample_rate}[aout]",
+        ]
+        cmd = [
+            "ffmpeg",
+            "-hide_banner",
+            "-y",
+            "-i",
+            str(input_mp4),
+            "-loop",
+            "1",
+            "-framerate",
+            "30",
+            "-i",
+            str(slide_png),
+            "-loop",
+            "1",
+            "-framerate",
+            "30",
+            "-i",
+            str(pip_mask_png),
+            "-filter_complex",
+            ";".join(fc_parts),
+            "-map",
+            "[vout]",
+            "-map",
+            "[aout]",
+            "-r",
+            "30",
+            "-fps_mode",
+            "cfr",
+            *BT709_COLOR_ARGS,
+            "-c:v",
+            "libx264",
+            "-profile:v",
+            "high",
+            "-pix_fmt",
+            "yuv420p",
+            "-crf",
+            str(crf),
+            "-c:a",
+            "aac",
+            "-ar",
+            str(sample_rate),
+            "-ac",
+            "2",
+            "-shortest",
+            str(output_mp4),
+        ]
+    else:
+        cmd = stage1_normalize_cmd(str(input_mp4), str(output_mp4), crf=crf, sample_rate=sample_rate)
         vf_idx = cmd.index("-vf")
-        cmd[vf_idx + 1] = STAGE1_FALLBACK_VIDEO_FILTER
-    # Modern FFmpeg deprecates -vsync in favor of -fps_mode; swap cleanly if supported
-    if "-vsync" in cmd:
-        vs_idx = cmd.index("-vsync")
-        cmd[vs_idx] = "-fps_mode"
+        base_vf = STAGE1_VIDEO_FILTER if _has_ffmpeg_filter("zscale") else STAGE1_FALLBACK_VIDEO_FILTER
+        cmd[vf_idx + 1] = f"{v_trim}{base_vf}"
+        if a_trim:
+            ca_idx = cmd.index("-c:a")
+            cmd[ca_idx:ca_idx] = ["-af", a_trim]
+        # Modern FFmpeg deprecates -vsync in favor of -fps_mode; swap cleanly if supported
+        if "-vsync" in cmd:
+            vs_idx = cmd.index("-vsync")
+            cmd[vs_idx] = "-fps_mode"
+
     _run_ffmpeg(cmd)
     if not output_mp4.exists() or output_mp4.stat().st_size == 0:
         raise RuntimeError(f"Normalized clip missing or empty: {output_mp4}")
@@ -376,8 +491,9 @@ def assemble_clips(
     captions: list[str] | None = None,
     crf: int = 18,
     sample_rate: int = 48000,
+    trim_silence: bool = False,
 ) -> dict[str, Any]:
-    """Normalize clips to 1080p@30fps CFR BT.709, concat audio/video, two-pass loudnorm, mux & write captions."""
+    """Normalize clips to 1080p@30fps CFR BT.709, optional speech-trim & PiP slides, concat, two-pass loudnorm, captions."""
     if not clip_entries:
         raise ValueError("assemble_clips requires at least one clip entry")
 
@@ -392,11 +508,27 @@ def assemble_clips(
 
     for entry in clip_entries:
         beat_id = str(entry["beat_id"])
+        role = str(entry.get("role") or "body")
         src = Path(entry["clip_path"])
         if not src.exists():
             raise FileNotFoundError(f"Clip missing for assembly: {src}")
+        trim_win = compute_speech_trim_window(src, role=role) if trim_silence else None
+        slide_png = Path(entry["slide_png"]) if entry.get("slide_png") else None
+        pip_mask_png = Path(entry["pip_mask_png"]) if entry.get("pip_mask_png") else None
+
         norm_mp4 = norm_dir / f"{beat_id}_norm.mp4"
-        normalize_clip(src, norm_mp4, crf=crf, sample_rate=sample_rate)
+        normalize_clip(
+            src,
+            norm_mp4,
+            crf=crf,
+            sample_rate=sample_rate,
+            trim_start=trim_win[0] if trim_win else None,
+            trim_end=trim_win[1] if trim_win else None,
+            slide_png=slide_png,
+            pip_mask_png=pip_mask_png,
+            pip_diameter=int(entry.get("pip_diameter") or 264),
+            pip_caption_safe_pct=float(entry.get("pip_caption_safe_pct") or 14.0),
+        )
         dur = _probe_video_duration_sec(norm_mp4)
         clip_durations[beat_id] = dur
 
