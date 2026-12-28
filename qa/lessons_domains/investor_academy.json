@@ -67,18 +67,39 @@
       "domain": "investor_academy",
       "target_layer": "domain_profile",
       "issue_category": "single_topic_example_live_demo",
-      "reason": "Every Investor Academy episode must focus tightly on one single key topic, walk through one concrete step-by-step numerical example, and include a live demo walkthrough on StockMarketBench (stockmarketbench.com).",
-      "classification_rationale": "Pedagogical structure (single topic + concrete numerical example + live StockMarketBench demo) is specific to Investor Academy lessons and must not leak into unrelated domains.",
+      "reason": "Each Investor Academy episode must teach only 1 to 2 focused ideas using one clear everyday example in plain layman English without packing multiple topics into one video; keep StockMarketBench demos brief or in their own dedicated short episode.",
+      "classification_rationale": "Single-to-two topic focus, concrete everyday examples, and plain layman pedagogy are specific to Investor Academy courses and must not leak into unrelated domains.",
       "target_component": "engine/planner.py",
       "fix_action": "enforce_single_topic_example_live_demo_structure",
       "patch": {
-        "max_core_topics_per_episode": 1,
+        "max_core_topics_per_episode": 2,
         "require_step_by_step_example": true,
-        "require_live_demo_site": "stockmarketbench.com"
+        "layman_plain_english": true
       },
-      "prompt_append": "focus on one single key topic with one concrete step-by-step numerical example and a live StockMarketBench demo walkthrough",
+      "prompt_append": "teach 1 to 2 simple ideas with one concrete everyday example in plain layman English",
       "status": "active",
       "evidence_run_id": "ep-101-pilot",
+      "hits": 1
+    },
+    {
+      "id": "domain-ia-micro-episode-duration",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "episode_scope_or_duration",
+      "reason": "Investor Academy episodes must run 1 to 2 minutes (60–120 seconds, ~6–12 beats at 10s each) at a calm, unhurried 130 WPM layman pace with zero rushing.",
+      "classification_rationale": "1–2 minute micro-lesson length and unhurried layman pacing are Investor Academy course standards and must not leak into other domains.",
+      "target_component": "engine/planner.py",
+      "fix_action": "enforce_micro_episode_duration_and_layman_pace",
+      "patch": {
+        "max_episode_sec": 120,
+        "target_wpm": 130,
+        "max_clip_sec": 10,
+        "max_beat_words": 20
+      },
+      "prompt_append": "calm unhurried layman teacher pace, plain everyday words, zero rushing",
+      "status": "active",
+      "evidence_run_id": "ep-101-micro-curriculum",
       "hits": 1
     }
   ]

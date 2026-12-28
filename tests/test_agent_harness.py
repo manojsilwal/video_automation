@@ -175,6 +175,45 @@ class AgentHarnessTests(unittest.TestCase):
             gen_ids = {l["id"] for l in load_scoped_lessons("product_demo", lessons_dir=qadir)}
             self.assertIn("generic-resolution_upscale_jump", gen_ids)
 
+    def test_script_edit_invalidates_stale_beat_cache(self) -> None:
+        import copy
+
+        payload1 = load_json(EP101)
+        payload1["constraints"]["background_music"] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+
+            class _AlwaysGoodAdapter(AvatarAdapter):
+                name = "mock_good"
+
+                def generate_beat(self, beat: Beat, presenter, constraints, output_dir: Path, *, dry_run: bool = True) -> AdapterResult:
+                    out = output_dir / f"{beat.beat_id}.mp4"
+                    _make_clip(out, size="1280x720", fps="24", duration="2")
+                    return AdapterResult(beat_id=beat.beat_id, provider=self.name, video_path=str(out), duration_sec=2.0, cached=False)
+
+            harness = AgentHarness(
+                jobs_dir=t / "jobs",
+                runs_dir=t / "runs",
+                lessons_dir=REPO_ROOT / "qa",
+                backoff_sec=0.0,
+                run_whisper=False,
+                adapter_override=_AlwaysGoodAdapter(),
+            )
+            res1 = harness.run(payload1, dry_run=False, beats_filter=["ep-101_001", "ep-101_002"], resume=True)
+            self.assertEqual(res1.status, "passed")
+            self.assertEqual(res1.generated_beat_ids, ["ep-101_001", "ep-101_002"])
+
+            payload2 = copy.deepcopy(payload1)
+            payload2["content"]["source_markdown"] = payload2["content"]["source_markdown"].replace(
+                "crystal clear.", "super easy to remember."
+            )
+            res2 = harness.run(payload2, dry_run=False, beats_filter=["ep-101_001", "ep-101_002"], resume=True)
+            self.assertEqual(res2.status, "passed")
+            self.assertEqual(res2.skipped_cached_beat_ids, ["ep-101_001"])
+            self.assertEqual(res2.generated_beat_ids, ["ep-101_002"])
+            stale_files = list((t / "jobs" / "ep-101" / "rejected").glob("ep-101_002_stale_*.mp4"))
+            self.assertEqual(len(stale_files), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

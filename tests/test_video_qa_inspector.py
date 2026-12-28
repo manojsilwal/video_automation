@@ -236,6 +236,28 @@ class VideoQAInspectorTests(unittest.TestCase):
         m_click = _analyze_pcm_metrics(pcm_click, sr)
         self.assertGreater(m_click["max_pop_spike_db"], 18.0, f"impulse click missed: {m_click}")
 
+    def test_investor_academy_micro_episode_lesson_isolation_and_clamping(self) -> None:
+        ia_lessons = load_scoped_lessons("investor_academy")
+        ia_ids = {l["id"] for l in ia_lessons}
+        self.assertIn("domain-ia-micro-episode-duration", ia_ids)
+
+        other_lessons = load_scoped_lessons("product_demo")
+        other_ids = {l["id"] for l in other_lessons}
+        self.assertNotIn("domain-ia-micro-episode-duration", other_ids)
+
+        sample = {
+            "duration": {"target_sec": 345, "min_sec": 285, "max_sec": 420, "target_wpm": 145, "max_beat_words": 35},
+            "presenter": {"delivery_cues": "calm tone"},
+            "constraints": {},
+            "taste": {"pip": {}},
+        }
+        patched = apply_lessons_to_payload(sample, ia_lessons)
+        self.assertLessEqual(patched["duration"]["max_sec"], 120.0)
+        self.assertLessEqual(patched["duration"]["target_sec"], 120.0)
+        self.assertLessEqual(patched["duration"]["min_sec"], patched["duration"]["target_sec"])
+        self.assertLessEqual(patched["duration"]["max_beat_words"], 20)
+        self.assertLessEqual(patched["duration"]["target_wpm"], 130.0)
+
 
 if __name__ == "__main__":
     unittest.main()

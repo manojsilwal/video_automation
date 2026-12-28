@@ -1,0 +1,97 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-103",
+  "content": {
+    "title": "Check Any Stock in 3 Easy Steps on StockMarketBench",
+    "source_markdown": "# [00:00] Intro\nWelcome to StockMarketBench Investor Academy. Today we check any real stock in three simple steps.\n\n# [00:10] No Spreadsheets Needed\nYou do not need spreadsheets or Wall Street math to compare price against true value.\n\n# [00:20] Open StockMarketBench\nOpen stockmarketbench.com, click the top search bar, and type any everyday company you already know well.\n\n# [00:30] Step One: Price Tag\nStep one: look at today's stock price at the top. Think of it as the shop's price tag.\n\n# [00:40] Step Two: Value Estimate\nStep two: scroll down to the value estimate. This shows what the business may actually be worth.\n\n# [00:50] Step Three: Compare\nStep three: compare the two numbers side by side. Is today's price clearly below the value estimate?\n\n# [01:00] When Price Is Below Value\nIf the price sits comfortably below value, you have a safety cushion worth studying a little deeper.\n\n# [01:10] When Price Is Above Value\nIf the price is already way above value, simply add it to your watchlist and wait patiently.\n\n# [01:20] Action Step\nTry this three-step check on one company today. Thanks for watching StockMarketBench Investor Academy, see you soon.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 3,
+        "primitive": "generic_pipeline_2d",
+        "label": "3-Step StockMarketBench Check"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_pipeline_2d",
+        "label": "3-Step StockMarketBench Check"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "3-Step StockMarketBench Check"
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_pipeline_2d",
+        "label": "3-Step StockMarketBench Check"
+      },
+      {
+        "chapter": 7,
+        "primitive": "generic_comparison_2d",
+        "label": "Buy Study vs. Watchlist Patience"
+      },
+      {
+        "chapter": 8,
+        "primitive": "generic_comparison_2d",
+        "label": "Buy Study vs. Watchlist Patience"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 90,
+    "min_sec": 60,
+    "max_sec": 120,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "intro_full_then_pip",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

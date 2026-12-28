@@ -36,6 +36,8 @@ DOMAIN_CATEGORIES = {
     "pip_caption_clearance",
     "domain_wpm_cadence",
     "bgm_floor_detected",
+    "episode_scope_or_duration",
+    "single_topic_example_live_demo",
 }
 
 _DOMAIN_KEYWORDS = (
@@ -184,6 +186,18 @@ FIX_RULES: dict[str, dict[str, Any]] = {
         "fix_action": "clamp_domain_wpm_cadence",
         "patch": {"target_wpm": 145},
         "prompt_append": "calm measured 145 WPM mentor tone",
+    },
+    "episode_scope_or_duration": {
+        "target_component": "engine/planner.py",
+        "fix_action": "enforce_micro_episode_duration_and_layman_pace",
+        "patch": {"max_episode_sec": 120, "target_wpm": 130, "max_clip_sec": 10, "max_beat_words": 20},
+        "prompt_append": "calm unhurried layman teacher pace, plain everyday words, zero rushing",
+    },
+    "single_topic_example_live_demo": {
+        "target_component": "engine/planner.py",
+        "fix_action": "enforce_focused_layman_example_structure",
+        "patch": {"max_core_topics_per_episode": 2, "require_step_by_step_example": True, "layman_plain_english": True},
+        "prompt_append": "teach 1 to 2 simple ideas with one concrete everyday example in plain layman English",
     },
 }
 
@@ -357,6 +371,14 @@ def apply_lessons_to_payload(payload: dict[str, Any], lessons: list[dict[str, An
             constraints["true_peak_dbtp"] = patch["true_peak_dbtp"]
         if "clip_res_intro_outro" in patch:
             constraints["clip_res_intro_outro"] = patch["clip_res_intro_outro"]
+        if "max_episode_sec" in patch:
+            cap = float(patch["max_episode_sec"])
+            if isinstance(duration.get("max_sec"), (int, float)):
+                duration["max_sec"] = min(float(duration["max_sec"]), cap)
+            if isinstance(duration.get("target_sec"), (int, float)):
+                duration["target_sec"] = min(float(duration["target_sec"]), cap)
+            if isinstance(duration.get("min_sec"), (int, float)) and isinstance(duration.get("target_sec"), (int, float)):
+                duration["min_sec"] = min(float(duration["min_sec"]), float(duration["target_sec"]))
         if "max_clip_sec" in patch:
             cur_cap = duration.get("max_clip_sec")
             new_cap = float(patch["max_clip_sec"])

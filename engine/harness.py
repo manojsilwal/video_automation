@@ -228,19 +228,50 @@ class AgentHarness:
         state["quota_resume_hint"] = None
         beat_states: dict[str, dict[str, Any]] = state.setdefault("beats", {})
 
+        manifest_beat_ids = {b.beat_id for b in manifest.beats}
+        for stale_id in [k for k in list(beat_states.keys()) if k not in manifest_beat_ids]:
+            del beat_states[stale_id]
+
         for b in selected_beats:
-            beat_states.setdefault(
-                b.beat_id,
-                {
+            if b.beat_id in beat_states:
+                existing_bs = beat_states[b.beat_id]
+                prev_hash = existing_bs.get("content_hash")
+                if prev_hash and prev_hash != b.content_hash:
+                    stale_clip = Path(existing_bs["clip_path"]) if existing_bs.get("clip_path") else (clips_dir / f"{b.beat_id}.mp4")
+                    if stale_clip.exists() and stale_clip.is_file():
+                        rejected_dir.mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(stale_clip), str(rejected_dir / f"{b.beat_id}_stale_{str(prev_hash)[:8]}.mp4"))
+                    beat_states[b.beat_id] = {
+                        "beat_id": b.beat_id,
+                        "role": b.role,
+                        "content_hash": b.content_hash,
+                        "status": "pending",
+                        "attempts": 0,
+                        "clip_path": None,
+                        "qa_report_path": None,
+                        "last_error": None,
+                    }
+                    logger.emit(
+                        agent_role="HarnessRunner",
+                        stage="resume",
+                        event="beat_script_changed",
+                        status="ok",
+                        beat_id=b.beat_id,
+                        metadata={"old_hash": prev_hash, "new_hash": b.content_hash},
+                    )
+                else:
+                    existing_bs["content_hash"] = b.content_hash
+            else:
+                beat_states[b.beat_id] = {
                     "beat_id": b.beat_id,
                     "role": b.role,
+                    "content_hash": b.content_hash,
                     "status": "pending",
                     "attempts": 0,
                     "clip_path": None,
                     "qa_report_path": None,
                     "last_error": None,
-                },
-            )
+                }
 
         sp = self._save_state(job_root, state)
 

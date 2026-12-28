@@ -1,0 +1,97 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-102",
+  "content": {
+    "title": "Margin of Safety: Your Built-In Cushion",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we learn one simple safety habit: margin of safety.\n\n# [00:10] The Bridge Analogy\nThink of margin of safety like driving across a bridge built for ten tons in a two-ton car.\n\n# [00:20] Why Cushions Matter\nYou never want your plan to break just because one bad year surprises the business.\n\n# [00:30] Back to the Bakery\nRemember our neighborhood bakery. We saw each share was worth sixty dollars, yet sold for forty dollars.\n\n# [00:40] Your Safety Gap\nThat twenty-dollar gap below true value is your safety cushion, a thirty-three percent margin of safety.\n\n# [00:50] A Slow Year Hits\nNow imagine a slow year hits the street, and the bakery keeps five thousand dollars instead of six.\n\n# [01:00] New True Value\nUsing our ten-times rule, the whole shop is now worth fifty thousand, or fifty dollars per share.\n\n# [01:10] Still Protected\nBecause you paid forty dollars instead of sixty, you still hold a safe ten-dollar cushion per share.\n\n# [01:20] Takeaway\nAlways leave room for surprises before you buy. Thanks for watching StockMarketBench Investor Academy, see you next time.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "The 10-Ton Bridge Analogy"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "$40 Paid vs. $60 Worth"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_comparison_2d",
+        "label": "$40 Paid vs. $60 Worth"
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_formula_2d",
+        "label": "Slow-Year Stress Test"
+      },
+      {
+        "chapter": 7,
+        "primitive": "generic_formula_2d",
+        "label": "Slow-Year Stress Test"
+      },
+      {
+        "chapter": 8,
+        "primitive": "generic_formula_2d",
+        "label": "Slow-Year Stress Test"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 90,
+    "min_sec": 60,
+    "max_sec": 120,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "intro_full_then_pip",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

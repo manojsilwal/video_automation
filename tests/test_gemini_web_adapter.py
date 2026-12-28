@@ -12,11 +12,13 @@ from engine.validator import load_json, validate_request
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO_ROOT / "examples" / "stock_teacher_lesson.json"
 EP101 = REPO_ROOT / "episodes" / "ep-101" / "video_request.json"
+EP102 = REPO_ROOT / "episodes" / "ep-102" / "video_request.json"
+EP103 = REPO_ROOT / "episodes" / "ep-103" / "video_request.json"
 
 
 class GeminiWebAdapterTests(unittest.TestCase):
     def test_requests_validate_with_gemini_web(self) -> None:
-        for req_path in (EXAMPLE, EP101):
+        for req_path in (EXAMPLE, EP101, EP102, EP103):
             payload = load_json(req_path)
             self.assertEqual(payload["presenter"]["adapter"], "gemini_web")
             self.assertEqual(validate_request(payload), [], f"validation failed for {req_path}")
@@ -141,21 +143,26 @@ class GeminiWebAdapterTests(unittest.TestCase):
             self.assertEqual(res_hit_hashed.video_path, str(hashed))
 
     def test_swarm_runner_dry_run_ep101(self) -> None:
-        payload = load_json(EP101)
-        with tempfile.TemporaryDirectory() as tmp:
-            runner = SwarmRunner(
-                jobs_dir=Path(tmp) / "jobs",
-                runs_dir=Path(tmp) / "runs",
-                lessons_dir=REPO_ROOT / "qa",
-            )
-            res = runner.run(payload, dry_run=True, run_id="test-gemini-ep101")
-            self.assertEqual(res.status, "passed")
-            self.assertEqual(res.domain, "investor_academy")
-            self.assertGreaterEqual(len(res.regenerated_beat_ids), 30)
-            manifest = build_manifest(payload)
-            for beat in manifest.beats:
-                self.assertLessEqual(beat.word_count, 26, f"{beat.beat_id} too long: {beat.word_count}")
-                self.assertLessEqual(beat.estimated_sec, 10.0, f"{beat.beat_id} exceeds 10s: {beat.estimated_sec}")
+        for req_path in (EP101, EP102, EP103):
+            payload = load_json(req_path)
+            with tempfile.TemporaryDirectory() as tmp:
+                runner = SwarmRunner(
+                    jobs_dir=Path(tmp) / "jobs",
+                    runs_dir=Path(tmp) / "runs",
+                    lessons_dir=REPO_ROOT / "qa",
+                )
+                res = runner.run(payload, dry_run=True, run_id=f"test-gemini-{payload['job_id']}")
+                self.assertEqual(res.status, "passed")
+                self.assertEqual(res.domain, "investor_academy")
+                manifest = build_manifest(payload)
+                self.assertGreaterEqual(len(manifest.beats), 6, f"{req_path} too few beats")
+                self.assertLessEqual(len(manifest.beats), 12, f"{req_path} too many beats")
+                self.assertGreaterEqual(manifest.estimated_total_sec, 60.0, f"{req_path} too short")
+                self.assertLessEqual(manifest.estimated_total_sec, 120.0, f"{req_path} too long")
+                self.assertEqual(len(res.regenerated_beat_ids), len(manifest.beats))
+                for beat in manifest.beats:
+                    self.assertLessEqual(beat.word_count, 20, f"{beat.beat_id} too long: {beat.word_count}")
+                    self.assertLessEqual(beat.estimated_sec, 10.0, f"{beat.beat_id} exceeds 10s: {beat.estimated_sec}")
 
 
 if __name__ == "__main__":
