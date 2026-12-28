@@ -34,42 +34,26 @@ class GeminiWebAdapter(AvatarAdapter):
         constraints: dict[str, Any],
     ) -> str:
         dur = (
-            max(5, min(10, round(beat.estimated_sec)))
+            10
             if beat.estimated_sec <= 10.5
             else max(5, min(15, round(beat.estimated_sec)))
         )
-        speak_end = max(3.5, round(dur - 1.1, 1))
+        speak_end = round(dur - 1.8, 1) if dur == 10 else max(3.5, round(dur - 1.1, 1))
         cues = str(
             presenter.get(
                 "delivery_cues",
                 (
-                    "slow, calm, unhurried 130-135 WPM conversational teacher pace, "
-                    "warm soft-spoken natural Nepali-English cadence, steady low-key pitch, "
-                    "close broadcast condenser mic clarity, relaxed pauses between sentences"
+                    "slow, calm, unhurried 130 WPM conversational teacher pace, "
+                    "warm soft-spoken voice, steady low-key pitch, close studio mic clarity, "
+                    "relaxed pauses between sentences"
                 ),
             )
         ).strip()
         spoken = " ".join(beat.text.replace('"', "").replace("`", "").split())
-        anchor_clause = (
-            "Match the attached studio reference anchor image: dark charcoal knit crewneck sweater over a white "
-            "collared shirt, warm minimalist home studio with light-wood bookshelf left and floating shelves with "
-            "a framed abstract print right, soft warm diffused key lighting."
-            if beat.anchor_ref is not None
-            else (
-                "Establish the warm studio setup matching the attached reference anchor image: dark charcoal knit "
-                "crewneck sweater over a white collared shirt, light-wood bookshelf left, floating shelves with framed "
-                "abstract print right, soft warm diffused key lighting."
-            )
-        )
-        mic_clause = (
-            "Eye-level medium close-up seated calmly at a clean wooden desk directly behind a sleek matte-black "
-            "studio broadcast microphone positioned cleanly in the lower foreground well below chin level so it "
-            "never obscures his mouth or face."
-        )
         framing_clause = (
-            " Relaxed still shoulders with hands resting calmly below frame."
+            "with relaxed still shoulders and hands resting calmly below frame."
             if beat.layout == "pip"
-            else " Relaxed posture, subtle natural blinking, understated lip movement."
+            else "with relaxed still posture and natural blinking."
         )
         music_clause = (
             "Clean studio voice only, zero background music, zero sound effects."
@@ -77,12 +61,13 @@ class GeminiWebAdapter(AvatarAdapter):
             else "Clean studio voice."
         )
         return (
-            f"Generate a {dur}-second 16:9 video. {mic_clause} "
-            f"Static locked-off tripod camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. "
-            f"{anchor_clause}{framing_clause} "
-            f"0.0-{speak_end} s: Speak slowly, calmly, and unhurriedly verbatim to the camera ({cues}) with natural "
-            f"relaxed pauses between sentences: \"{spoken}\" "
-            f"{speak_end}-{dur:.1f} s: Hold gentle eye contact with a subtle calm smile during a quiet closing pause. "
+            f"Generate a {dur}-second 16:9 video. Animate this studio portrait with a static locked-off "
+            f"eye-level camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. "
+            f"Keep the exact studio background, lighting, wardrobe, and desk microphone from the attached image, "
+            f"{framing_clause} "
+            f"0.0-{speak_end} s: The presenter speaks slowly, calmly, and unhurriedly directly to the camera "
+            f"({cues}): \"{spoken}\" "
+            f"{speak_end}-{dur:.1f} s: Holds calm eye contact with a subtle warm smile during a quiet closing pause. "
             f"{music_clause}"
         )
 

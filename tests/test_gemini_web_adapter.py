@@ -41,7 +41,7 @@ class GeminiWebAdapterTests(unittest.TestCase):
         self.assertIn("unhurried", intro_prompt.lower())
         self.assertIn("Generate a ", intro_prompt)
         self.assertIn("16:9 video", intro_prompt)
-        self.assertIn("attached reference anchor image", intro_prompt)
+        self.assertIn("attached image", intro_prompt)
         self.assertIn("zero background music, zero sound effects", intro_prompt)
         self.assertIn(manifest.beats[0].text.replace('"', ""), intro_prompt)
 
@@ -51,7 +51,7 @@ class GeminiWebAdapterTests(unittest.TestCase):
             payload["constraints"],
         )
         self.assertIn("microphone", body_prompt.lower())
-        self.assertIn("attached studio reference anchor image", body_prompt)
+        self.assertIn("attached image", body_prompt)
         self.assertIn("hands resting calmly below frame", body_prompt.lower())
         self.assertIn("zero background music, zero sound effects", body_prompt)
         self.assertIn(manifest.beats[1].text.replace('"', ""), body_prompt)

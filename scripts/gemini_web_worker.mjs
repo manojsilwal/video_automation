@@ -824,6 +824,32 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
       throw new Error(`Gemini Web reported error: ${errText}`);
     }
 
+    if (elapsedSec >= 15) {
+      const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
+      const stopVisible = (await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false));
+      const hasSpinnerText = await page.evaluate(() =>
+        /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || "")
+      );
+      if (!stopVisible && !hasSpinnerText) {
+        const inlineErr = await page.evaluate(() => {
+          const nodes = Array.from(
+            document.querySelectorAll("model-response, message-content, .response-container")
+          );
+          const txt = nodes.map((n) => (n.innerText || "").trim()).filter(Boolean).join("\n---\n");
+          return txt.slice(-1000);
+        });
+        if (
+          inlineErr &&
+          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|violat/i.test(
+            inlineErr
+          )
+        ) {
+          await snap(page, debugDir, "generation_error");
+          throw new Error(`Gemini Web inline error: ${inlineErr}`);
+        }
+      }
+    }
+
     await page.waitForTimeout(3000);
   }
 
@@ -838,26 +864,22 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
 
 function buildBeatPrompt(beat) {
   const est = Number(beat.estimated_sec || 10);
-  const dur = est <= 10.5 ? Math.max(5, Math.min(10, Math.round(est))) : Math.max(5, Math.min(15, Math.round(est)));
-  const speakEnd = Math.max(3.5, +(dur - 1.1).toFixed(1));
+  const dur = est <= 10.5 ? 10 : Math.max(5, Math.min(15, Math.round(est)));
+  const speakEnd = dur === 10 ? 8.2 : Math.max(3.5, +(dur - 1.1).toFixed(1));
   const spoken = String(beat.text || "").replace(/["`]/g, "").replace(/\s+/g, " ").trim();
-  const anchorClause = beat.anchor_ref
-    ? "Match the attached studio reference anchor image: dark charcoal knit crewneck sweater over a white collared shirt, warm minimalist home studio with light-wood bookshelf left and floating shelves with a framed abstract print right, soft warm diffused key lighting."
-    : "Establish the warm studio setup matching the attached reference anchor image: dark charcoal knit crewneck sweater over a white collared shirt, light-wood bookshelf left, floating shelves with framed abstract print right, soft warm diffused key lighting.";
-  const micClause =
-    "Eye-level medium close-up seated calmly at a clean wooden desk directly behind a sleek matte-black studio broadcast microphone positioned cleanly in the lower foreground well below chin level so it never obscures his mouth or face.";
   const framingClause =
     beat.layout === "pip"
-      ? " Relaxed still shoulders with hands resting calmly below frame."
-      : " Relaxed posture, subtle natural blinking, understated lip movement.";
+      ? "with relaxed still shoulders and hands resting calmly below frame."
+      : "with relaxed still posture and natural blinking.";
   return (
-    `Generate a ${dur}-second 16:9 video. ${micClause} ` +
-    `Static locked-off tripod camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. ` +
-    `${anchorClause}${framingClause} ` +
-    `0.0-${speakEnd} s: Speak slowly, calmly, and unhurriedly verbatim to the camera ` +
-    `(slow, calm, unhurried 130-135 WPM conversational teacher pace, warm soft-spoken natural Nepali-English cadence, ` +
-    `steady low-key pitch, close broadcast condenser mic clarity, relaxed pauses between sentences): "${spoken}" ` +
-    `${speakEnd}-${dur.toFixed(1)} s: Hold gentle eye contact with a subtle calm smile during a quiet closing pause. ` +
+    `Generate a ${dur}-second 16:9 video. Animate this studio portrait with a static locked-off ` +
+    `eye-level camera, zero camera movement, zero cuts, and zero on-screen text or subtitles. ` +
+    `Keep the exact studio background, lighting, wardrobe, and desk microphone from the attached image, ` +
+    `${framingClause} ` +
+    `0.0-${speakEnd} s: The presenter speaks slowly, calmly, and unhurriedly directly to the camera ` +
+    `(slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, ` +
+    `close studio mic clarity, relaxed pauses between sentences): "${spoken}" ` +
+    `${speakEnd}-${dur.toFixed(1)} s: Holds calm eye contact with a subtle warm smile during a quiet closing pause. ` +
     `Clean studio voice only, zero background music, zero sound effects.`
   );
 }
