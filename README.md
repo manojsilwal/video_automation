@@ -16,6 +16,25 @@ python3 -m entrypoints.cli refine --report jobs/qa_report.json
 python3 -m unittest discover -s tests -v
 ```
 
+### Autonomous Agent Harness (`harness-run`, end-to-end)
+
+Resumable closed-loop harness connecting Gemini Web generation, real per-clip QA, automatic scoped self-improvement, real FFmpeg broadcast assembly (`1080p@30fps CFR BT.709`, two-pass `-16 LUFS`, `.srt`/`.vtt`), and full-length final QA:
+
+```bash
+# Dry-run plan check
+python3 -m entrypoints.cli harness-run --request episodes/ep-101/video_request.json --verbose
+
+# Live resumable run (skips already qa_passed beats, pauses cleanly on quota cooldown)
+python3 -m entrypoints.cli harness-run \
+  --request episodes/ep-101/video_request.json \
+  --live --resume --limit 5 --verbose
+
+# Inspect checkpointed job progress
+python3 -m entrypoints.cli harness-status --job-id ep-101
+```
+
+See `AGENTS.md` and `.agents/skills/video-agent-harness/SKILL.md` for agent execution guidance.
+
 ### Gemini Web App Backend (`gemini_web`, default)
 
 Videos are generated via the signed-in **Gemini Web App** (`https://gemini.google.com/app`) using a persistent Desktop Chrome profile (`~/.video-factory/chrome-profiles/gemini-web`) — zero API keys and zero Google Flow credits. `flow_browser_pool` and `qwen3_latentsync` remain available for backward compatibility.

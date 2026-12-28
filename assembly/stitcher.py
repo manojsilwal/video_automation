@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from functools import lru_cache
+import json
 from pathlib import Path
+import re
+import subprocess
 from typing import Any
 
 from engine.models import BeatManifest
@@ -11,6 +15,10 @@ from engine.models import BeatManifest
 STAGE1_VIDEO_FILTER = (
     "fps=30,settb=1/30000,scale=1920:1080:flags=lanczos,setsar=1,"
     "zscale=t=bt709:m=bt709:p=bt709:r=tv,format=yuv420p"
+)
+STAGE1_FALLBACK_VIDEO_FILTER = (
+    "fps=30,settb=1/30000,scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,"
+    "setsar=1,format=yuv420p"
 )
 BT709_COLOR_ARGS = [
     "-color_primaries",
@@ -158,4 +166,357 @@ def build_assembly_plan(
         "seam_count": len(seams),
         "seams": seams,
         "remotion_gl_hint": {"macos": "--gl=angle", "linux_ci": "--gl=swangle", "concurrency": 2},
+    }
+
+
+def _run_ffmpeg(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+    proc = subprocess.run(cmd, text=True, capture_output=True)
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"FFmpeg command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr[-1500:]}")
+    return proc
+
+
+@lru_cache(maxsize=8)
+def _has_ffmpeg_filter(name: str) -> bool:
+    proc = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], text=True, capture_output=True, check=False)
+    if proc.returncode != 0:
+        return False
+    return re.search(rf"\s{re.escape(name)}\s", proc.stdout) is not None
+
+
+def _probe_duration_sec(media_path: Path) -> float:
+    proc = _run_ffmpeg(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            str(media_path),
+        ]
+    )
+    data = json.loads(proc.stdout)
+    return round(float((data.get("format") or {}).get("duration") or 0.0), 4)
+
+
+def normalize_clip(
+    input_mp4: Path,
+    output_mp4: Path,
+    *,
+    crf: int = 18,
+    sample_rate: int = 48000,
+) -> Path:
+    """Normalize a raw clip to 1080p@30fps CFR, 1/30000 timebase, BT.709, and 48kHz stereo."""
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    cmd = stage1_normalize_cmd(str(input_mp4), str(output_mp4), crf=crf, sample_rate=sample_rate)
+    if not _has_ffmpeg_filter("zscale"):
+        vf_idx = cmd.index("-vf")
+        cmd[vf_idx + 1] = STAGE1_FALLBACK_VIDEO_FILTER
+    # Modern FFmpeg deprecates -vsync in favor of -fps_mode; swap cleanly if supported
+    if "-vsync" in cmd:
+        vs_idx = cmd.index("-vsync")
+        cmd[vs_idx] = "-fps_mode"
+    _run_ffmpeg(cmd)
+    if not output_mp4.exists() or output_mp4.stat().st_size == 0:
+        raise RuntimeError(f"Normalized clip missing or empty: {output_mp4}")
+    return output_mp4
+
+
+def _parse_loudnorm_json(stderr: str) -> dict[str, str] | None:
+    blocks = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", stderr, re.DOTALL)
+    if not blocks:
+        return None
+    try:
+        parsed = json.loads(blocks[-1])
+    except json.JSONDecodeError:
+        return None
+    required = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+    for k in required:
+        val = str(parsed.get(k, "")).strip().lower()
+        if not val or "inf" in val or "nan" in val:
+            return None
+    return {k: str(parsed[k]) for k in required}
+
+
+def run_two_pass_loudnorm(
+    input_wav: Path,
+    output_wav: Path,
+    *,
+    target_lufs: float = -16.0,
+    true_peak: float = -1.5,
+    sample_rate: int = 48000,
+) -> dict[str, str]:
+    """Run two-pass linear EBU R128 loudness normalization (with single-pass fallback on -inf/silence)."""
+    output_wav.parent.mkdir(parents=True, exist_ok=True)
+    p1 = _run_ffmpeg(loudnorm_pass1_cmd(str(input_wav), target_lufs=target_lufs, true_peak=true_peak), check=False)
+    measured = _parse_loudnorm_json(p1.stderr)
+    if measured is not None:
+        _run_ffmpeg(
+            loudnorm_pass2_cmd(
+                str(input_wav),
+                str(output_wav),
+                measured,
+                target_lufs=target_lufs,
+                true_peak=true_peak,
+                sample_rate=sample_rate,
+            )
+        )
+        return {"mode": "two_pass_linear", **measured}
+
+    # Single-pass fallback for ultra-quiet/synthetic clips
+    _run_ffmpeg(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-y",
+            "-i",
+            str(input_wav),
+            "-af",
+            f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=11",
+            "-ar",
+            str(sample_rate),
+            "-ac",
+            "2",
+            str(output_wav),
+        ]
+    )
+    return {"mode": "single_pass_fallback"}
+
+
+def _fmt_ts(sec: float, *, vtt: bool) -> str:
+    ms_total = max(0, int(round(sec * 1000.0)))
+    hrs, rem = divmod(ms_total, 3_600_000)
+    mins, rem = divmod(rem, 60_000)
+    secs, ms = divmod(rem, 1_000)
+    sep = "." if vtt else ","
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}{sep}{ms:03d}"
+
+
+def write_captions(
+    entries: list[dict[str, Any]],
+    output_dir: Path,
+    job_id: str,
+    formats: list[str],
+) -> list[str]:
+    """Write .srt and/or .vtt captions using cumulative exact clip durations."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    fmts = {f.lower().lstrip(".") for f in formats}
+
+    if "srt" in fmts:
+        lines: list[str] = []
+        cursor = 0.0
+        for idx, entry in enumerate(entries, start=1):
+            dur = float(entry["duration_sec"])
+            text = str(entry["text"]).strip()
+            lines.append(str(idx))
+            lines.append(f"{_fmt_ts(cursor, vtt=False)} --> {_fmt_ts(cursor + dur, vtt=False)}")
+            lines.append(text)
+            lines.append("")
+            cursor += dur
+        srt_path = output_dir / f"{job_id}.srt"
+        srt_path.write_text("\n".join(lines), encoding="utf-8")
+        written.append(str(srt_path))
+
+    if "vtt" in fmts:
+        lines = ["WEBVTT", ""]
+        cursor = 0.0
+        for entry in entries:
+            dur = float(entry["duration_sec"])
+            text = str(entry["text"]).strip()
+            lines.append(f"{_fmt_ts(cursor, vtt=True)} --> {_fmt_ts(cursor + dur, vtt=True)}")
+            lines.append(text)
+            lines.append("")
+            cursor += dur
+        vtt_path = output_dir / f"{job_id}.vtt"
+        vtt_path.write_text("\n".join(lines), encoding="utf-8")
+        written.append(str(vtt_path))
+
+    return written
+
+
+def _concat_list_file(paths: list[Path], list_path: Path) -> None:
+    lines = []
+    for p in paths:
+        escaped = str(p.resolve()).replace("'", "'\\''")
+        lines.append(f"file '{escaped}'")
+    list_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def assemble_clips(
+    clip_entries: list[dict[str, Any]],
+    output_dir: Path,
+    *,
+    job_id: str,
+    target_lufs: float = -16.0,
+    true_peak: float = -1.5,
+    captions: list[str] | None = None,
+    crf: int = 18,
+    sample_rate: int = 48000,
+) -> dict[str, Any]:
+    """Normalize clips to 1080p@30fps CFR BT.709, concat audio/video, two-pass loudnorm, mux & write captions."""
+    if not clip_entries:
+        raise ValueError("assemble_clips requires at least one clip entry")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    norm_dir = output_dir / "norm"
+    norm_dir.mkdir(parents=True, exist_ok=True)
+
+    norm_paths: list[Path] = []
+    wav_paths: list[Path] = []
+    caption_entries: list[dict[str, Any]] = []
+    clip_durations: dict[str, float] = {}
+
+    for entry in clip_entries:
+        beat_id = str(entry["beat_id"])
+        src = Path(entry["clip_path"])
+        if not src.exists():
+            raise FileNotFoundError(f"Clip missing for assembly: {src}")
+        norm_mp4 = norm_dir / f"{beat_id}_norm.mp4"
+        normalize_clip(src, norm_mp4, crf=crf, sample_rate=sample_rate)
+        dur = _probe_duration_sec(norm_mp4)
+        clip_durations[beat_id] = dur
+        norm_paths.append(norm_mp4)
+
+        wav_path = norm_dir / f"{beat_id}.wav"
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-i",
+                str(norm_mp4),
+                "-vn",
+                "-ac",
+                "2",
+                "-ar",
+                str(sample_rate),
+                "-c:a",
+                "pcm_s16le",
+                str(wav_path),
+            ]
+        )
+        wav_paths.append(wav_path)
+        caption_entries.append({"beat_id": beat_id, "duration_sec": dur, "text": str(entry.get("text", ""))})
+
+    video_only = output_dir / "video_only.mp4"
+    if len(norm_paths) == 1:
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-i",
+                str(norm_paths[0]),
+                "-an",
+                "-c:v",
+                "copy",
+                *BT709_COLOR_ARGS,
+                str(video_only),
+            ]
+        )
+    else:
+        vlist = norm_dir / "video_concat.txt"
+        _concat_list_file(norm_paths, vlist)
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(vlist),
+                "-an",
+                "-c:v",
+                "copy",
+                *BT709_COLOR_ARGS,
+                str(video_only),
+            ]
+        )
+
+    master_raw_wav = output_dir / "master_raw.wav"
+    if len(wav_paths) == 1:
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-i",
+                str(wav_paths[0]),
+                "-c:a",
+                "pcm_s16le",
+                str(master_raw_wav),
+            ]
+        )
+    else:
+        alist = norm_dir / "audio_concat.txt"
+        _concat_list_file(wav_paths, alist)
+        _run_ffmpeg(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(alist),
+                "-c:a",
+                "pcm_s16le",
+                str(master_raw_wav),
+            ]
+        )
+
+    master_norm_wav = output_dir / "master_norm.wav"
+    loudnorm_stats = run_two_pass_loudnorm(
+        master_raw_wav,
+        master_norm_wav,
+        target_lufs=target_lufs,
+        true_peak=true_peak,
+        sample_rate=sample_rate,
+    )
+
+    final_mp4 = output_dir / f"{job_id}_final.mp4"
+    _run_ffmpeg(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-y",
+            "-i",
+            str(video_only),
+            "-i",
+            str(master_norm_wav),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:v",
+            "copy",
+            *BT709_COLOR_ARGS,
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            str(sample_rate),
+            "-ac",
+            "2",
+            "-movflags",
+            "+faststart",
+            "-shortest",
+            str(final_mp4),
+        ]
+    )
+
+    written_captions = write_captions(caption_entries, output_dir, job_id, captions or [])
+    return {
+        "final_video_path": str(final_mp4),
+        "captions": written_captions,
+        "clip_durations": clip_durations,
+        "loudnorm_stats": loudnorm_stats,
     }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from engine.harness import AgentHarness
 from engine.orchestrator import run_job
 from engine.planner import build_manifest
 from engine.validator import validate_request
@@ -30,6 +31,37 @@ def build_mcp_server() -> Any:
     @mcp.tool()
     def submit_video_job(payload: dict[str, Any], dry_run: bool = True) -> dict[str, Any]:
         return run_job(payload, dry_run=dry_run)
+
+    @mcp.tool()
+    def run_agent_harness(
+        payload: dict[str, Any],
+        live: bool = False,
+        beats: list[str] | None = None,
+        limit: int = 0,
+        resume: bool = True,
+        model: str | None = None,
+        skip_assemble: bool = False,
+        run_whisper: bool = True,
+    ) -> dict[str, Any]:
+        """Run the resumable closed-loop AgentHarness (generate -> QA -> refine -> assemble -> final QA)."""
+        harness = AgentHarness(run_whisper=run_whisper)
+        return harness.run(
+            payload,
+            dry_run=not live,
+            beats_filter=beats,
+            limit=limit,
+            resume=resume,
+            model=model,
+            skip_assemble=skip_assemble,
+        ).to_dict()
+
+    @mcp.tool()
+    def get_harness_status(job_id: str, jobs_dir: str = "jobs") -> dict[str, Any]:
+        """Read checkpointed harness_state.json for a job."""
+        state = AgentHarness(jobs_dir=jobs_dir).load_state(job_id)
+        if state is None:
+            return {"found": False, "job_id": job_id}
+        return {"found": True, "state": state}
 
     @mcp.tool()
     def watch_video_qa(

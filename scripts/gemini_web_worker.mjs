@@ -783,12 +783,21 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
   let generatedSrc = "";
   let readyViaDownloadBtn = false;
   let lastLogSec = -15;
+  let lastReloadSec = 0;
 
   while (Date.now() < deadlineMs) {
     const elapsedSec = Math.floor((Date.now() - startMs) / 1000);
     if (elapsedSec - lastLogSec >= 15) {
       log(`  ...generating (${elapsedSec}s elapsed)`);
       lastLogSec = elapsedSec;
+    }
+
+    // Periodically reload persisted /app/<chat_id> pages to recover from stale SSE streams
+    if (elapsedSec >= 180 && elapsedSec - lastReloadSec >= 120 && page.url().includes("/app/")) {
+      log(`  ...reloading persisted chat (${page.url()}) to check server-side render completion...`);
+      await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
+      await page.waitForTimeout(4000);
+      lastReloadSec = elapsedSec;
     }
 
     const foundVideos = await collectVideos();
@@ -822,6 +831,17 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
     if (errText && /quota|limit|blocked|failed|error/i.test(errText)) {
       await snap(page, debugDir, "generation_error");
       throw new Error(`Gemini Web reported error: ${errText}`);
+    }
+
+    const quotaLine = await page.evaluate(() => {
+      const body = (document.body.innerText || "").split("\n");
+      return (
+        body.find((line) => /out of videos for now|videos will be available again/i.test(line)) || ""
+      ).trim();
+    });
+    if (quotaLine) {
+      await snap(page, debugDir, "generation_quota");
+      throw new Error(`QUOTA_EXCEEDED: ${quotaLine}`);
     }
 
     if (elapsedSec >= 15) {

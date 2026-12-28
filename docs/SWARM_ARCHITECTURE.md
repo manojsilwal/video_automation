@@ -23,3 +23,11 @@
 - Passing beats stay cached and are skipped on retry.
 - Each failing beat gets at most **`max_retries_per_beat = 2`** targeted attempts before escalating cleanly.
 - Inspect lessons anytime with `python3 -m entrypoints.cli lessons-list [--domain investor_academy]`.
+
+## Checkpointed Agent Harness (`engine/harness.py`)
+
+For live end-to-end production with the signed-in Gemini Web App, `AgentHarness` (`harness-run` / `harness-status`) wraps the swarm with:
+- Persistent per-beat checkpointing in `jobs/<job_id>/harness_state.json` (resumes automatically and skips already `qa_passed` beats).
+- Automatic quota cooldown pause (`quota_paused` + `quota_resume_hint`) and transient `Neon High` → `Helium` model fallback.
+- Real per-clip QA (`qa/video_inspector.py`) with rejected-clip archival (`jobs/<job_id>/rejected/`), scoped lesson refinement, and targeted retry.
+- Real FFmpeg broadcast assembly (`assembly/stitcher.py`: `1920x1080@30/1 CFR yuv420p BT.709`, two-pass linear EBU R128 `-16.0 LUFS` / `-1.5 dBTP`, `.srt`/`.vtt` captions) followed by full-length `mode="final"` QA (`jobs/<job_id>/qa_final.json`).

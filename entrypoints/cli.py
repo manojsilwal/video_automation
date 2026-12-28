@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 
+from engine.harness import AgentHarness
 from engine.logging_utils import format_debug_summary, summarize_run_log
 from engine.orchestrator import run_job
 from engine.planner import build_manifest
@@ -101,6 +102,29 @@ def main(argv: list[str] | None = None) -> int:
     p_fb.add_argument("--auto-refine", action="store_true")
     p_fb.add_argument("--lessons-dir", default=str(QA_DIR))
 
+    p_hr = sub.add_parser(
+        "harness-run",
+        help="Run the resumable closed-loop AgentHarness (generate -> QA -> refine -> assemble -> final QA)",
+    )
+    p_hr.add_argument("--request", required=True)
+    p_hr.add_argument("--live", action="store_true", help="Run live adapter + FFmpeg assembly + real QA")
+    p_hr.add_argument("--beats", nargs="+", default=None, help="Optional subset of beat_ids to process")
+    p_hr.add_argument("--limit", type=int, default=0, help="Max new beat generations in this run (0 = unlimited)")
+    p_hr.add_argument("--resume", dest="resume", action="store_true", default=True)
+    p_hr.add_argument("--no-resume", dest="resume", action="store_false")
+    p_hr.add_argument("--model", default=None, help="Override Gemini Web model selector (e.g. 'Neon High' or 'Helium')")
+    p_hr.add_argument("--max-retries", type=int, default=2)
+    p_hr.add_argument("--skip-assemble", action="store_true")
+    p_hr.add_argument("--no-whisper", action="store_true")
+    p_hr.add_argument("--jobs-dir", default="jobs")
+    p_hr.add_argument("--runs-dir", default="runs")
+    p_hr.add_argument("--lessons-dir", default=str(QA_DIR))
+    p_hr.add_argument("--verbose", action="store_true")
+
+    p_hs = sub.add_parser("harness-status", help="Inspect checkpointed harness_state.json for a job")
+    p_hs.add_argument("--job-id", required=True)
+    p_hs.add_argument("--jobs-dir", default="jobs")
+
     args = parser.parse_args(argv)
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -127,6 +151,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "lessons-list":
         print(json.dumps(list_lessons_view(domain=args.domain, lessons_dir=args.lessons_dir), indent=2))
+        return 0
+
+    if args.command == "harness-status":
+        harness = AgentHarness(jobs_dir=args.jobs_dir)
+        state = harness.load_state(args.job_id)
+        if state is None:
+            print(f"ERROR: No harness_state.json found for job '{args.job_id}'", file=sys.stderr)
+            return 1
+        beats = state.get("beats") or {}
+        counts: dict[str, int] = {}
+        for bs in beats.values():
+            st = str(bs.get("status", "unknown"))
+            counts[st] = counts.get(st, 0) + 1
+        print(json.dumps({"summary_counts": counts, "state": state}, indent=2))
         return 0
 
     if args.command == "debug-log":
@@ -251,6 +289,27 @@ def main(argv: list[str] | None = None) -> int:
             out_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(data, indent=2))
         return 0 if report.passed else 2
+
+    if args.command == "harness-run":
+        harness = AgentHarness(
+            jobs_dir=args.jobs_dir,
+            runs_dir=args.runs_dir,
+            lessons_dir=args.lessons_dir,
+            max_retries_per_beat=args.max_retries,
+            run_whisper=not args.no_whisper,
+            verbose=args.verbose,
+        )
+        hres = harness.run(
+            payload,
+            dry_run=not args.live,
+            beats_filter=args.beats,
+            limit=args.limit,
+            resume=args.resume,
+            model=args.model,
+            skip_assemble=args.skip_assemble,
+        )
+        print(json.dumps(hres.to_dict(), indent=2))
+        return 0 if hres.status == "passed" else (3 if hres.status in {"quota_paused", "partial_limit_reached"} else 2)
 
     if args.command == "swarm-run":
         runner = SwarmRunner(
