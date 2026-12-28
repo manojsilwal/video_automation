@@ -50,11 +50,12 @@ function parseArgs(argv) {
     refVideo: "",
     manifest: "",
     chat: "",
+    url: "",
     beat: "",
     limit: 0,
     profileDir: expandHome(process.env.VIDEO_AUTO_GEMINI_PROFILE_DIR || DEFAULT_PROFILE_DIR),
     cdpPort: Number(process.env.VIDEO_AUTO_GEMINI_CDP_PORT || 0),
-    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 240),
+    timeoutSec: Number(process.env.VIDEO_AUTO_GEMINI_TIMEOUT_SEC || 300),
     headless: false,
     dryRun: false,
   };
@@ -77,6 +78,7 @@ function parseArgs(argv) {
       case "--ref-video": args.refVideo = path.resolve(expandHome(next())); break;
       case "--manifest": args.manifest = path.resolve(expandHome(next())); break;
       case "--chat": args.chat = next(); break;
+      case "--url": args.url = next(); break;
       case "--beat": args.beat = next(); break;
       case "--limit": args.limit = Number(next()); break;
       case "--profile-dir": args.profileDir = path.resolve(expandHome(next())); break;
@@ -101,14 +103,15 @@ function printHelp() {
       "Usage:",
       "  node scripts/gemini_web_worker.mjs inspect [--cdp-port 9223] [--profile-dir <dir>]",
       "  node scripts/gemini_web_worker.mjs generate --out <clip.mp4> --prompt \"<text>\" [--duration 14] [--aspect-ratio 16:9] [--model 'Helium'] [--ref-image <img.png>] [--ref-video <ref.mp4>] [--dry-run]",
-      "  node scripts/gemini_web_worker.mjs fetch-chat --chat \"<title>\" --out <clip.mp4> [--timeout-sec 600]",
+      "  node scripts/gemini_web_worker.mjs fetch-chat --chat \"<title>\" --out <clip.mp4> [--timeout-sec 300]",
+      "  node scripts/gemini_web_worker.mjs fetch-url --url \"https://gemini.google.com/app/<id>\" --out <clip.mp4> [--timeout-sec 300]",
       "  node scripts/gemini_web_worker.mjs run-manifest --manifest <beat_manifest.json> [--beat <beat_id>] [--limit <N>] [--ref-image <img.png>] [--dry-run]",
       "",
       "Options:",
       "  --profile-dir <dir>   Persistent Chrome profile dir (default: ~/.video-factory/chrome-profiles/gemini-web)",
       "  --model <name>        Gemini Web model selector label (default: 'Helium')",
       "  --cdp-port <port>     Attach to already-running Chrome launched with --remote-debugging-port=<port>",
-      "  --timeout-sec <sec>   Max wait per generated video (default: 240)",
+      "  --timeout-sec <sec>   Max wait per generated video (default: 300)",
       "  --headless            Run Chrome headless (fails immediately if signed out)",
       "  --dry-run             Attach references and fill prompt without clicking Send",
     ].join("\n")
@@ -763,6 +766,70 @@ async function fetchVideoFromChat(page, context, chatTitle, targetPath, timeoutS
   log(`Verified output: ${targetPath} (${(stat.size / 1024 / 1024).toFixed(2)} MB${durInfo})`);
 }
 
+async function fetchVideoFromUrl(page, context, chatUrl, targetPath, timeoutSec, debugDir, headless) {
+  log(`Opening Gemini Web chat URL: ${chatUrl}`);
+  await page.goto(chatUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(4500);
+  await assertSignedIn(page, debugDir, headless);
+  await snap(page, debugDir, "01_url_opened");
+
+  const isZeroStateSample = (src) => /zero-state/i.test(src || "");
+  const downloadBtnLocator = page.locator(
+    "button[aria-label*='Download' i], a[download], a[aria-label*='Download' i], button:has(mat-icon:text-is('download')), button:has(span:text-is('download'))"
+  );
+
+  const checkVideoReady = async () => {
+    const videos = await collectVisibleVideos(page);
+    const v = videos.find((item) => item.src && !item.inZeroState && !isZeroStateSample(item.src));
+    if (v) return { ready: true, src: v.src, via: "video_tag" };
+    const dlCount = await downloadBtnLocator.count();
+    if (dlCount > 0 && (await downloadBtnLocator.last().isVisible().catch(() => false))) {
+      return { ready: true, src: "", via: "download_button" };
+    }
+    return { ready: false, src: "", via: "" };
+  };
+
+  const isStillGenerating = async () => {
+    const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
+    if ((await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false))) return true;
+    return page.evaluate(() => /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || ""));
+  };
+
+  let state = await checkVideoReady();
+  const startMs = Date.now();
+  let lastLogSec = -15;
+  while (!state.ready) {
+    const generating = await isStillGenerating();
+    if (!generating) {
+      await snap(page, debugDir, "02_url_no_video");
+      throw new Error(`Chat URL '${chatUrl}' finished with NO downloadable video.`);
+    }
+    const elapsedSec = Math.floor((Date.now() - startMs) / 1000);
+    if (elapsedSec >= timeoutSec) {
+      await snap(page, debugDir, "02_url_timeout");
+      throw new Error(`Timed out after ${timeoutSec}s waiting for chat URL '${chatUrl}'.`);
+    }
+    if (elapsedSec - lastLogSec >= 15) {
+      log(`  ...still generating at ${chatUrl} (${elapsedSec}s elapsed)`);
+      lastLogSec = elapsedSec;
+    }
+    await page.waitForTimeout(5000);
+    state = await checkVideoReady();
+  }
+
+  log(`Found ready video at ${chatUrl} via ${state.via}. Downloading...`);
+  await snap(page, debugDir, "03_video_ready");
+  await downloadVideoToPath(page, context, targetPath, state.src, downloadBtnLocator);
+
+  const stat = fs.statSync(targetPath);
+  if (stat.size < 10_000) {
+    throw new Error(`Downloaded file is too small (${stat.size} bytes): ${targetPath}`);
+  }
+  const probe = probeMedia(targetPath);
+  const durInfo = probe?.format?.duration ? `, ${Number(probe.format.duration).toFixed(2)}s` : "";
+  log(`Verified output: ${targetPath} (${(stat.size / 1024 / 1024).toFixed(2)} MB${durInfo})`);
+}
+
 async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debugDir) {
   const startMs = Date.now();
   const deadlineMs = startMs + timeoutSec * 1000;
@@ -1146,12 +1213,16 @@ async function main() {
     if (!args.chat || !args.out) {
       throw new Error("fetch-chat requires --chat <title> and --out <path.mp4>");
     }
+  } else if (args.command === "fetch-url") {
+    if (!args.url || !args.out) {
+      throw new Error("fetch-url requires --url <gemini_chat_url> and --out <path.mp4>");
+    }
   } else if (args.command === "run-manifest") {
     if (!args.manifest || !fs.existsSync(args.manifest)) {
       throw new Error(`run-manifest requires an existing --manifest file (got: ${args.manifest})`);
     }
   } else if (args.command !== "inspect") {
-    throw new Error(`Unknown command: ${args.command}. Use inspect, generate, fetch-chat, or run-manifest.`);
+    throw new Error(`Unknown command: ${args.command}. Use inspect, generate, fetch-chat, fetch-url, or run-manifest.`);
   }
 
   const { context, close } = await openBrowserContext(args);
@@ -1170,6 +1241,11 @@ async function main() {
 
     if (args.command === "fetch-chat") {
       await fetchVideoFromChat(page, context, args.chat, args.out, args.timeoutSec, debugDir, args.headless);
+      return;
+    }
+
+    if (args.command === "fetch-url") {
+      await fetchVideoFromUrl(page, context, args.url, args.out, args.timeoutSec, debugDir, args.headless);
       return;
     }
 

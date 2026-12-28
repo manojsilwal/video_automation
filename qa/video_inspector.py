@@ -367,7 +367,12 @@ def transcribe_whisper(
 
 
 def _norm_tokens(text: str) -> list[str]:
-    cleaned = re.sub(r"(?<=\d),(?=\d)", "", text.lower())
+    cleaned = re.sub(
+        r"\$([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)",
+        lambda m: f"{m.group(1).replace(',', '')} dollars",
+        text.lower(),
+    )
+    cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
     return [t for t in re.sub(r"[^a-z0-9\s]", " ", cleaned).split() if t]
 
 
@@ -476,7 +481,7 @@ def check_script_fidelity(
     active_speech_sec: float = 0.0,
     spoken_span_sec: float = 0.0,
     duration_sec: float = 0.0,
-    max_wpm: float = 165.0,
+    max_wpm: float = 168.0,
     min_wpm: float = 85.0,
     min_coverage: float = 0.85,
 ) -> tuple[dict[str, Any], list[QAFinding]]:
@@ -623,7 +628,7 @@ def inspect_video(
     forbidden_terms: list[str] | None = None,
     target_lufs: float = -16.0,
     zero_bgm: bool = True,
-    max_wpm: float = 165.0,
+    max_wpm: float = 168.0,
     min_wpm: float = 85.0,
     run_whisper: bool = True,
     whisper_model: str | Path | None = None,

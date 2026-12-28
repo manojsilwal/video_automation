@@ -164,11 +164,11 @@ class VideoQAInspectorTests(unittest.TestCase):
     def test_number_word_normalization_and_stutter_detection(self) -> None:
         num_metrics, num_findings = check_script_fidelity(
             "In the next 90 seconds, $40,000 equals 40 times 1,000.",
-            "In the next ninety seconds, forty thousand equals forty times one thousand.",
+            "In the next ninety seconds, forty thousand dollars equals forty times one thousand.",
             beat_id="ep-101_002",
             spoken_span_sec=6.5,
             duration_sec=10.0,
-            max_wpm=165.0,
+            max_wpm=168.0,
         )
         self.assertEqual(num_metrics["coverage_ratio"], 1.0)
         self.assertEqual([f for f in num_findings if f.severity == "error"], [])

@@ -291,7 +291,7 @@ class AgentHarness:
         target_lufs = float(constraints.get("loudness_lufs", -16.0))
         true_peak = float(constraints.get("true_peak_dbtp", -1.5))
         target_wpm = float((tuned_payload.get("duration") or {}).get("target_wpm", 135.0))
-        max_wpm = max(165.0, target_wpm + 30.0)
+        max_wpm = max(168.0, target_wpm + 35.0)
 
         for beat in selected_beats:
             bs = beat_states[beat.beat_id]

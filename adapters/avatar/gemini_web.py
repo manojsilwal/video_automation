@@ -16,7 +16,7 @@ DEFAULT_PROFILE_DIR = "~/.video-factory/chrome-profiles/gemini-web"
 WORKER_SCRIPT = REPO_ROOT / "scripts" / "gemini_web_worker.mjs"
 GEMINI_APP_URL = "https://gemini.google.com/app"
 DEFAULT_MODEL = "Helium"
-DEFAULT_TIMEOUT_SEC = 240
+DEFAULT_TIMEOUT_SEC = 300
 
 _ALLOWED_CUE_KEYWORDS = (
     "below chin",
