@@ -256,6 +256,27 @@ def compute_speech_trim_window(
     return (round(start, 6), round(end, 6))
 
 
+def compute_trim_windows_for_entries(
+    clip_entries: list[dict[str, Any]],
+    *,
+    trim_silence: bool = True,
+) -> tuple[dict[str, tuple[float, float] | None], dict[str, float]]:
+    """Pre-compute frame-snapped trim windows and resulting durations for every beat."""
+    windows: dict[str, tuple[float, float] | None] = {}
+    durations: dict[str, float] = {}
+    for entry in clip_entries:
+        beat_id = str(entry["beat_id"])
+        src = Path(entry["clip_path"])
+        role = str(entry.get("role") or "body")
+        win = compute_speech_trim_window(src, role=role) if trim_silence else None
+        windows[beat_id] = win
+        if win is not None:
+            durations[beat_id] = round(win[1] - win[0], 4)
+        else:
+            durations[beat_id] = _probe_video_duration_sec(src)
+    return windows, durations
+
+
 def normalize_clip(
     input_mp4: Path,
     output_mp4: Path,
@@ -264,16 +285,19 @@ def normalize_clip(
     sample_rate: int = 48000,
     trim_start: float | None = None,
     trim_end: float | None = None,
+    bg_video: Path | None = None,
     slide_png: Path | None = None,
     pip_mask_png: Path | None = None,
     pip_diameter: int = 264,
     pip_right_px: int = 48,
     pip_caption_safe_pct: float = 14.0,
 ) -> Path:
-    """Normalize a raw clip to 1080p@30fps CFR BT.709, optional exact speech trim, and optional circular PiP slide."""
+    """Normalize a raw clip to 1080p@30fps CFR BT.709, optional speech trim, and optional circular PiP over bg_video/slide_png."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     has_trim = trim_start is not None and trim_end is not None and trim_end > trim_start
-    has_pip = slide_png is not None and pip_mask_png is not None and slide_png.exists() and pip_mask_png.exists()
+    has_bg_video = bg_video is not None and pip_mask_png is not None and bg_video.exists() and pip_mask_png.exists()
+    has_slide_png = (not has_bg_video) and slide_png is not None and pip_mask_png is not None and slide_png.exists() and pip_mask_png.exists()
+    has_pip = has_bg_video or has_slide_png
 
     v_trim = f"trim=start={trim_start:.6f}:end={trim_end:.6f},setpts=PTS-STARTPTS," if has_trim else ""
     a_trim = f"atrim=start={trim_start:.6f}:end={trim_end:.6f},asetpts=PTS-STARTPTS" if has_trim else ""
@@ -295,18 +319,18 @@ def normalize_clip(
             f"fps=30,settb=1/30000,{base_scale}[vout]",
             f"[0:a]{a_trim + ',' if a_trim else ''}aresample={sample_rate}[aout]",
         ]
+        bg_input_args = (
+            ["-i", str(bg_video)]
+            if has_bg_video
+            else ["-loop", "1", "-framerate", "30", "-i", str(slide_png)]
+        )
         cmd = [
             "ffmpeg",
             "-hide_banner",
             "-y",
             "-i",
             str(input_mp4),
-            "-loop",
-            "1",
-            "-framerate",
-            "30",
-            "-i",
-            str(slide_png),
+            *bg_input_args,
             "-loop",
             "1",
             "-framerate",
@@ -512,7 +536,11 @@ def assemble_clips(
         src = Path(entry["clip_path"])
         if not src.exists():
             raise FileNotFoundError(f"Clip missing for assembly: {src}")
-        trim_win = compute_speech_trim_window(src, role=role) if trim_silence else None
+        if "trim_window" in entry:
+            trim_win = entry["trim_window"]
+        else:
+            trim_win = compute_speech_trim_window(src, role=role) if trim_silence else None
+        bg_video = Path(entry["bg_video"]) if entry.get("bg_video") else None
         slide_png = Path(entry["slide_png"]) if entry.get("slide_png") else None
         pip_mask_png = Path(entry["pip_mask_png"]) if entry.get("pip_mask_png") else None
 
@@ -524,6 +552,7 @@ def assemble_clips(
             sample_rate=sample_rate,
             trim_start=trim_win[0] if trim_win else None,
             trim_end=trim_win[1] if trim_win else None,
+            bg_video=bg_video,
             slide_png=slide_png,
             pip_mask_png=pip_mask_png,
             pip_diameter=int(entry.get("pip_diameter") or 264),

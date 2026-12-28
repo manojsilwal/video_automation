@@ -2,25 +2,30 @@
 
 All `investor_academy` episodes follow the **1–2 minute layman micro-episode standard** stored in [`qa/lessons_domains/investor_academy.json`](../qa/lessons_domains/investor_academy.json):
 
-- **Length:** `60–120 s` (`6–12` beats × `10 s` each)
-- **Scope:** `1–2` focused ideas per episode (never packed with multiple heavy topics)
-- **Teaching style:** Plain layman English, one concrete everyday analogy/example, zero rushing
+- **Course Welcome (`ep-000`):** `layout: "fullscreen_only"` — full presenter introduces the academy, curriculum, and what to expect at course completion.
+- **Lesson Content (`ep-101+`):** `layout: "pip_only"` — presenter stays in the **264px glowing circular PiP at bottom-right** (`14%` caption-safe), while the main `1920x1080` canvas plays **30fps animated pictorial explanations + live StockMarketBench demo** (custom scenes can be authored via Gemini **`Neon High`** with zero Veo video quota!).
+- **Length:** `60–120 s` (`6–12` beats × `10 s` each, silence-trimmed on assembly)
+- **Scope:** `1–2` focused ideas per episode, plain layman English, concrete everyday example, zero rushing
 - **Pacing:** `130 WPM`, `<= 20` words per `10 s` beat, calm closing pause
-- **Audio & framing:** Zero background music (`background_music: false`), `-16.0 LUFS` / `-1.5 dBTP`, studio-behind-mic anchor (`avatars/manoj/studio_mic_anchor.png`)
+- **Audio:** Zero background music (`background_music: false`), `-16.0 LUFS` / `-1.5 dBTP`
 
 ## Starter Series
 
-| Episode | Title | Beats | Target Runtime | Topic Focus | Run Command |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| [`ep-101`](ep-101/video_request.json) | Price vs. True Value: The Simple Bakery Test | 10 | ~100 s | Stock price vs. intrinsic value + simple bakery math | `python3 -m entrypoints.cli harness-run --request episodes/ep-101/video_request.json --live --resume --verbose` |
-| [`ep-102`](ep-102/video_request.json) | Margin of Safety: Your Built-In Cushion | 9 | ~90 s | Bridge analogy + slow-year bakery cushion | `python3 -m entrypoints.cli harness-run --request episodes/ep-102/video_request.json --live --resume --verbose` |
-| [`ep-103`](ep-103/video_request.json) | Check Any Stock in 3 Easy Steps on StockMarketBench | 9 | ~90 s | Quick 3-step live check on stockmarketbench.com | `python3 -m entrypoints.cli harness-run --request episodes/ep-103/video_request.json --live --resume --verbose` |
+| Episode | Layout | Title | Beats | Target Runtime | Focus |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| [`ep-000`](ep-000/video_request.json) | `fullscreen_only` | Welcome to StockMarketBench Investor Academy | 6 | ~60 s | Course intro, contents, and completion outcomes |
+| [`ep-101`](ep-101/video_request.json) | `pip_only` | Price vs. True Value: The Simple Bakery Test | 10 | ~84 s | Pictorial bakery math + animated live demo |
+| [`ep-102`](ep-102/video_request.json) | `pip_only` | Margin of Safety: Your Built-In Cushion | 9 | ~75 s | Bridge analogy + slow-year bakery stress test |
+| [`ep-103`](ep-103/video_request.json) | `pip_only` | Check Any Stock in 3 Easy Steps on StockMarketBench | 9 | ~75 s | 3-step live StockMarketBench walkthrough |
 
-## Validation
+## Generate a Custom Animated JS Scene with Gemini `Neon High` (Zero Video Quota)
 
 ```bash
-for ep in ep-101 ep-102 ep-103; do
-  python3 -m entrypoints.cli validate --request "episodes/$ep/video_request.json"
-  python3 -m entrypoints.cli plan --request "episodes/$ep/video_request.json" --out "/tmp/${ep}_manifest.json"
-done
+python3 -m entrypoints.cli neon-scene-gen \
+  --request episodes/ep-101/video_request.json \
+  --beat ep-101_010 \
+  --out jobs/ep-101/neon_scenes/ep-101_010.html \
+  --profile-dir ~/.video-factory/chrome-profiles/gemini-web-2
 ```
+
+Then run `harness-run --request episodes/ep-101/video_request.json --live --resume --verbose` to composite it directly into the `1080p@30fps` final video!

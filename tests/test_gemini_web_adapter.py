@@ -11,6 +11,7 @@ from engine.validator import load_json, validate_request
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO_ROOT / "examples" / "stock_teacher_lesson.json"
+EP000 = REPO_ROOT / "episodes" / "ep-000" / "video_request.json"
 EP101 = REPO_ROOT / "episodes" / "ep-101" / "video_request.json"
 EP102 = REPO_ROOT / "episodes" / "ep-102" / "video_request.json"
 EP103 = REPO_ROOT / "episodes" / "ep-103" / "video_request.json"
@@ -18,10 +19,13 @@ EP103 = REPO_ROOT / "episodes" / "ep-103" / "video_request.json"
 
 class GeminiWebAdapterTests(unittest.TestCase):
     def test_requests_validate_with_gemini_web(self) -> None:
-        for req_path in (EXAMPLE, EP101, EP102, EP103):
+        for req_path in (EXAMPLE, EP000, EP101, EP102, EP103):
             payload = load_json(req_path)
             self.assertEqual(payload["presenter"]["adapter"], "gemini_web")
             self.assertEqual(validate_request(payload), [], f"validation failed for {req_path}")
+        self.assertEqual(load_json(EP000)["taste"]["layout"], "fullscreen_only")
+        for lesson_ep in (EP101, EP102, EP103):
+            self.assertEqual(load_json(lesson_ep)["taste"]["layout"], "pip_only")
 
     def test_adapter_registry_returns_gemini_web(self) -> None:
         adapter = get_adapter("gemini_web")

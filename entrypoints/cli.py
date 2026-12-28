@@ -135,6 +135,17 @@ def main(argv: list[str] | None = None) -> int:
     p_hs.add_argument("--job-id", required=True)
     p_hs.add_argument("--jobs-dir", default="jobs")
 
+    p_ns = sub.add_parser(
+        "neon-scene-gen",
+        help="Generate a custom 1920x1080 HTML5 animated pictorial scene via Gemini Neon High (zero Veo video quota)",
+    )
+    p_ns.add_argument("--request", required=True)
+    p_ns.add_argument("--beat", required=True)
+    p_ns.add_argument("--out", required=True)
+    p_ns.add_argument("--model", default="Neon High")
+    p_ns.add_argument("--profile-dir", default="")
+    p_ns.add_argument("--jobs-dir", default="jobs")
+
     args = parser.parse_args(argv)
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -161,6 +172,35 @@ def main(argv: list[str] | None = None) -> int:
         if args.profile_dir:
             cmd.extend(["--profile-dir", args.profile_dir])
         return subprocess.run(cmd, check=False).returncode
+
+    if args.command == "neon-scene-gen":
+        req_payload = load_json(args.request)
+        manifest = build_manifest(req_payload)
+        job_dir = Path(args.jobs_dir) / manifest.job_id
+        job_dir.mkdir(parents=True, exist_ok=True)
+        manifest_path = job_dir / "beat_manifest.json"
+        manifest_path.write_text(json.dumps(manifest.to_dict(), indent=2) + "\n", encoding="utf-8")
+
+        worker = repo_root / "scripts" / "gemini_neon_scene_gen.mjs"
+        node_bin = os.environ.get("VIDEO_AUTO_GEMINI_NODE_BIN", "node")
+        if shutil.which(node_bin) is None:
+            print(f"ERROR: Node runtime not found on PATH ({node_bin!r})", file=sys.stderr)
+            return 1
+        cmd = [
+            node_bin,
+            str(worker),
+            "--manifest",
+            str(manifest_path.resolve()),
+            "--beat",
+            args.beat,
+            "--out",
+            str(Path(args.out).resolve()),
+            "--model",
+            args.model,
+        ]
+        if args.profile_dir:
+            cmd.extend(["--profile-dir", os.path.expanduser(args.profile_dir)])
+        return subprocess.run(cmd, cwd=str(repo_root / "scripts"), check=False).returncode
 
     if args.command == "lessons-list":
         print(json.dumps(list_lessons_view(domain=args.domain, lessons_dir=args.lessons_dir), indent=2))

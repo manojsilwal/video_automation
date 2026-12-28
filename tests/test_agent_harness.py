@@ -222,6 +222,7 @@ class AgentHarnessTests(unittest.TestCase):
             self.assertEqual(len(stale_files), 1)
 
     def test_slide_specs_and_silence_trim_window(self) -> None:
+        from assembly.motion_scenes import build_motion_specs
         from assembly.slides import build_slide_specs
         from assembly.stitcher import compute_speech_trim_window
         from engine.planner import build_manifest
@@ -230,10 +231,20 @@ class AgentHarnessTests(unittest.TestCase):
         manifest = build_manifest(payload)
         spec = build_slide_specs(manifest, payload)
         slide_ids = [s["beat_id"] for s in spec["slides"]]
-        self.assertEqual(len(slide_ids), len(manifest.beats) - 2)
-        self.assertNotIn("ep-101_001", slide_ids)
-        self.assertNotIn(manifest.beats[-1].beat_id, slide_ids)
-        self.assertEqual(spec["slides"][0]["card"]["type"], "hero_card")
+        self.assertEqual(len(slide_ids), len(manifest.beats))
+        self.assertEqual(spec["slides"][0]["card"]["scene"], "academy_welcome")
+        self.assertEqual(spec["slides"][-1]["card"]["scene"], "stockmarketbench_demo")
+
+        durations = {b.beat_id: 8.5 for b in manifest.beats}
+        mspec = build_motion_specs(manifest, payload, durations)
+        self.assertEqual(len(mspec["beats"]), len(manifest.beats))
+        self.assertEqual(mspec["beats"][0]["card"]["scene"], "academy_welcome")
+        self.assertEqual(mspec["beats"][-1]["card"]["scene"], "stockmarketbench_demo")
+
+        ep000 = load_json(REPO_ROOT / "episodes" / "ep-000" / "video_request.json")
+        m0 = build_manifest(ep000)
+        self.assertTrue(all(b.layout == "fullscreen" for b in m0.beats))
+        self.assertEqual(build_motion_specs(m0, ep000, {})["beats"], [])
 
         with tempfile.TemporaryDirectory() as tmp:
             short_clip = Path(tmp) / "short.mp4"

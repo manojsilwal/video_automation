@@ -13,10 +13,24 @@
     ],
     "scene_hints": [
       {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Price vs. Intrinsic Value",
+        "card": {
+          "scene": "academy_welcome",
+          "type": "hero_card",
+          "kicker": "INVESTOR ACADEMY · EP 101",
+          "headline": "Price vs. Intrinsic Value",
+          "highlight": "1 Simple Idea",
+          "subtitle": "StockMarketBench · Layman-friendly business math"
+        }
+      },
+      {
         "chapter": 2,
         "primitive": "generic_cards_2d",
         "label": "90-Second Bakery Test",
         "card": {
+          "scene": "bakery_storefront",
           "type": "hero_card",
           "kicker": "90-SECOND TEST",
           "headline": "One Simple Bakery",
@@ -29,6 +43,7 @@
         "primitive": "generic_comparison_2d",
         "label": "Price Tag vs. True Worth",
         "card": {
+          "scene": "phone_ticker",
           "type": "comparison",
           "headline": "Price Tag vs. True Worth",
           "left": {
@@ -50,8 +65,9 @@
         "primitive": "generic_comparison_2d",
         "label": "Price Tag vs. True Worth",
         "card": {
+          "scene": "cash_engine",
           "type": "comparison",
-          "headline": "Price Tag vs. True Worth",
+          "headline": "Intrinsic Value = Real Cash",
           "left": {
             "tag": "STOCK PRICE",
             "value": "What You Pay",
@@ -72,6 +88,7 @@
         "primitive": "generic_formula_2d",
         "label": "Neighborhood Bakery Setup",
         "card": {
+          "scene": "bakery_shares_grid",
           "type": "formula",
           "kicker": "OAK STREET BAKERY",
           "headline": "The Neighborhood Shop",
@@ -85,6 +102,7 @@
         "primitive": "generic_formula_2d",
         "label": "Total Price Tag",
         "card": {
+          "scene": "price_calculator",
           "type": "formula",
           "kicker": "STEP 1 — TOTAL PRICE",
           "headline": "Buying the Whole Bakery",
@@ -98,6 +116,7 @@
         "primitive": "generic_cards_2d",
         "label": "Real Yearly Cash",
         "card": {
+          "scene": "cash_waterfall",
           "type": "hero_card",
           "kicker": "STEP 2 — REAL CASH",
           "headline": "Behind the Counter",
@@ -111,6 +130,7 @@
         "primitive": "generic_formula_2d",
         "label": "Simple Value Rule",
         "card": {
+          "scene": "ten_x_stack",
           "type": "formula",
           "kicker": "STEP 3 — SIMPLE RULE",
           "headline": "10× Yearly Cash",
@@ -125,6 +145,7 @@
         "primitive": "generic_comparison_2d",
         "label": "$40 Price vs. $60 Value",
         "card": {
+          "scene": "price_vs_value_bars",
           "type": "comparison",
           "headline": "$60,000 ÷ 1,000 Bakery Shares",
           "left": {
@@ -140,6 +161,23 @@
             "active": true,
             "tone": "emerald"
           }
+        }
+      },
+      {
+        "chapter": 10,
+        "primitive": "generic_pipeline_2d",
+        "label": "Live Demo: StockMarketBench",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "type": "hero_card",
+          "kicker": "TRY IT LIVE · STOCKMARKETBENCH.COM",
+          "headline": "Price is what you pay. Value is what you get.",
+          "highlight": "$40 Price vs. $60 Value",
+          "subtitle": "Search any real company on stockmarketbench.com",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$60",
+          "gap": "33% Margin"
         }
       }
     ]
@@ -159,7 +197,7 @@
       "accent": "#38bdf8",
       "surface": "#0f172a"
     },
-    "layout": "intro_full_then_pip",
+    "layout": "pip_only",
     "pip": {
       "diameter_px": 264,
       "corner": "bottom_right",

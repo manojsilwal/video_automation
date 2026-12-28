@@ -11,8 +11,9 @@ import time
 from typing import Any
 
 from adapters.avatar import AvatarAdapter, get_adapter
+from assembly.motion_scenes import render_motion_backgrounds
 from assembly.slides import render_slides
-from assembly.stitcher import assemble_clips, build_assembly_plan
+from assembly.stitcher import assemble_clips, build_assembly_plan, compute_trim_windows_for_entries
 from qa.refiner import (
     QA_DIR,
     apply_lessons_to_payload,
@@ -507,35 +508,66 @@ class AgentHarness:
 
         all_passed = len(passed_ids) == len(selected_beats) and not escalated_ids and not limit_hit
         if not dry_run and not skip_assemble and all_passed:
-            slide_assets: dict[str, Any] = {}
-            pip_cfg = (tuned_payload.get("taste") or {}).get("pip") or {}
-            if (tuned_payload.get("taste") or {}).get("layout") != "fullscreen_only":
-                with logger.stage(
-                    agent_role="SlideRendererAgent",
-                    stage="render_slides",
-                    metadata={"job_id": manifest.job_id},
-                ):
-                    slide_assets = render_slides(manifest, tuned_payload, build_dir / "slides")
-            beat_slides = slide_assets.get("beat_slides") or {}
-            pip_mask_png = slide_assets.get("pip_mask_png")
-
-            clip_entries = [
+            base_entries = [
                 {
                     "beat_id": b.beat_id,
                     "role": b.role,
                     "clip_path": beat_states[b.beat_id]["clip_path"],
                     "text": b.text,
-                    "slide_png": beat_slides.get(b.beat_id) if b.layout == "pip" else None,
-                    "pip_mask_png": pip_mask_png if (b.layout == "pip" and beat_slides.get(b.beat_id)) else None,
+                }
+                for b in selected_beats
+            ]
+            trim_windows, beat_durations = compute_trim_windows_for_entries(base_entries, trim_silence=True)
+
+            motion_assets: dict[str, Any] = {}
+            slide_assets: dict[str, Any] = {}
+            pip_cfg = (tuned_payload.get("taste") or {}).get("pip") or {}
+            if (tuned_payload.get("taste") or {}).get("layout") != "fullscreen_only":
+                with logger.stage(
+                    agent_role="MotionRendererAgent",
+                    stage="render_motion_backgrounds",
+                    metadata={"job_id": manifest.job_id},
+                ):
+                    motion_assets = render_motion_backgrounds(
+                        manifest,
+                        tuned_payload,
+                        beat_durations,
+                        build_dir / "motion",
+                        custom_scenes_dir=job_root / "neon_scenes",
+                    )
+                if not motion_assets:
+                    with logger.stage(
+                        agent_role="SlideRendererAgent",
+                        stage="render_slides",
+                        metadata={"job_id": manifest.job_id},
+                    ):
+                        slide_assets = render_slides(manifest, tuned_payload, build_dir / "slides")
+
+            beat_videos = motion_assets.get("beat_videos") or {}
+            beat_slides = slide_assets.get("beat_slides") or {}
+            pip_mask_png = motion_assets.get("pip_mask_png") or slide_assets.get("pip_mask_png")
+
+            clip_entries = [
+                {
+                    **entry,
+                    "trim_window": trim_windows.get(entry["beat_id"]),
+                    "bg_video": beat_videos.get(entry["beat_id"]) if b.layout == "pip" else None,
+                    "slide_png": beat_slides.get(entry["beat_id"]) if (b.layout == "pip" and not beat_videos.get(entry["beat_id"])) else None,
+                    "pip_mask_png": pip_mask_png if (b.layout == "pip" and (beat_videos.get(entry["beat_id"]) or beat_slides.get(entry["beat_id"]))) else None,
                     "pip_diameter": int(pip_cfg.get("diameter_px", 264)),
                     "pip_caption_safe_pct": float(pip_cfg.get("caption_safe_pct", 14.0)),
                 }
-                for b in selected_beats
+                for entry, b in zip(base_entries, selected_beats)
             ]
             with logger.stage(
                 agent_role="AssemblerAgent",
                 stage="assemble_clips",
-                metadata={"clip_count": len(clip_entries), "slides_rendered": len(beat_slides), "trim_silence": True},
+                metadata={
+                    "clip_count": len(clip_entries),
+                    "motion_videos_rendered": len(beat_videos),
+                    "slides_rendered": len(beat_slides),
+                    "trim_silence": True,
+                },
             ):
                 asm = assemble_clips(
                     clip_entries,

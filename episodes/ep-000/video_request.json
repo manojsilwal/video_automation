@@ -1,0 +1,66 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-000",
+  "content": {
+    "title": "Welcome to StockMarketBench Investor Academy",
+    "source_markdown": "# [00:00] Welcome\nWelcome to StockMarketBench Investor Academy, your calm, jargon-free guide to understanding real businesses before you invest.\n\n# [00:10] Why Short Visual Lessons\nEvery lesson here takes just one to two minutes, with clear visual examples and zero rushing.\n\n# [00:20] What You Will Learn\nFirst, you will learn the difference between a stock's flashing price tag and its true business value.\n\n# [00:30] Protecting Your Downside\nNext, we cover margin of safety, so one slow year never breaks a thoughtful long-term plan.\n\n# [00:40] Live Practical Demos\nThen we walk step by step through live StockMarketBench demos, checking real companies without complex spreadsheets.\n\n# [00:50] What to Expect at Completion\nBy the end of this course, you will evaluate any stock calmly and confidently. Let's begin.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": []
+  },
+  "duration": {
+    "target_sec": 60,
+    "min_sec": 45,
+    "max_sec": 90,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "fullscreen_only",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

@@ -101,6 +101,26 @@
       "status": "active",
       "evidence_run_id": "ep-101-micro-curriculum",
       "hits": 1
+    },
+    {
+      "id": "domain-ia-fullscreen-welcome-pip-content",
+      "scope": "domain",
+      "domain": "investor_academy",
+      "target_layer": "domain_profile",
+      "issue_category": "layout_pedagogy",
+      "reason": "Reserve fullscreen presenter strictly for the Course Welcome/Overview video (ep-000: intro, curriculum, completion outcomes). All lesson content episodes (ep-101+) use pip_only with the presenter inside the bottom-right 264px circle and full 1920x1080 animated pictorial explanations + demo on the main canvas.",
+      "classification_rationale": "Course welcome vs. pictorial PiP lesson layout is specific to Investor Academy pedagogy and must not leak into unrelated domains.",
+      "target_component": "engine/harness.py",
+      "fix_action": "enforce_welcome_fullscreen_content_pip_pictorial",
+      "patch": {
+        "welcome_layout": "fullscreen_only",
+        "content_layout": "pip_only",
+        "require_pictorial_main_stage": true
+      },
+      "prompt_append": "",
+      "status": "active",
+      "evidence_run_id": "ep-101-pictorial-upgrade",
+      "hits": 1
     }
   ]
 }

@@ -13,11 +13,23 @@
     ],
     "scene_hints": [
       {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "3-Step Stock Check",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "INVESTOR ACADEMY · EP 103",
+          "headline": "Check Any Stock",
+          "highlight": "3 Easy Steps",
+          "subtitle": "StockMarketBench · Live walkthrough"
+        }
+      },
+      {
         "chapter": 2,
         "primitive": "generic_cards_2d",
         "label": "No Spreadsheets Needed",
         "card": {
-          "type": "hero_card",
+          "scene": "phone_ticker",
           "kicker": "BEGINNER FRIENDLY",
           "headline": "Zero Spreadsheets",
           "highlight": "3 Simple Checks",
@@ -29,13 +41,13 @@
         "primitive": "generic_pipeline_2d",
         "label": "Open StockMarketBench",
         "card": {
-          "type": "pipeline",
+          "scene": "stockmarketbench_demo",
           "headline": "Start on stockmarketbench.com",
-          "steps": [
-            {"num": "1", "label": "Open Site", "note": "stockmarketbench.com", "active": true},
-            {"num": "2", "label": "Search Bar", "note": "Type any company", "active": true},
-            {"num": "3", "label": "Open View", "note": "One-click check", "active": false}
-          ]
+          "mode": "search",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$60",
+          "gap": "Search Bar"
         }
       },
       {
@@ -43,13 +55,13 @@
         "primitive": "generic_pipeline_2d",
         "label": "Step One: Price Tag",
         "card": {
-          "type": "pipeline",
-          "headline": "3-Step Stock Check",
-          "steps": [
-            {"num": "1", "label": "Stock Price", "note": "Shop price tag at top", "active": true},
-            {"num": "2", "label": "Value Estimate", "note": "Scroll down", "active": false},
-            {"num": "3", "label": "Compare Both", "note": "Side by side", "active": false}
-          ]
+          "scene": "stockmarketbench_demo",
+          "headline": "Step 1: Read Today's Price Tag",
+          "mode": "step1",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$60",
+          "gap": "Step 1"
         }
       },
       {
@@ -57,13 +69,13 @@
         "primitive": "generic_pipeline_2d",
         "label": "Step Two: Value Estimate",
         "card": {
-          "type": "pipeline",
-          "headline": "3-Step Stock Check",
-          "steps": [
-            {"num": "1", "label": "Stock Price", "note": "Shop price tag at top", "active": false},
-            {"num": "2", "label": "Value Estimate", "note": "Estimated true worth", "active": true},
-            {"num": "3", "label": "Compare Both", "note": "Side by side", "active": false}
-          ]
+          "scene": "stockmarketbench_demo",
+          "headline": "Step 2: Check Value Estimate",
+          "mode": "step2",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$60",
+          "gap": "Step 2"
         }
       },
       {
@@ -71,13 +83,13 @@
         "primitive": "generic_pipeline_2d",
         "label": "Step Three: Compare",
         "card": {
-          "type": "pipeline",
-          "headline": "3-Step Stock Check",
-          "steps": [
-            {"num": "1", "label": "Stock Price", "note": "Today's quote", "active": false},
-            {"num": "2", "label": "Value Estimate", "note": "True worth estimate", "active": false},
-            {"num": "3", "label": "Compare Both", "note": "Is price below value?", "active": true, "tone": "emerald"}
-          ]
+          "scene": "stockmarketbench_demo",
+          "headline": "Step 3: Compare Side by Side",
+          "mode": "step3",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$60",
+          "gap": "33% Margin"
         }
       },
       {
@@ -85,21 +97,11 @@
         "primitive": "generic_comparison_2d",
         "label": "Price Below Value",
         "card": {
-          "type": "comparison",
-          "headline": "How to Read the Gap",
-          "left": {
-            "tag": "PRICE BELOW VALUE",
-            "value": "Study Deeper",
-            "note": "Safety cushion spotted",
-            "active": true,
-            "tone": "emerald"
-          },
-          "right": {
-            "tag": "PRICE ABOVE VALUE",
-            "value": "Wait Patiently",
-            "note": "Add to watchlist",
-            "active": false
-          }
+          "scene": "price_vs_value_bars",
+          "headline": "Price Below Value → Study Deeper",
+          "price_num": 40,
+          "value_num": 60,
+          "gap_label": "+$20 / Study Deeper"
         }
       },
       {
@@ -107,20 +109,24 @@
         "primitive": "generic_comparison_2d",
         "label": "Price Above Value",
         "card": {
-          "type": "comparison",
-          "headline": "How to Read the Gap",
-          "left": {
-            "tag": "PRICE BELOW VALUE",
-            "value": "Study Deeper",
-            "note": "Safety cushion spotted",
-            "active": false
-          },
-          "right": {
-            "tag": "PRICE ABOVE VALUE",
-            "value": "Watchlist",
-            "note": "Wait patiently for a better price",
-            "active": true
-          }
+          "scene": "price_vs_value_bars",
+          "headline": "Price Above Value → Watchlist & Wait",
+          "price_num": 75,
+          "value_num": 50,
+          "gap_label": "Overpriced → Wait"
+        }
+      },
+      {
+        "chapter": 9,
+        "primitive": "generic_pipeline_2d",
+        "label": "Action Step Demo",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Try It on 1 Company Today",
+          "ticker": "AAPL",
+          "price": "$40",
+          "value": "$60",
+          "gap": "Try Today"
         }
       }
     ]
@@ -140,7 +146,7 @@
       "accent": "#38bdf8",
       "surface": "#0f172a"
     },
-    "layout": "intro_full_then_pip",
+    "layout": "pip_only",
     "pip": {
       "diameter_px": 264,
       "corner": "bottom_right",

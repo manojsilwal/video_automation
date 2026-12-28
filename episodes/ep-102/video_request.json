@@ -13,25 +13,27 @@
     ],
     "scene_hints": [
       {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Margin of Safety",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "INVESTOR ACADEMY · EP 102",
+          "headline": "Margin of Safety",
+          "highlight": "Built-In Cushion",
+          "subtitle": "StockMarketBench · Leave room for surprises"
+        }
+      },
+      {
         "chapter": 2,
         "primitive": "generic_cards_2d",
         "label": "The 10-Ton Bridge Analogy",
         "card": {
+          "scene": "bridge_analogy",
           "type": "comparison",
-          "headline": "The Bridge Analogy",
-          "left": {
-            "tag": "YOUR CAR",
-            "value": "2 Tons",
-            "note": "What you actually drive",
-            "active": true
-          },
-          "right": {
-            "tag": "BRIDGE LIMIT",
-            "value": "10 Tons",
-            "note": "Huge built-in safety cushion",
-            "active": true,
-            "tone": "emerald"
-          }
+          "headline": "The 10-Ton Bridge Analogy",
+          "left": {"tag": "YOUR CAR", "value": "2 Tons", "note": "What you actually drive", "active": true},
+          "right": {"tag": "BRIDGE LIMIT", "value": "10 Tons", "note": "Huge built-in safety cushion", "active": true, "tone": "emerald"}
         }
       },
       {
@@ -39,7 +41,7 @@
         "primitive": "generic_cards_2d",
         "label": "Why Cushions Matter",
         "card": {
-          "type": "hero_card",
+          "scene": "cash_engine",
           "kicker": "SAFETY HABIT",
           "headline": "Why Leave Room?",
           "highlight": "Protect Against Surprises",
@@ -51,21 +53,10 @@
         "primitive": "generic_comparison_2d",
         "label": "$40 Paid vs. $60 Worth",
         "card": {
-          "type": "comparison",
+          "scene": "price_vs_value_bars",
           "headline": "Back to Our Bakery",
-          "left": {
-            "tag": "PRICE PAID",
-            "value": "$40",
-            "note": "Per share price tag",
-            "active": true
-          },
-          "right": {
-            "tag": "TRUE VALUE",
-            "value": "$60",
-            "note": "Estimated per share worth",
-            "active": true,
-            "tone": "emerald"
-          }
+          "left": {"tag": "PRICE PAID", "value": "$40", "note": "Per share price tag", "active": true},
+          "right": {"tag": "TRUE VALUE", "value": "$60", "note": "Estimated per share worth", "active": true, "tone": "emerald"}
         }
       },
       {
@@ -73,7 +64,7 @@
         "primitive": "generic_formula_2d",
         "label": "Your Safety Gap",
         "card": {
-          "type": "formula",
+          "scene": "price_calculator",
           "kicker": "MARGIN OF SAFETY",
           "headline": "Your Built-In Cushion",
           "parts": ["$20 Gap", "÷", "$60 Value"],
@@ -87,20 +78,10 @@
         "primitive": "generic_formula_2d",
         "label": "A Slow Year Hits",
         "card": {
-          "type": "comparison",
+          "scene": "slow_year_stress",
           "headline": "Stress Test: A Slow Year",
-          "left": {
-            "tag": "NORMAL YEAR",
-            "value": "$6,000",
-            "note": "Yearly bakery cash",
-            "active": false
-          },
-          "right": {
-            "tag": "SLOW YEAR",
-            "value": "$5,000",
-            "note": "Cash drops by $1,000",
-            "active": true
-          }
+          "left": {"tag": "NORMAL YEAR", "value": "$6,000", "note": "Yearly bakery cash", "active": false},
+          "right": {"tag": "SLOW YEAR", "value": "$5,000", "note": "Cash drops by $1,000", "active": true}
         }
       },
       {
@@ -108,12 +89,14 @@
         "primitive": "generic_formula_2d",
         "label": "New True Value",
         "card": {
-          "type": "formula",
+          "scene": "ten_x_stack",
           "kicker": "RECALCULATED VALUE",
           "headline": "10× Slow-Year Cash",
           "parts": ["$5,000", "×", "10"],
           "result": "$50,000 Total",
-          "subtitle": "$50 per share across 1,000 shares"
+          "subtitle": "$50 per share across 1,000 shares",
+          "unit": "$5,000",
+          "total": "$50,000"
         }
       },
       {
@@ -121,21 +104,27 @@
         "primitive": "generic_comparison_2d",
         "label": "Still Protected",
         "card": {
-          "type": "comparison",
+          "scene": "price_vs_value_bars",
           "headline": "Still Protected After Drop",
-          "left": {
-            "tag": "YOU PAID",
-            "value": "$40",
-            "note": "Original purchase price",
-            "active": true
-          },
-          "right": {
-            "tag": "SLOW-YEAR VALUE",
-            "value": "$50",
-            "note": "Still a safe $10 cushion",
-            "active": true,
-            "tone": "emerald"
-          }
+          "left": {"tag": "YOU PAID", "value": "$40", "note": "Original purchase price", "active": true},
+          "right": {"tag": "SLOW-YEAR VALUE", "value": "$50", "note": "Still a safe $10 cushion", "active": true, "tone": "emerald"},
+          "price_num": 40,
+          "value_num": 50,
+          "gap_label": "+$10 / 20% Cushion"
+        }
+      },
+      {
+        "chapter": 9,
+        "primitive": "generic_pipeline_2d",
+        "label": "Takeaway Demo",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "kicker": "TRY IT LIVE · STOCKMARKETBENCH.COM",
+          "headline": "Always Leave Room for Surprises",
+          "ticker": "OAKB",
+          "price": "$40",
+          "value": "$50",
+          "gap": "20% Cushion"
         }
       }
     ]
@@ -155,7 +144,7 @@
       "accent": "#38bdf8",
       "surface": "#0f172a"
     },
-    "layout": "intro_full_then_pip",
+    "layout": "pip_only",
     "pip": {
       "diameter_px": 264,
       "corner": "bottom_right",
