@@ -144,7 +144,7 @@
       "domain": null,
       "target_layer": "generic_engine",
       "issue_category": "script_drop_or_hallucination",
-      "reason": "stuttered/repeated phrase detected: companies",
+      "reason": "Audible stutter: repeated word 'Investor Investor' before 'Academy' missed by Whisper",
       "classification_rationale": "Category 'script_drop_or_hallucination' is a pipeline/media/sync issue that applies to all domains.",
       "target_component": "engine/planner.py",
       "fix_action": "cap_words_and_lock_verbatim_script",
@@ -153,8 +153,8 @@
       },
       "prompt_append": "speak every scripted word verbatim then hold a quiet closing pause",
       "status": "active",
-      "evidence_run_id": "ep-000_20261229T053058Z",
-      "hits": 3
+      "evidence_run_id": "ep-102",
+      "hits": 4
     }
   ]
 }
