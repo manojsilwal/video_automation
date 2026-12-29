@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 from adapters.avatar import AvatarAdapter, get_adapter
+from adapters.avatar.gemini_web import discover_gemini_profile_pool
 from assembly.motion_scenes import render_motion_backgrounds
 from assembly.slides import render_slides
 from assembly.stitcher import assemble_clips, build_assembly_plan, compute_trim_windows_for_entries
@@ -54,6 +55,8 @@ class HarnessResult:
     generated_beat_ids: list[str] = field(default_factory=list)
     escalated_beat_ids: list[str] = field(default_factory=list)
     quota_resume_hint: str | None = None
+    active_profile_dir: str | None = None
+    profile_switches: list[dict[str, str]] = field(default_factory=list)
     final_video_path: str | None = None
     captions: list[str] = field(default_factory=list)
     final_qa_report_path: str | None = None
@@ -80,6 +83,8 @@ class AgentHarness:
         max_retries_per_beat: int = 2,
         backoff_sec: float = 10.0,
         allow_model_fallback: bool = True,
+        profile_dirs: list[str] | None = None,
+        allow_profile_failover: bool = True,
         run_whisper: bool = True,
         verbose: bool = False,
         adapter_override: AvatarAdapter | None = None,
@@ -90,6 +95,8 @@ class AgentHarness:
         self.max_retries_per_beat = max_retries_per_beat
         self.backoff_sec = backoff_sec
         self.allow_model_fallback = allow_model_fallback
+        self.profile_dirs = list(profile_dirs) if profile_dirs else None
+        self.allow_profile_failover = allow_profile_failover
         self.run_whisper = run_whisper
         self.verbose = verbose
         self.adapter_override = adapter_override
@@ -120,11 +127,15 @@ class AgentHarness:
         *,
         dry_run: bool,
         model_override: str | None,
+        profile_dir_override: str | None = None,
     ):
         prev_model = os.environ.get("VIDEO_AUTO_GEMINI_MODEL")
+        prev_profile = os.environ.get("VIDEO_AUTO_GEMINI_PROFILE_DIR")
         try:
             if model_override:
                 os.environ["VIDEO_AUTO_GEMINI_MODEL"] = model_override
+            if profile_dir_override:
+                os.environ["VIDEO_AUTO_GEMINI_PROFILE_DIR"] = profile_dir_override
             return adapter.generate_beat(
                 beat=beat,
                 presenter=presenter,
@@ -138,6 +149,11 @@ class AgentHarness:
                     os.environ.pop("VIDEO_AUTO_GEMINI_MODEL", None)
                 else:
                     os.environ["VIDEO_AUTO_GEMINI_MODEL"] = prev_model
+            if profile_dir_override:
+                if prev_profile is None:
+                    os.environ.pop("VIDEO_AUTO_GEMINI_PROFILE_DIR", None)
+                else:
+                    os.environ["VIDEO_AUTO_GEMINI_PROFILE_DIR"] = prev_profile
 
     def run(
         self,
@@ -278,6 +294,33 @@ class AgentHarness:
         sp = self._save_state(job_root, state)
 
         adapter = self.adapter_override or get_adapter(tuned_payload["presenter"]["adapter"])
+        if self.profile_dirs:
+            profile_pool = discover_gemini_profile_pool(
+                self.profile_dirs,
+                allow_failover=self.allow_profile_failover,
+            )
+        elif adapter.name == "gemini_web":
+            profile_pool = discover_gemini_profile_pool(
+                None,
+                allow_failover=self.allow_profile_failover,
+            )
+        else:
+            profile_pool = [""]
+
+        if (
+            resume
+            and not self.profile_dirs
+            and state.get("active_profile_dir") in profile_pool
+            and len(profile_pool) > 1
+        ):
+            last_active = str(state["active_profile_dir"])
+            idx = profile_pool.index(last_active)
+            profile_pool = profile_pool[idx:] + profile_pool[:idx]
+
+        active_profile_idx = 0
+        exhausted_profiles: set[str] = set()
+        profile_switches: list[dict[str, str]] = []
+
         passed_ids: list[str] = []
         skipped_cached_ids: list[str] = []
         generated_ids: list[str] = []
@@ -337,21 +380,112 @@ class AgentHarness:
                     )
 
                 try:
-                    with logger.stage(
-                        agent_role="AvatarGeneratorAgent",
-                        stage="generate_beat",
-                        beat_id=beat.beat_id,
-                        metadata={"adapter": adapter.name, "attempt": attempt, "model": cur_model, "dry_run": dry_run},
-                    ):
-                        res = self._invoke_adapter(
-                            adapter,
-                            beat,
-                            tuned_payload["presenter"],
-                            tuned_payload["constraints"],
-                            clips_dir,
-                            dry_run=dry_run,
-                            model_override=cur_model,
-                        )
+                    while True:
+                        cur_profile = profile_pool[active_profile_idx]
+                        try:
+                            with logger.stage(
+                                agent_role="AvatarGeneratorAgent",
+                                stage="generate_beat",
+                                beat_id=beat.beat_id,
+                                metadata={
+                                    "adapter": adapter.name,
+                                    "attempt": attempt,
+                                    "model": cur_model,
+                                    "profile_dir": cur_profile or None,
+                                    "dry_run": dry_run,
+                                },
+                            ):
+                                res = self._invoke_adapter(
+                                    adapter,
+                                    beat,
+                                    tuned_payload["presenter"],
+                                    tuned_payload["constraints"],
+                                    clips_dir,
+                                    dry_run=dry_run,
+                                    model_override=cur_model,
+                                    profile_dir_override=cur_profile or None,
+                                )
+                            if cur_profile:
+                                state["active_profile_dir"] = cur_profile
+                            break
+                        except Exception as quota_exc:
+                            q_err = str(quota_exc)
+                            if not QUOTA_ERROR_RE.search(q_err):
+                                raise
+                            quota_line = next(
+                                (ln.strip() for ln in q_err.splitlines() if QUOTA_ERROR_RE.search(ln)),
+                                q_err.splitlines()[0],
+                            )
+                            single_hint = re.sub(r"^\[ERROR\]\s*Error:\s*", "", quota_line)[:240]
+                            exhausted_profiles.add(cur_profile)
+                            next_idx = next(
+                                (
+                                    idx
+                                    for idx, prof in enumerate(profile_pool)
+                                    if prof not in exhausted_profiles
+                                ),
+                                None,
+                            )
+                            if next_idx is not None:
+                                next_profile = profile_pool[next_idx]
+                                switch_rec = {
+                                    "beat_id": beat.beat_id,
+                                    "from_profile": cur_profile,
+                                    "to_profile": next_profile,
+                                    "reason": single_hint,
+                                }
+                                profile_switches.append(switch_rec)
+                                active_profile_idx = next_idx
+                                state["active_profile_dir"] = next_profile
+                                sp = self._save_state(job_root, state)
+                                logger.emit(
+                                    agent_role="HarnessRunner",
+                                    stage="quota",
+                                    event="profile_switched",
+                                    status="ok",
+                                    beat_id=beat.beat_id,
+                                    metadata=switch_rec,
+                                )
+                                continue
+                            if len(profile_pool) > 1:
+                                names = ", ".join(Path(p).name for p in profile_pool)
+                                quota_hint = (
+                                    f"All {len(profile_pool)} Gemini Web profiles exhausted quota "
+                                    f"({names}): {single_hint}"
+                                )[:240]
+                            else:
+                                quota_hint = single_hint
+                            bs["last_error"] = q_err
+                            bs["status"] = "quota_paused"
+                            state["status"] = "quota_paused"
+                            state["quota_resume_hint"] = quota_hint
+                            sp = self._save_state(job_root, state)
+                            logger.emit(
+                                agent_role="HarnessRunner",
+                                stage="quota",
+                                event="quota_paused",
+                                status="error",
+                                beat_id=beat.beat_id,
+                                error=quota_hint,
+                            )
+                            return HarnessResult(
+                                job_id=manifest.job_id,
+                                domain=domain,
+                                run_id=logger.run_id,
+                                status="quota_paused",
+                                selected_beats=len(selected_beats),
+                                passed_beat_ids=passed_ids,
+                                skipped_cached_beat_ids=skipped_cached_ids,
+                                generated_beat_ids=generated_ids,
+                                escalated_beat_ids=escalated_ids,
+                                quota_resume_hint=quota_hint,
+                                active_profile_dir=cur_profile or None,
+                                profile_switches=profile_switches,
+                                lessons_applied=applied_ids,
+                                lessons_learned=learned_ids,
+                                state_path=str(sp),
+                                run_log_path=str(logger.events_path),
+                            )
                     if not res.cached:
                         new_generations += 1
                         generated_ids.append(beat.beat_id)
@@ -360,41 +494,6 @@ class AgentHarness:
                 except Exception as exc:
                     err_str = str(exc)
                     bs["last_error"] = err_str
-                    if QUOTA_ERROR_RE.search(err_str):
-                        bs["status"] = "quota_paused"
-                        quota_line = next(
-                            (ln.strip() for ln in err_str.splitlines() if QUOTA_ERROR_RE.search(ln)),
-                            err_str.splitlines()[0],
-                        )
-                        quota_hint = re.sub(r"^\[ERROR\]\s*Error:\s*", "", quota_line)[:240]
-                        state["status"] = "quota_paused"
-                        state["quota_resume_hint"] = quota_hint
-                        sp = self._save_state(job_root, state)
-                        logger.emit(
-                            agent_role="HarnessRunner",
-                            stage="quota",
-                            event="quota_paused",
-                            status="error",
-                            beat_id=beat.beat_id,
-                            error=quota_hint,
-                        )
-                        return HarnessResult(
-                            job_id=manifest.job_id,
-                            domain=domain,
-                            run_id=logger.run_id,
-                            status="quota_paused",
-                            selected_beats=len(selected_beats),
-                            passed_beat_ids=passed_ids,
-                            skipped_cached_beat_ids=skipped_cached_ids,
-                            generated_beat_ids=generated_ids,
-                            escalated_beat_ids=escalated_ids,
-                            quota_resume_hint=quota_hint,
-                            lessons_applied=applied_ids,
-                            lessons_learned=learned_ids,
-                            state_path=str(sp),
-                            run_log_path=str(logger.events_path),
-                        )
-
                     if attempt < max_attempts and TRANSIENT_ERROR_RE.search(err_str):
                         logger.emit(
                             agent_role="HarnessRunner",
@@ -651,6 +750,8 @@ class AgentHarness:
             generated_beat_ids=generated_ids,
             escalated_beat_ids=escalated_ids,
             quota_resume_hint=quota_hint,
+            active_profile_dir=profile_pool[active_profile_idx] or None,
+            profile_switches=profile_switches,
             final_video_path=final_video_path,
             captions=captions_written,
             final_qa_report_path=final_qa_path_str,

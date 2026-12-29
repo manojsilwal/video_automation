@@ -12,11 +12,102 @@ from engine.models import AdapterResult, Beat
 from .base import AvatarAdapter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PROFILE_DIR = "~/.video-factory/chrome-profiles/gemini-web"
+PROFILE_BASE_DIR = "~/.video-factory/chrome-profiles"
+DEFAULT_PROFILE_DIR = f"{PROFILE_BASE_DIR}/gemini-web"
 WORKER_SCRIPT = REPO_ROOT / "scripts" / "gemini_web_worker.mjs"
 GEMINI_APP_URL = "https://gemini.google.com/app"
 DEFAULT_MODEL = "Helium"
 DEFAULT_TIMEOUT_SEC = 300
+
+_GEMINI_PROFILE_DIR_RE = re.compile(r"^gemini-web(?:[-_](\d+|[A-Za-z0-9_-]+))?$")
+
+
+def _expand_profile_entries(raw_entries: list[str] | None) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for entry in raw_entries or []:
+        for part in str(entry).split(","):
+            cleaned = part.strip()
+            if not cleaned:
+                continue
+            expanded = os.path.expanduser(cleaned)
+            if expanded not in seen:
+                seen.add(expanded)
+                result.append(expanded)
+    return result
+
+
+def _gemini_profile_sort_key(path: Path) -> tuple[int, int, str]:
+    name = path.name
+    if name == "gemini-web":
+        return (0, 0, name)
+    match = _GEMINI_PROFILE_DIR_RE.match(name)
+    suffix = match.group(1) if match else ""
+    if suffix and suffix.isdigit():
+        return (1, int(suffix), name)
+    return (2, 0, name)
+
+
+def _list_sibling_gemini_profiles(base_dir: Path) -> list[str]:
+    if not base_dir.exists() or not base_dir.is_dir():
+        return []
+    candidates = [
+        child
+        for child in base_dir.iterdir()
+        if child.is_dir() and _GEMINI_PROFILE_DIR_RE.match(child.name)
+    ]
+    candidates.sort(key=_gemini_profile_sort_key)
+    return [str(child) for child in candidates]
+
+
+def discover_gemini_profile_pool(
+    preferred: list[str] | None = None,
+    *,
+    allow_failover: bool = True,
+    base_dir: str | Path = PROFILE_BASE_DIR,
+) -> list[str]:
+    """Return an ordered, deduplicated list of Gemini Web Chrome profile dirs.
+
+    Matches sibling `gemini-web*` directories (excluding `aistudio-web`) in
+    natural order (`gemini-web`, `gemini-web-2`, `gemini-web-3`, ...).
+    """
+    pool: list[str] = []
+    seen: set[str] = set()
+
+    def _append(path_str: str) -> None:
+        if path_str and path_str not in seen:
+            seen.add(path_str)
+            pool.append(path_str)
+
+    explicit = _expand_profile_entries(preferred)
+    if explicit:
+        for p in explicit:
+            _append(p)
+        if allow_failover and len(pool) == 1:
+            for sib in _list_sibling_gemini_profiles(Path(pool[0]).parent):
+                _append(sib)
+        return pool if allow_failover else pool[:1]
+
+    env_dirs_raw = os.environ.get("VIDEO_AUTO_GEMINI_PROFILE_DIRS", "").strip()
+    if env_dirs_raw:
+        env_tokens = [tok for chunk in env_dirs_raw.split(os.pathsep) for tok in chunk.split(",")]
+        for p in _expand_profile_entries(env_tokens):
+            _append(p)
+        if pool:
+            return pool if allow_failover else pool[:1]
+
+    env_single = os.environ.get("VIDEO_AUTO_GEMINI_PROFILE_DIR", "").strip()
+    if env_single:
+        _append(os.path.expanduser(env_single))
+
+    if allow_failover:
+        resolved_base = Path(os.path.expanduser(str(base_dir)))
+        for sib in _list_sibling_gemini_profiles(resolved_base):
+            _append(sib)
+
+    if not pool:
+        _append(os.path.expanduser(DEFAULT_PROFILE_DIR))
+    return pool if allow_failover else pool[:1]
 
 _ALLOWED_CUE_KEYWORDS = (
     "below chin",

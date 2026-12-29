@@ -120,8 +120,14 @@ def main(argv: list[str] | None = None) -> int:
     p_hr.add_argument("--model", default=None, help="Override Gemini Web model selector (e.g. 'Neon High' or 'Helium')")
     p_hr.add_argument(
         "--profile-dir",
-        default="",
-        help="Override Gemini Web Chrome profile dir (for switching Pro accounts)",
+        action="append",
+        default=[],
+        help="Gemini Web Chrome profile dir(s); repeat or comma-separate for ordered failover (default: auto-discover gemini-web*)",
+    )
+    p_hr.add_argument(
+        "--no-profile-failover",
+        action="store_true",
+        help="Strictly use only the first profile without switching on quota exhaustion",
     )
     p_hr.add_argument("--max-retries", type=int, default=2)
     p_hr.add_argument("--skip-assemble", action="store_true")
@@ -344,13 +350,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report.passed else 2
 
     if args.command == "harness-run":
-        if args.profile_dir:
-            os.environ["VIDEO_AUTO_GEMINI_PROFILE_DIR"] = os.path.expanduser(args.profile_dir)
         harness = AgentHarness(
             jobs_dir=args.jobs_dir,
             runs_dir=args.runs_dir,
             lessons_dir=args.lessons_dir,
             max_retries_per_beat=args.max_retries,
+            profile_dirs=args.profile_dir or None,
+            allow_profile_failover=not args.no_profile_failover,
             run_whisper=not args.no_whisper,
             verbose=args.verbose,
         )

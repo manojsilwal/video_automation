@@ -273,6 +273,116 @@ class AgentHarnessTests(unittest.TestCase):
             self.assertAlmostEqual(start * 30.0, round(start * 30.0), places=3)
             self.assertAlmostEqual(end * 30.0, round(end * 30.0), places=3)
 
+    def test_discover_gemini_profile_pool_ordering(self) -> None:
+        from adapters.avatar.gemini_web import discover_gemini_profile_pool
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for name in ("aistudio-web", "gemini-web-10", "gemini-web-2", "gemini-web"):
+                (base / name).mkdir()
+            pool = discover_gemini_profile_pool(None, allow_failover=True, base_dir=base)
+            # Only gemini-web* dirs in natural order, never aistudio-web
+            names = [Path(p).name for p in pool if Path(p).parent == base]
+            self.assertEqual(names, ["gemini-web", "gemini-web-2", "gemini-web-10"])
+
+            preferred_pool = discover_gemini_profile_pool(
+                [str(base / "gemini-web-2")],
+                allow_failover=True,
+                base_dir=base,
+            )
+            self.assertEqual(
+                [Path(p).name for p in preferred_pool],
+                ["gemini-web-2", "gemini-web", "gemini-web-10"],
+            )
+
+            pinned = discover_gemini_profile_pool(
+                [str(base / "gemini-web-2")],
+                allow_failover=False,
+                base_dir=base,
+            )
+            self.assertEqual([Path(p).name for p in pinned], ["gemini-web-2"])
+
+    def test_quota_failover_switches_profile_and_continues(self) -> None:
+        import os
+
+        ep000 = load_json(REPO_ROOT / "episodes" / "ep-000" / "video_request.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            p1 = str(t / "gemini-web-2")
+            p2 = str(t / "gemini-web")
+            seen_calls: list[tuple[str, str | None]] = []
+
+            class _FailFirstProfileAdapter(AvatarAdapter):
+                name = "mock_failover"
+
+                def generate_beat(self, beat: Beat, presenter, constraints, output_dir: Path, *, dry_run: bool = True) -> AdapterResult:
+                    prof = os.environ.get("VIDEO_AUTO_GEMINI_PROFILE_DIR")
+                    seen_calls.append((beat.beat_id, prof))
+                    if beat.beat_id.endswith("_002") and prof == p1:
+                        raise RuntimeError(
+                            "Gemini Web generation failed.\nStderr:\n"
+                            "[ERROR] Error: QUOTA_EXCEEDED: Videos will be available again later"
+                        )
+                    out = output_dir / f"{beat.beat_id}.mp4"
+                    _make_clip(out, size="1280x720", fps="24", duration="2")
+                    return AdapterResult(beat_id=beat.beat_id, provider=self.name, video_path=str(out), duration_sec=2.0, cached=False)
+
+            harness = AgentHarness(
+                jobs_dir=t / "jobs",
+                runs_dir=t / "runs",
+                lessons_dir=REPO_ROOT / "qa",
+                backoff_sec=0.0,
+                run_whisper=False,
+                profile_dirs=[p1, p2],
+                adapter_override=_FailFirstProfileAdapter(),
+            )
+            res = harness.run(ep000, dry_run=False, beats_filter=["ep-000_001", "ep-000_002"], resume=True)
+            self.assertEqual(res.status, "passed", f"unexpected status: {res.to_dict()}")
+            self.assertEqual(res.passed_beat_ids, ["ep-000_001", "ep-000_002"])
+            self.assertEqual(len(res.profile_switches), 1)
+            self.assertEqual(res.profile_switches[0]["from_profile"], p1)
+            self.assertEqual(res.profile_switches[0]["to_profile"], p2)
+            self.assertEqual(res.active_profile_dir, p2)
+            self.assertEqual(
+                seen_calls,
+                [("ep-000_001", p1), ("ep-000_002", p1), ("ep-000_002", p2)],
+            )
+
+    def test_quota_pauses_when_all_profiles_exhausted(self) -> None:
+        import os
+
+        ep000 = load_json(REPO_ROOT / "episodes" / "ep-000" / "video_request.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            p1 = str(t / "gemini-web-2")
+            p2 = str(t / "gemini-web")
+            tried_profiles: list[str | None] = []
+
+            class _AlwaysQuotaAdapter(AvatarAdapter):
+                name = "mock_all_quota"
+
+                def generate_beat(self, beat: Beat, presenter, constraints, output_dir: Path, *, dry_run: bool = True) -> AdapterResult:
+                    tried_profiles.append(os.environ.get("VIDEO_AUTO_GEMINI_PROFILE_DIR"))
+                    raise RuntimeError(
+                        "Gemini Web generation failed.\nStderr:\n"
+                        "[ERROR] Error: Gemini Web video option 'Create video' is disabled on this account/session."
+                    )
+
+            harness = AgentHarness(
+                jobs_dir=t / "jobs",
+                runs_dir=t / "runs",
+                lessons_dir=REPO_ROOT / "qa",
+                backoff_sec=0.0,
+                run_whisper=False,
+                profile_dirs=[p1, p2],
+                adapter_override=_AlwaysQuotaAdapter(),
+            )
+            res = harness.run(ep000, dry_run=False, beats_filter=["ep-000_001"], resume=False)
+            self.assertEqual(res.status, "quota_paused")
+            self.assertEqual(tried_profiles, [p1, p2])
+            self.assertEqual(len(res.profile_switches), 1)
+            self.assertIn("All 2 Gemini Web profiles exhausted quota", res.quota_resume_hint or "")
+
 
 if __name__ == "__main__":
     unittest.main()
