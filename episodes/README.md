@@ -18,6 +18,14 @@ All `investor_academy` episodes follow the **1–2 minute layman micro-episode s
 | [`ep-102`](ep-102/video_request.json) | `pip_only` | Margin of Safety: Your Built-In Cushion | 9 | ~75 s | Bridge analogy + slow-year bakery stress test |
 | [`ep-103`](ep-103/video_request.json) | `pip_only` | Check Any Stock in 3 Easy Steps on StockMarketBench | 9 | ~75 s | 3-step live StockMarketBench walkthrough |
 
+## Batch 2 — Business Quality & Cash Flow
+
+| Episode | Layout | Title | Beats | Target Runtime | Focus |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| [`ep-104`](ep-104/video_request.json) | `pip_only` | Economic Moats: Why Great Businesses Stay Ahead | 9 | ~75 s | Castle moat analogy, 3 moat pillars & 5-yr margin demo |
+| [`ep-105`](ep-105/video_request.json) | `pip_only` | Revenue, Profit, and Free Cash Flow: Follow the Real Cash | 9 | ~75 s | Lemonade stand cash funnel (`$100` → `$40` → `$25` FCF) |
+| [`ep-106`](ep-106/video_request.json) | `pip_only` | Debt and Balance Sheets: Passing the Rainy-Day Test | 9 | ~75 s | Twin flower shops storm test & cash-vs-debt scale |
+
 ## Generate a Custom Animated JS Scene with Gemini `Neon High` (Zero Video Quota)
 
 ```bash

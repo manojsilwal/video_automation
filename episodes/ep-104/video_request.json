@@ -1,0 +1,190 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-104",
+  "content": {
+    "title": "Economic Moats: Why Great Businesses Stay Ahead",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we explore economic moats, the hidden shield protecting great businesses.\n\n# [00:10] The Castle Analogy\nPicture a stone castle surrounded by a wide water moat. Rivals can see the treasure, yet cannot easily cross.\n\n# [00:20] Why Profits Need a Shield\nIn business, high profits always attract copycats. Without a protective moat, new rivals quickly chip away your earnings.\n\n# [00:30] The Corner Coffee Shop\nCompare two coffee shops. One sits on a quiet corner, while the other has loyal daily morning regulars.\n\n# [00:40] Three Simple Moat Clues\nMost durable moats come from three everyday advantages: a trusted brand habit, painful switching costs, or lower operating costs.\n\n# [00:50] Habit and Switching Costs\nWhen customers reorder automatically or dislike moving their files elsewhere, the business keeps steady sales year after year.\n\n# [01:00] How Moats Show Up\nReal moats leave clear footprints: steady profit margins that hold firm even during tough seasons.\n\n# [01:10] Checking Moats Live\nOn StockMarketBench, look at five-year margin history. Flat or rising margins signal customers still choose that business first.\n\n# [01:20] Takeaway\nAlways ask what stops rivals from copying a company. Thanks for watching StockMarketBench Investor Academy, see you soon.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Economic Moats",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "INVESTOR ACADEMY · EP 104",
+          "headline": "Economic Moats",
+          "highlight": "Hidden Business Shield",
+          "subtitle": "StockMarketBench · Why great companies stay ahead"
+        }
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_comparison_2d",
+        "label": "The Castle Analogy",
+        "card": {
+          "scene": "castle_moat",
+          "kicker": "CASTLE & WATER MOAT",
+          "headline": "The Castle & Water Moat",
+          "subtitle": "Wide moat keeps copycat rivals away"
+        }
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_cards_2d",
+        "label": "Why Profits Need a Shield",
+        "card": {
+          "scene": "cash_engine",
+          "kicker": "COPYCAT COMPETITION",
+          "headline": "High Profits Attract Copycats",
+          "subtitle": "Without a moat, earnings erode fast"
+        }
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "The Corner Coffee Shop",
+        "card": {
+          "scene": "bakery_storefront",
+          "kicker": "EVERYDAY EXAMPLE",
+          "headline": "Two Corner Coffee Shops",
+          "subtitle": "Loyal daily regulars create staying power"
+        }
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_cards_2d",
+        "label": "Three Simple Moat Clues",
+        "card": {
+          "scene": "moat_pillars",
+          "kicker": "3 DURABLE ADVANTAGES",
+          "headline": "3 Everyday Moat Clues",
+          "pillars": [
+            "Brand Habit",
+            "Switching Cost",
+            "Lower Cost"
+          ],
+          "subtitle": "Built to protect long-term profits"
+        }
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_cards_2d",
+        "label": "Habit and Switching Costs",
+        "card": {
+          "scene": "moat_pillars",
+          "kicker": "STAYING POWER",
+          "headline": "Customers Keep Coming Back",
+          "pillars": [
+            "Daily Habit",
+            "Hard to Switch",
+            "Steady Sales"
+          ],
+          "subtitle": "Automatic reorders lock in demand"
+        }
+      },
+      {
+        "chapter": 7,
+        "primitive": "generic_formula_2d",
+        "label": "How Moats Show Up",
+        "card": {
+          "scene": "ten_x_stack",
+          "kicker": "MOAT FOOTPRINTS",
+          "headline": "Steady Profit Margins",
+          "parts": [
+            "Yr 1",
+            "→",
+            "Yr 5"
+          ],
+          "result": "Firm Margins",
+          "unit": "22%",
+          "total": "5-Yr Margin",
+          "subtitle": "Holding strong through tough seasons"
+        }
+      },
+      {
+        "chapter": 8,
+        "primitive": "generic_pipeline_2d",
+        "label": "Checking Moats Live",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Check 5-Year Margin History",
+          "mode": "step3",
+          "ticker": "COST",
+          "price": "24%",
+          "value": "26%",
+          "gap": "Steady Moat"
+        }
+      },
+      {
+        "chapter": 9,
+        "primitive": "generic_pipeline_2d",
+        "label": "Takeaway Demo",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Ask: What Stops Rivals?",
+          "ticker": "COST",
+          "price": "24%",
+          "value": "26%",
+          "gap": "Durable Moat"
+        }
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 90,
+    "min_sec": 60,
+    "max_sec": 120,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

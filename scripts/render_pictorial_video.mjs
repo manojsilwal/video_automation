@@ -724,6 +724,375 @@ function sceneStockMarketBenchDemo(p, t) {
   ctx.restore();
 }
 
+function sceneCastleMoat(p, t) {
+  drawText((CARD.kicker || "ECONOMIC MOAT ANALOGY").toUpperCase(), 88, 178, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "The Castle & Water Moat", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const cx = 700, cy = 560;
+  const moatAlpha = easeOutCubic(seg(p, 0.05, 0.45));
+
+  // Rippling translucent water moat
+  ctx.save();
+  ctx.globalAlpha = moatAlpha;
+  const moatRx = 430 + Math.sin(t * 1.4) * 8;
+  const moatRy = 185 + Math.cos(t * 1.2) * 5;
+  const mg = ctx.createRadialGradient(cx, cy + 40, 120, cx, cy + 40, moatRx);
+  mg.addColorStop(0, "rgba(14,116,144,0.08)");
+  mg.addColorStop(0.55, "rgba(56,189,248,0.28)");
+  mg.addColorStop(0.85, "rgba(56,189,248,0.42)");
+  mg.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = mg;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 40, moatRx, moatRy, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Animated water ripple rings
+  for (let i = 0; i < 3; i++) {
+    const ph = ((t * 0.45 + i * 0.33) % 1);
+    ctx.strokeStyle = \`rgba(125,211,252,\${(1 - ph) * 0.42})\`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 40, 260 + ph * 165, 110 + ph * 72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Inner island platform
+  ctx.save();
+  ctx.fillStyle = "#111c33";
+  ctx.strokeStyle = "rgba(52,211,153,0.45)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 40, 225, 92, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Stone castle rising smoothly
+  const rise = easeOutBack(seg(p, 0.08, 0.42));
+  ctx.save();
+  ctx.translate(cx, cy + 30);
+  ctx.scale(1, clamp(rise, 0.1, 1.12));
+  // Left & right towers
+  roundRect(-142, -162, 66, 172, 10, "#1e293b", "#64748b", 2.5);
+  roundRect(76, -162, 66, 172, 10, "#1e293b", "#64748b", 2.5);
+  // Central keep
+  roundRect(-92, -196, 184, 206, 12, "#0f172a", ACCENT, 3);
+  // Battlements
+  for (let x = -142; x <= -92; x += 22) roundRect(x, -182, 16, 22, 4, "#334155", "#64748b", 1.5);
+  for (let x = 76; x <= 126; x += 22) roundRect(x, -182, 16, 22, 4, "#334155", "#64748b", 1.5);
+  for (let x = -84; x <= 68; x += 30) roundRect(x, -218, 20, 26, 4, "#1e293b", ACCENT, 1.8);
+  // Gate arch
+  roundRect(-30, -70, 60, 80, [30, 30, 4, 4], "#070b14", EMERALD, 2.5);
+  // Glowing golden value shield inside keep
+  const pulse = 0.85 + Math.sin(t * 3.2) * 0.15;
+  ctx.save();
+  ctx.translate(0, -128);
+  ctx.shadowColor = AMBER;
+  ctx.shadowBlur = 24 * pulse;
+  ctx.fillStyle = AMBER;
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.lineTo(30, -20);
+  ctx.lineTo(24, 14);
+  ctx.lineTo(0, 34);
+  ctx.lineTo(-24, 14);
+  ctx.lineTo(-30, -20);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  drawText("$", 0, 2, 32, 900, "#070b14", "center");
+  ctx.restore();
+  ctx.restore();
+
+  // Two small rival rose boats approaching & bouncing back at the moat edge
+  const bounceWave = Math.sin(clamp((p - 0.15) / 0.85) * Math.PI * 2.5);
+  const offset = 35 * Math.abs(bounceWave);
+  const drawBoat = (bx, by, dir) => {
+    ctx.save();
+    ctx.translate(bx, by + Math.sin(t * 3 + dir) * 5);
+    ctx.scale(dir, 1);
+    ctx.fillStyle = "#3f1d2e";
+    ctx.strokeStyle = ROSE;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-42, 0); ctx.lineTo(42, 0); ctx.lineTo(28, 22); ctx.lineTo(-28, 22); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ROSE;
+    ctx.beginPath();
+    ctx.moveTo(-4, -2); ctx.lineTo(-4, -36); ctx.lineTo(22, -10); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    drawText("RIVAL", bx, by + 44, 16, 700, ROSE, "center");
+  };
+  drawBoat(cx - 430 - offset, cy + 48, 1);
+  drawBoat(cx + 430 + offset, cy + 48, -1);
+
+  // Subtle subtitle pill
+  roundRect(cx - 340, 796, 680, 62, 18, "rgba(15,23,42,0.88)", "rgba(56,189,248,0.35)", 2);
+  drawText(CARD.subtitle || "Wide moat keeps copycat rivals away", cx, 827, 25, 600, "#e2e8f0", "center", 640);
+}
+
+function sceneMoatPillars(p, t) {
+  drawText((CARD.kicker || "DURABLE ADVANTAGES").toUpperCase(), 88, 178, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "3 Everyday Moat Clues", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const labels = Array.isArray(CARD.pillars) && CARD.pillars.length >= 3
+    ? CARD.pillars
+    : ["Brand Habit", "Switching Cost", "Lower Cost"];
+  const notes = [
+    "Customers choose first",
+    "Painful to leave behind",
+    "Beats rivals on price",
+  ];
+  const colors = [ACCENT, EMERALD, AMBER];
+  const xs = [290, 680, 1070];
+  const archTop = 312;
+  const baseY = 796;
+
+  // Protected profits arch resting on the 3 pillars
+  const archAlpha = easeOutCubic(seg(p, 0.35, 0.72));
+  ctx.save();
+  ctx.globalAlpha = archAlpha;
+  roundRect(140, archTop, 1080, 92, 24, "#0f172a", EMERALD, 3.5);
+  drawText("PROTECTED PROFITS", 680, archTop + 46, 36, 800, EMERALD, "center");
+  ctx.restore();
+
+  // Rising glowing pillars
+  const activeIdx = Math.floor(t * 0.9) % 3;
+  labels.slice(0, 3).forEach((lbl, i) => {
+    const k = easeOutBack(seg(p, 0.08 + i * 0.14, 0.48 + i * 0.14));
+    const h = Math.round(350 * clamp(k, 0.05, 1.06));
+    const px = xs[i];
+    const py = baseY - h;
+    const col = colors[i];
+    const isActive = i === activeIdx;
+
+    ctx.save();
+    if (isActive) { ctx.shadowColor = col; ctx.shadowBlur = 28; }
+    roundRect(px - 132, py, 264, h, 20, "#0f172a", col, isActive ? 4 : 2.5);
+    ctx.shadowBlur = 0;
+
+    // Pillar cap
+    roundRect(px - 148, py - 14, 296, 26, 8, "#1e293b", col, 2);
+    if (h > 140) {
+      drawText(\`PILLAR \${i + 1}\`, px, py + 62, 18, 700, col, "center");
+      drawText(lbl, px, py + 150, 32, 800, "#f8fafc", "center", 232);
+      drawText(notes[i], px, py + 224, 19, 500, "#94a3b8", "center", 228);
+    }
+    ctx.restore();
+  });
+
+  // Ground foundation bar
+  roundRect(120, baseY, 1120, 42, 14, "#1e293b", "rgba(148,163,184,0.35)", 2);
+  drawText(CARD.subtitle || "Built to endure tough seasons", 680, baseY + 21, 18, 600, "#cbd5e1", "center");
+}
+
+function sceneLemonadeCashFunnel(p, t) {
+  drawText((CARD.kicker || "FOLLOW THE REAL CASH").toUpperCase(), 88, 178, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "Weekend Lemonade Stand Cash Flow", 88, 232, 46, 800, "#f8fafc", "left", STAGE_W);
+
+  const stage = Number(CARD.stage || 4);
+  const steps = Array.isArray(CARD.steps) && CARD.steps.length >= 4
+    ? CARD.steps
+    : [
+        { tag: "REVENUE", val: "$100", note: "Cash at table", color: ACCENT },
+        { tag: "COSTS", val: "-$60", note: "Lemons & cups", color: ROSE },
+        { tag: "EQUIPMENT", val: "-$15", note: "New cooler", color: AMBER },
+        { tag: "FREE CASH", val: "$25", note: "Owner's pocket", color: EMERALD },
+      ];
+
+  const cardW = 248, cardH = 260, gap = 46;
+  const startX = 96;
+  const yBase = 360;
+
+  // Flowing golden coins along connecting pipe
+  steps.forEach((st, i) => {
+    const x = startX + i * (cardW + gap);
+    const active = (i + 1) <= stage;
+    const appear = easeOutCubic(seg(p, i * 0.14, i * 0.14 + 0.35));
+    ctx.save();
+    ctx.globalAlpha = active ? Math.max(0.15, appear) : 0.22;
+    const col = st.color || (i === 0 ? ACCENT : i === 3 ? EMERALD : i === 1 ? ROSE : AMBER);
+    const yOff = i * 24;
+    const isFinal = i === 3;
+    roundRect(
+      x, yBase + yOff, cardW, cardH - yOff * 0.25, 22,
+      isFinal && active ? "rgba(52,211,153,0.12)" : "#0f172a",
+      col,
+      isFinal && active ? 4 : 2.5
+    );
+    drawText(st.tag, x + cardW / 2, yBase + yOff + 48, 19, 700, col, "center");
+    drawText(st.val, x + cardW / 2, yBase + yOff + 126, 56, 800, isFinal ? EMERALD : "#f8fafc", "center");
+    drawText(st.note, x + cardW / 2, yBase + yOff + 196, 20, 500, "#cbd5e1", "center", cardW - 28);
+
+    // Connector pipe + streaming coin
+    if (i < steps.length - 1) {
+      const px1 = x + cardW + 4;
+      const px2 = x + cardW + gap - 4;
+      const py = yBase + yOff + 115;
+      ctx.strokeStyle = active ? "rgba(251,191,36,0.55)" : "rgba(148,163,184,0.2)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(px1, py);
+      ctx.lineTo(px2, py + 12);
+      ctx.stroke();
+      if (active) {
+        const cf = (t * 1.4 + i * 0.3) % 1;
+        const coinX = px1 + (px2 - px1) * cf;
+        const coinY = py + 12 * cf;
+        ctx.fillStyle = AMBER;
+        ctx.beginPath();
+        ctx.arc(coinX, coinY, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  });
+
+  // Owner's Pocket vault bar at bottom
+  const vaultX = 160, vaultY = 730, vaultW = 1040, vaultH = 112;
+  roundRect(vaultX, vaultY, vaultW, vaultH, 24, "#0b1324", EMERALD, 3);
+  const fillRatio = stage >= 4 ? easeOutCubic(seg(p, 0.2, 0.85)) * 0.25 : stage === 3 ? 0.40 : stage === 2 ? 0.40 : 1.0;
+  roundRect(vaultX + 18, vaultY + 18, Math.max(280, (vaultW - 36) * clamp(fillRatio, 0.25, 1.0)), vaultH - 36, 16, "rgba(52,211,153,0.18)", "rgba(52,211,153,0.6)", 2);
+  drawText(
+    stage >= 4 ? "OWNER'S POCKET  ·  $25 REAL FREE CASH FLOW" : stage === 3 ? "UPGRADING EQUIPMENT  ·  -$15 FOR NEW COOLER" : stage === 2 ? "OPERATING PROFIT  ·  $40 AFTER DAY-TO-DAY COSTS" : "TOP-LINE SALES  ·  $100 COLLECTED AT THE STAND",
+    vaultX + vaultW / 2,
+    vaultY + vaultH / 2,
+    26, 800, EMERALD, "center", vaultW - 80
+  );
+}
+
+function sceneRainyDayShops(p, t) {
+  const storm = Boolean(CARD.storm);
+  drawText(storm ? "RAINY-DAY STRESS TEST" : "SUNNY SPRING COMPARISON", 88, 178, 22, 700, storm ? AMBER : ACCENT, "left");
+  drawText(CARD.headline || "Two Twin Flower Shops", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const drawShop = (cx, title, cashTxt, debtTxt, isSafe) => {
+    const col = isSafe ? EMERALD : ROSE;
+    const pulse = !isSafe && storm ? 0.6 + 0.4 * Math.sin(t * 7) : 1;
+    ctx.save();
+    // Shop building card
+    roundRect(cx - 250, 360, 500, 410, 26, "#0f172a", col, storm ? (isSafe ? 4 : 4 * pulse) : 3);
+    // Awning stripes
+    roundRect(cx - 230, 384, 460, 56, 14, isSafe ? "rgba(52,211,153,0.16)" : "rgba(251,113,133,0.16)", col, 2);
+    drawText(title, cx, 412, 24, 800, col, "center");
+
+    // Umbrella / shield above Shop A
+    if (isSafe) {
+      ctx.save();
+      ctx.strokeStyle = EMERALD;
+      ctx.fillStyle = "rgba(52,211,153,0.22)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, 336, 96, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cash vs debt pills
+    roundRect(cx - 205, 476, 410, 96, 18, "rgba(15,23,42,0.9)", "rgba(52,211,153,0.45)", 2);
+    drawText("CASH IN BANK", cx - 180, 506, 16, 700, "#94a3b8", "left");
+    drawText(cashTxt, cx + 180, 528, 38, 800, isSafe ? EMERALD : "#cbd5e1", "right");
+
+    roundRect(cx - 205, 594, 410, 96, 18, "rgba(15,23,42,0.9)", isSafe ? "rgba(148,163,184,0.28)" : "rgba(251,113,133,0.65)", 2);
+    drawText("TOTAL DEBT", cx - 180, 624, 16, 700, "#94a3b8", "left");
+    drawText(debtTxt, cx + 180, 646, 38, 800, isSafe ? "#e2e8f0" : ROSE, "right");
+
+    const statusTxt = storm
+      ? (isSafe ? "Covers bills calmly ✓" : "Scrambles for cash!")
+      : (isSafe ? "Sleeps peacefully" : "Heavy monthly payments");
+    drawText(statusTxt, cx, 732, 23, 700, col, "center");
+    ctx.restore();
+  };
+
+  drawShop(385, "SHOP A · SAFE CUSHION", "$50K Cash", "$10K Debt", true);
+  drawShop(975, "SHOP B · HEAVY DEBT", "$5K Cash", "$90K Debt", false);
+
+  // Weather overlay: falling rain streaks or sunny rays
+  ctx.save();
+  if (storm) {
+    ctx.strokeStyle = "rgba(125,211,252,0.34)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 42; i++) {
+      const rx = 100 + ((i * 73 + t * 140) % 1180);
+      const ry = 270 + ((i * 97 + t * 520) % 520);
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 10, ry + 26);
+      ctx.stroke();
+    }
+  } else {
+    const sx = 680, sy = 300;
+    const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 90);
+    sg.addColorStop(0, "rgba(251,191,36,0.45)");
+    sg.addColorStop(1, "rgba(251,191,36,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sx, sy, 90, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  roundRect(220, 804, 920, 56, 16, "rgba(15,23,42,0.88)", storm ? "rgba(251,191,36,0.35)" : "rgba(56,189,248,0.3)", 2);
+  drawText(
+    storm ? "Slow months expose fragile balance sheets fast" : "Identical sales look very different behind the scenes",
+    680, 832, 23, 600, "#e2e8f0", "center", 880
+  );
+}
+
+function sceneCashVsDebtScale(p, t) {
+  drawText((CARD.kicker || "BALANCE SHEET HEALTH").toUpperCase(), 88, 178, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "Cash Cushion vs. Total Debt", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const cashLbl = CARD.cash_label || "Cash Cushion";
+  const debtLbl = CARD.debt_label || "Total Debt";
+  const verdict = CARD.verdict || "SAFE · Passes Rainy-Day Test ✓";
+
+  // Balance scale fulcrum
+  const cx = 680, topY = 470;
+  ctx.fillStyle = "#334155";
+  ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx - 56, topY + 120); ctx.lineTo(cx + 56, topY + 120); ctx.closePath(); ctx.fill();
+  roundRect(cx - 120, topY + 116, 240, 20, 8, "#475569", null);
+
+  // Tilting beam weighted gently toward Cash Cushion (safe side)
+  const tilt = -0.10 * easeOutCubic(seg(p, 0.1, 0.65)) + Math.sin(t * 1.6) * 0.012;
+  ctx.save();
+  ctx.translate(cx, topY);
+  ctx.rotate(tilt);
+  roundRect(-390, -10, 780, 20, 10, "#94a3b8", null);
+
+  // Left pan: Cash Cushion (Emerald)
+  roundRect(-420, -124, 300, 108, 20, "rgba(52,211,153,0.16)", EMERALD, 3.5);
+  drawText("CASH CUSHION", -270, -90, 16, 700, EMERALD, "center");
+  drawText(cashLbl, -270, -48, 30, 800, "#f8fafc", "center", 264);
+
+  // Right pan: Total Debt (Rose/Amber)
+  roundRect(120, -124, 300, 108, 20, "rgba(251,113,133,0.14)", ROSE, 3);
+  drawText("TOTAL DEBT", 270, -90, 16, 700, ROSE, "center");
+  drawText(debtLbl, 270, -48, 30, 800, "#f8fafc", "center", 264);
+  ctx.restore();
+
+  // Horizontal health gauge + animated needle
+  const gx = 200, gy = 674, gw = 960, gh = 34;
+  const gg = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+  gg.addColorStop(0, ROSE);
+  gg.addColorStop(0.5, AMBER);
+  gg.addColorStop(1, EMERALD);
+  roundRect(gx, gy, gw, gh, 17, gg, "rgba(255,255,255,0.22)", 2);
+  drawText("FRAGILE", gx + 24, gy + 60, 18, 700, ROSE, "left");
+  drawText("BALANCED", gx + gw / 2, gy + 60, 18, 700, AMBER, "center");
+  drawText("SAFE CUSHION", gx + gw - 24, gy + 60, 18, 700, EMERALD, "right");
+
+  const needleProg = 0.25 + 0.60 * easeOutBack(seg(p, 0.2, 0.78));
+  const nx = gx + gw * clamp(needleProg, 0.1, 0.92);
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath(); ctx.moveTo(nx, gy - 8); ctx.lineTo(nx - 14, gy - 28); ctx.lineTo(nx + 14, gy - 28); ctx.closePath(); ctx.fill();
+
+  // Verdict pill
+  roundRect(280, 774, 800, 72, 22, "rgba(52,211,153,0.14)", EMERALD, 3);
+  drawText(verdict, 680, 810, 30, 800, EMERALD, "center", 760);
+}
+
 const SCENES = {
   academy_welcome: sceneAcademyWelcome,
   bakery_storefront: sceneBakeryStorefront,
@@ -737,6 +1106,11 @@ const SCENES = {
   bridge_analogy: sceneBridgeAnalogy,
   slow_year_stress: sceneSlowYearStress,
   stockmarketbench_demo: sceneStockMarketBenchDemo,
+  castle_moat: sceneCastleMoat,
+  moat_pillars: sceneMoatPillars,
+  lemonade_cash_funnel: sceneLemonadeCashFunnel,
+  rainy_day_shops: sceneRainyDayShops,
+  cash_vs_debt_scale: sceneCashVsDebtScale,
 };
 
 window.__renderFrame = function(frameIdx, totalFrames, fps) {
