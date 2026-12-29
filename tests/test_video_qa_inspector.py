@@ -284,6 +284,49 @@ class VideoQAInspectorTests(unittest.TestCase):
         self.assertLessEqual(patched["duration"]["max_beat_words"], 20)
         self.assertLessEqual(patched["duration"]["target_wpm"], 130.0)
 
+    def test_split_wav_on_silence_short_and_long(self) -> None:
+        import wave
+        import numpy as np
+        from qa.video_inspector import _split_wav_on_silence
+
+        sr = 16000
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+
+            # Short 10s WAV returns unchanged single path
+            short_wav = tdir / "short.wav"
+            short_t = np.arange(sr * 10, dtype=np.float32) / sr
+            short_pcm = (0.3 * np.sin(2.0 * np.pi * 440.0 * short_t) * 32767.0).astype(np.int16)
+            with wave.open(str(short_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                wf.writeframes(short_pcm.tobytes())
+            self.assertEqual(_split_wav_on_silence(short_wav, tdir / "short_out"), [short_wav])
+
+            # Long 36s WAV: 16s tone + 1s silence (16..17s) + 19s tone -> 2 chunks cut inside 16..17s
+            long_wav = tdir / "long.wav"
+            long_t = np.arange(sr * 36, dtype=np.float32) / sr
+            long_sig = 0.3 * np.sin(2.0 * np.pi * 440.0 * long_t)
+            long_sig[sr * 16 : sr * 17] = 0.0
+            long_pcm = (long_sig * 32767.0).astype(np.int16)
+            with wave.open(str(long_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                wf.writeframes(long_pcm.tobytes())
+
+            out_dir = tdir / "long_out"
+            out_dir.mkdir()
+            chunks = _split_wav_on_silence(long_wav, out_dir)
+            self.assertEqual(len(chunks), 2)
+            with wave.open(str(chunks[0]), "rb") as w0, wave.open(str(chunks[1]), "rb") as w1:
+                n0, n1 = w0.getnframes(), w1.getnframes()
+            self.assertEqual(n0 + n1, sr * 36)
+            cut_sec = n0 / sr
+            self.assertGreaterEqual(cut_sec, 16.0)
+            self.assertLessEqual(cut_sec, 17.0)
+
 
 if __name__ == "__main__":
     unittest.main()

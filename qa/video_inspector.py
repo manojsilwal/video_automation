@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 from typing import Any
+import wave
 
 from .watcher import (
     DEFAULT_THRESHOLDS,
@@ -337,6 +338,85 @@ def resolve_whisper_model(model_path: str | Path | None = None) -> Path | None:
     return None
 
 
+def _split_wav_on_silence(
+    wav_path: Path,
+    out_dir: Path,
+    *,
+    max_chunk_sec: float = 22.0,
+    min_chunk_sec: float = 8.0,
+    single_pass_limit_sec: float = 28.0,
+) -> list[Path]:
+    """Split long 16-bit mono WAV files at quiet pauses to avoid Whisper 30s skips."""
+    with wave.open(str(wav_path), "rb") as wf:
+        nchannels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        framerate = wf.getframerate()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+
+    if framerate <= 0 or nchannels != 1 or sampwidth != 2:
+        return [wav_path]
+    total_sec = nframes / framerate
+    if total_sec <= single_pass_limit_sec:
+        return [wav_path]
+
+    samples = array("h")
+    samples.frombytes(raw)
+    hop20 = max(1, int(framerate * 0.02))
+    n20 = len(samples) // hop20
+    db20: list[float] = []
+    for i in range(n20):
+        seg = samples[i * hop20 : (i + 1) * hop20]
+        rms = math.sqrt(sum((x / 32768.0) ** 2 for x in seg) / hop20)
+        db20.append(_db(rms))
+
+    win_frames = 10  # 200ms averaging window
+    chunks: list[Path] = []
+    cursor_sample = 0
+    idx = 0
+
+    while (len(samples) - cursor_sample) / framerate > single_pass_limit_sec:
+        cursor_sec = cursor_sample / framerate
+        search_start_sec = cursor_sec + min_chunk_sec
+        search_end_sec = min(cursor_sec + max_chunk_sec, total_sec - 4.0)
+        start_f = max(0, int(search_start_sec / 0.02))
+        end_f = min(len(db20) - win_frames, int(search_end_sec / 0.02))
+        if end_f <= start_f:
+            cut_sample = min(len(samples), cursor_sample + int(max_chunk_sec * framerate))
+        else:
+            best_f = start_f
+            best_avg = float("inf")
+            for f_idx in range(start_f, end_f + 1):
+                avg_db = sum(db20[f_idx : f_idx + win_frames]) / win_frames
+                if avg_db < best_avg:
+                    best_avg = avg_db
+                    best_f = f_idx
+            cut_sample = min(len(samples), (best_f + win_frames // 2) * hop20)
+
+        if cut_sample <= cursor_sample:
+            break
+        out_path = out_dir / f"chunk_{idx:03d}.wav"
+        with wave.open(str(out_path), "wb") as out_wf:
+            out_wf.setnchannels(1)
+            out_wf.setsampwidth(2)
+            out_wf.setframerate(framerate)
+            out_wf.writeframes(samples[cursor_sample:cut_sample].tobytes())
+        chunks.append(out_path)
+        cursor_sample = cut_sample
+        idx += 1
+
+    if cursor_sample < len(samples):
+        out_path = out_dir / f"chunk_{idx:03d}.wav"
+        with wave.open(str(out_path), "wb") as out_wf:
+            out_wf.setnchannels(1)
+            out_wf.setsampwidth(2)
+            out_wf.setframerate(framerate)
+            out_wf.writeframes(samples[cursor_sample:].tobytes())
+        chunks.append(out_path)
+
+    return chunks or [wav_path]
+
+
 def transcribe_whisper(
     video_path: Path,
     *,
@@ -350,7 +430,8 @@ def transcribe_whisper(
         return {"available": False, "text": "", "word_count": 0, "reason": "whisper ggml model not found"}
 
     with tempfile.TemporaryDirectory() as tmp:
-        wav_path = Path(tmp) / "audio16k.wav"
+        tmp_dir = Path(tmp)
+        wav_path = tmp_dir / "audio16k.wav"
         wav_proc = _run(
             [
                 "ffmpeg",
@@ -372,23 +453,29 @@ def transcribe_whisper(
         if wav_proc.returncode != 0 or not wav_path.exists():
             return {"available": False, "text": "", "word_count": 0, "reason": "failed to extract 16kHz WAV"}
 
-        proc = _run(
-            [whisper_bin, "-m", str(resolved_model), "-f", str(wav_path), "-nt", "-l", "en"],
-            check=False,
-        )
-        if proc.returncode != 0:
-            return {
-                "available": False,
-                "text": "",
-                "word_count": 0,
-                "reason": f"whisper-cli failed ({proc.returncode}): {proc.stderr[-300:].strip()}",
-            }
-        # Strip bracketed noise tags like [BLANK_AUDIO] and collapse whitespace
-        cleaned_lines = [
-            re.sub(r"\[[^\]]*\]", "", line).strip()
-            for line in proc.stdout.splitlines()
-        ]
-        text = " ".join(l for l in cleaned_lines if l).strip()
+        chunk_paths = _split_wav_on_silence(wav_path, tmp_dir)
+        chunk_texts: list[str] = []
+        for chunk_path in chunk_paths:
+            proc = _run(
+                [whisper_bin, "-m", str(resolved_model), "-f", str(chunk_path), "-nt", "-l", "en", "-mc", "0"],
+                check=False,
+            )
+            if proc.returncode != 0:
+                return {
+                    "available": False,
+                    "text": "",
+                    "word_count": 0,
+                    "reason": f"whisper-cli failed ({proc.returncode}): {proc.stderr[-300:].strip()}",
+                }
+            # Strip bracketed noise tags like [BLANK_AUDIO] and collapse whitespace
+            cleaned_lines = [
+                re.sub(r"\[[^\]]*\]", "", line).strip()
+                for line in proc.stdout.splitlines()
+            ]
+            chunk_text = " ".join(l for l in cleaned_lines if l).strip()
+            if chunk_text:
+                chunk_texts.append(chunk_text)
+        text = " ".join(chunk_texts).strip()
         words = text.split()
         return {
             "available": True,
