@@ -556,8 +556,14 @@ function scenePriceVsValueBars(p, t) {
   const maxVal = Math.max(priceNum, valueNum, 60) * 1.15;
   const maxH = 390;
   const baseY = 790;
+  const leftTag = (CARD.left && CARD.left.tag) || "TODAY'S PRICE";
+  const rightTag = (CARD.right && CARD.right.tag) || "TRUE VALUE";
+  const valUnit = CARD.val_unit || "";
+  const kickerTxt = CARD.kicker || (isSafe ? "SIDE-BY-SIDE COMPARISON" : "WAIT & WATCH");
+  const lCol = (CARD.left && CARD.left.tone === "rose") ? ROSE : ACCENT;
+  const vCol = (CARD.right && CARD.right.tone === "emerald") ? EMERALD : (isSafe ? EMERALD : ROSE);
 
-  drawText(isSafe ? "SIDE-BY-SIDE COMPARISON" : "WAIT & WATCH", 88, 186, 22, 700, isSafe ? EMERALD : AMBER, "left");
+  drawText(kickerTxt.toUpperCase(), 88, 186, 22, 700, (CARD.left && CARD.left.tone === "rose") ? ROSE : (isSafe ? EMERALD : AMBER), "left");
   drawText(CARD.headline || "$60,000 ÷ 1,000 Bakery Shares", 88, 248, 56, 800, "#f8fafc", "left", STAGE_W);
 
   const e1 = easeOutCubic(seg(p, 0.05, 0.45));
@@ -569,16 +575,15 @@ function scenePriceVsValueBars(p, t) {
   ctx.fillStyle = "rgba(148,163,184,0.28)";
   ctx.fillRect(140, baseY, 1080, 3);
 
-  // Price bar
-  roundRect(240, baseY - ph, 260, ph, [22, 22, 0, 0], "rgba(56,189,248,0.25)", ACCENT, 4);
-  drawText("$" + Math.round(priceNum * e1), 370, baseY - ph - 46, 62, 800, ACCENT, "center");
-  drawText("TODAY'S PRICE", 370, baseY + 36, 22, 700, "#cbd5e1", "center");
+  // Left bar
+  roundRect(240, baseY - ph, 260, ph, [22, 22, 0, 0], lCol + "33", lCol, 4);
+  drawText("$" + Math.round(priceNum * e1) + valUnit, 370, baseY - ph - 46, 62, 800, lCol, "center");
+  drawText(leftTag, 370, baseY + 36, 22, 700, "#cbd5e1", "center", 280);
 
-  // Value bar
-  const vCol = isSafe ? EMERALD : ROSE;
+  // Right bar
   roundRect(700, baseY - vh, 260, vh, [22, 22, 0, 0], vCol + "33", vCol, 4);
-  drawText("$" + Math.round(valueNum * e2), 830, baseY - vh - 46, 62, 800, vCol, "center");
-  drawText("TRUE VALUE", 830, baseY + 36, 22, 700, "#cbd5e1", "center");
+  drawText("$" + Math.round(valueNum * e2) + valUnit, 830, baseY - vh - 46, 62, 800, vCol, "center");
+  drawText(rightTag, 830, baseY + 36, 22, 700, "#cbd5e1", "center", 280);
 
   // Pulsing gap bracket
   const ge = easeOutBack(seg(p, 0.58, 0.85));

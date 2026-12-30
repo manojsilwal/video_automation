@@ -66,18 +66,22 @@
         "label": "Shop B Carries Heavy Debt",
         "card": {
           "scene": "price_vs_value_bars",
+          "kicker": "DEBT WARNING",
+          "val_unit": "K",
           "headline": "Shop B: Heavy Debt Load",
           "left": {
             "tag": "TOTAL DEBT",
             "value": "$90K",
             "note": "Monthly loan payments",
-            "active": true
+            "active": true,
+            "tone": "rose"
           },
           "right": {
             "tag": "CASH IN BANK",
             "value": "$5K",
             "note": "Very thin cushion",
-            "active": true
+            "active": true,
+            "tone": "emerald"
           },
           "price_num": 90,
           "value_num": 5,

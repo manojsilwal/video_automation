@@ -4,7 +4,7 @@
   "job_id": "ep-105",
   "content": {
     "title": "Revenue, Profit, and Free Cash Flow: Follow the Real Cash",
-    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we follow the real cash using revenue, profit, and free cash flow.\n\n# [00:10] Big Sales Are Not Enough\nA busy store can look impressive from outside, yet leave the owner with almost nothing afterward.\n\n# [00:20] The Weekend Lemonade Stand\nImagine your weekend lemonade stand takes in one hundred dollars at the table. That top number is called revenue.\n\n# [00:30] Paying Everyday Costs\nNext, you pay sixty dollars for fresh lemons, cups, and ice. The forty dollars remaining is your operating profit.\n\n# [00:40] Upgrading Your Equipment\nNow suppose you spend fifteen dollars on a stronger cooler so the stand stays cold all summer long.\n\n# [00:50] Meet Free Cash Flow\nThe twenty-five dollars left in your pocket is free cash flow, the real cash an owner can freely keep.\n\n# [01:00] Why Owners Watch Cash\nPaper profit can look rosy while equipment bills drain the bank account. Free cash flow reveals what truly stays.\n\n# [01:10] Checking Cash Live\nOn StockMarketBench, check free cash flow beside profit. Strong businesses convert steady sales into real spendable cash.\n\n# [01:20] Takeaway\nAlways follow the cash all the way home. Thanks for watching StockMarketBench Investor Academy, see you next time.",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we follow the real cash using revenue, profit, and free cash flow.\n\n# [00:10] Big Sales Are Not Enough\nA busy store can look impressive from outside, yet leave the owner with almost nothing afterward.\n\n# [00:20] The Weekend Lemonade Stand\nImagine your weekend lemonade stand takes in one hundred dollars at the table. That top number is called revenue.\n\n# [00:30] Paying Everyday Costs\nNext, you pay sixty dollars for fresh lemons, cups, and ice. The forty dollars remaining is your operating profit.\n\n# [00:40] Upgrading Your Equipment\nNow suppose you spend fifteen dollars on a stronger cooler so the stand stays cold all summer long.\n\n# [00:50] Meet Free Cash Flow\nTwenty-five dollars remain after every bill. That is free cash flow, the lemonade stand's true earnings.\n\n# [01:00] Why Owners Watch Cash\nPaper profit can look rosy while equipment bills drain the bank account. Free cash flow reveals what truly stays.\n\n# [01:10] Checking Cash Live\nOn StockMarketBench, check free cash flow beside profit. Strong businesses convert steady sales into real spendable cash.\n\n# [01:20] Takeaway\nAlways follow the cash all the way home. Thanks for watching StockMarketBench Investor Academy, see you next time.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -88,6 +88,7 @@
         "label": "Why Owners Watch Cash",
         "card": {
           "scene": "price_vs_value_bars",
+          "kicker": "REAL CASH CHECK",
           "headline": "Paper Profit vs. Real Cash",
           "left": {
             "tag": "PAPER PROFIT",
