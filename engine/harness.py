@@ -34,7 +34,7 @@ QUOTA_ERROR_RE = re.compile(
     re.IGNORECASE,
 )
 TRANSIENT_ERROR_RE = re.compile(
-    r"high traffic|full capacity|encountered an error|timed out|try again later|network",
+    r"high traffic|full capacity|encountered an error|timed out|try again later|network|err_aborted|target closed",
     re.IGNORECASE,
 )
 

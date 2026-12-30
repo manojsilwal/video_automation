@@ -155,6 +155,25 @@
       "status": "active",
       "evidence_run_id": "ep-102",
       "hits": 4
+    },
+    {
+      "id": "generic-speech_rate_too_fast",
+      "scope": "generic",
+      "domain": null,
+      "target_layer": "generic_engine",
+      "issue_category": "speech_rate_too_fast",
+      "reason": "measured speech rate 169.5 WPM exceeds 168.0 WPM cap",
+      "classification_rationale": "Category 'speech_rate_too_fast' is a pipeline/media/sync issue that applies to all domains.",
+      "target_component": "engine/planner.py",
+      "fix_action": "slow_target_wpm_and_shorten_beats",
+      "patch": {
+        "max_beat_words": 20,
+        "target_wpm": 130
+      },
+      "prompt_append": "slow calm unhurried 130 WPM pace with natural pauses",
+      "status": "active",
+      "evidence_run_id": "ep-107_20261230T134002Z",
+      "hits": 1
     }
   ]
 }
