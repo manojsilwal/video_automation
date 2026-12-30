@@ -1360,7 +1360,7 @@ function sceneCompoundingCurve(p, t) {
   // Axis labels
   const tickYears = targetYears <= 10 ? [0, 2, 5, 8, 10] : [0, 10, 20, 30];
   tickYears.forEach((yr) => drawText(\`Yr \${yr}\`, toX(yr), gy + gh + 32, 20, 600, "#cbd5e1", "center"));
-  drawText("Simple line vs. Compounding curve", gx + gw, gy + gh + 32, 18, 600, "#94a3b8", "right");
+  drawText("Dashed: Simple line  ·  Green: Compounding", gx + gw - 16, gy + 32, 18, 600, "#94a3b8", "right");
 
   roundRect(220, 804, 920, 56, 16, "rgba(15,23,42,0.88)", "rgba(52,211,153,0.4)", 2);
   drawText(CARD.subtitle || "Same steady pace · time does the heavy lifting", 680, 832, 24, 600, "#e2e8f0", "center", 880);
