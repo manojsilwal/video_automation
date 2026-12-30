@@ -26,6 +26,14 @@ All `investor_academy` episodes follow the **1–2 minute layman micro-episode s
 | [`ep-105`](ep-105/video_request.json) | `pip_only` | Revenue, Profit, and Free Cash Flow: Follow the Real Cash | 9 | ~75 s | Lemonade stand cash funnel (`$100` → `$40` → `$25` FCF) |
 | [`ep-106`](ep-106/video_request.json) | `pip_only` | Debt and Balance Sheets: Passing the Rainy-Day Test | 9 | ~75 s | Twin flower shops storm test & cash-vs-debt scale |
 
+## Batch 3 — Compounding, Mindset & Course Finale
+
+| Episode | Layout | Title | Beats | Target Runtime | Focus |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| [`ep-107`](ep-107/video_request.json) | `pip_only` | Compounding: The Snowball Rolling Downhill | 9 | ~75 s | Rolling snowball hill + `$1K → $17.4K` 30-yr curve |
+| [`ep-108`](ep-108/video_request.json) | `pip_only` | Mr. Market: Staying Calm When Prices Swing | 9 | ~75 s | Mood swings (`$80` vs `$35`) around `$60` value + watchlist |
+| [`ep-109`](ep-109/video_request.json) | `pip_only` | Your 5-Point Calm Investor Checklist & Graduation | 9 | ~75 s | 5-point checklist recap + completion crest |
+
 ## Generate a Custom Animated JS Scene with Gemini `Neon High` (Zero Video Quota)
 
 ```bash

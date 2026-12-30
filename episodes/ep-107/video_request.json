@@ -1,0 +1,198 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-107",
+  "content": {
+    "title": "Compounding: The Snowball Rolling Downhill",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we explore compounding, the quiet snowball that builds lasting wealth.\n\n# [00:10] The Snowball Analogy\nPicture rolling a small snowball down a long snowy hill. Each turn adds a thin fresh layer around it.\n\n# [00:20] Slow Start, Huge Finish\nAt first the snowball looks tiny and slow. Yet halfway down the hill, every single roll adds massive size.\n\n# [00:30] How Earnings Stack Up\nGreat businesses work the exact same way. Profits earned this year get reinvested to earn even more next year.\n\n# [00:40] A Simple Ten-Percent Example\nStart with one thousand dollars growing steadily at ten percent each year. In ten years, it more than doubles.\n\n# [00:50] Giving Time Its Turn\nKeep that same steady pace for thirty years, and that single thousand grows past seventeen thousand without extra effort.\n\n# [01:00] Never Interrupt the Snowball\nThe biggest mistake is stopping too early. Jumping in and out resets your snowball right back to the top.\n\n# [01:10] Checking Growth Live\nOn StockMarketBench, view ten-year revenue and cash charts. Smooth upward curves show steady compounding quietly working over time.\n\n# [01:20] Takeaway\nFind steady businesses and give compounding plenty of hill. Thanks for watching StockMarketBench Investor Academy, see you soon.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "The Snowball Effect",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "INVESTOR ACADEMY · EP 107",
+          "headline": "The Snowball Effect",
+          "highlight": "Quiet Compounding",
+          "subtitle": "StockMarketBench · How time multiplies steady growth"
+        }
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "The Snowball Analogy",
+        "card": {
+          "scene": "snowball_hill",
+          "kicker": "THE SNOWBALL ANALOGY",
+          "headline": "Rolling Down a Long Snowy Hill",
+          "subtitle": "Each turn adds a fresh layer around the snowball"
+        }
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_cards_2d",
+        "label": "Slow Start, Huge Finish",
+        "card": {
+          "scene": "snowball_hill",
+          "kicker": "SLOW START · HUGE FINISH",
+          "headline": "Small Early Rolls Become Massive Later",
+          "subtitle": "Patience unlocks the steepest part of the hill"
+        }
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_cards_2d",
+        "label": "How Earnings Stack Up",
+        "card": {
+          "scene": "cash_engine",
+          "kicker": "REINVESTING PROFITS",
+          "headline": "Earnings Build on Prior Earnings",
+          "shop_name": "STEADY COMPANY",
+          "vault_tag": "REINVESTED",
+          "vault_value": "More Growth",
+          "vault_note": "Profits fuel next year's profits"
+        }
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_formula_2d",
+        "label": "10-Year Example",
+        "card": {
+          "scene": "compounding_curve",
+          "kicker": "10% STEADY PACE · 10 YEARS",
+          "headline": "$1,000 → $2,594 in 10 Years",
+          "target_years": 10,
+          "subtitle": "More than doubles in the first decade"
+        }
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_formula_2d",
+        "label": "30-Year Example",
+        "card": {
+          "scene": "compounding_curve",
+          "kicker": "10% STEADY PACE · 30 YEARS",
+          "headline": "$1,000 → $17,449 in 30 Years",
+          "target_years": 30,
+          "subtitle": "Same steady pace · time does the heavy lifting"
+        }
+      },
+      {
+        "chapter": 7,
+        "primitive": "generic_comparison_2d",
+        "label": "Never Interrupt the Snowball",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "DON'T RESET THE SNOWBALL",
+          "headline": "Stay Patient vs. Jumping Out Early",
+          "price_num": 2600,
+          "value_num": 17449,
+          "left": {
+            "tag": "STOP AT YEAR 10"
+          },
+          "right": {
+            "tag": "HOLD 30 YEARS",
+            "tone": "emerald"
+          },
+          "gap_label": "6.7× More Growth"
+        }
+      },
+      {
+        "chapter": 8,
+        "primitive": "generic_pipeline_2d",
+        "label": "Checking Growth Live",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Check 10-Year Growth Curves Live",
+          "mode": "step3",
+          "ticker": "COST",
+          "price": "10-Yr Sales",
+          "value": "10-Yr Cash",
+          "gap": "Steady Curve ✓",
+          "card1_tag": "1 · REVENUE TREND",
+          "card1_sub": "Smooth upward climb",
+          "card2_tag": "2 · CASH TREND",
+          "card2_sub": "Reinvested profits",
+          "card3_tag": "3 · COMPOUNDING",
+          "takeaway": "Smooth 10-year curves show steady compounding at work"
+        }
+      },
+      {
+        "chapter": 9,
+        "primitive": "generic_pipeline_2d",
+        "label": "Takeaway Demo",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Give Compounding Plenty of Hill",
+          "ticker": "COST",
+          "price": "$1,000",
+          "value": "$17,449",
+          "gap": "30-Yr Snowball",
+          "card1_tag": "1 · START",
+          "card1_sub": "Patient seed",
+          "card2_tag": "2 · 30 YEARS @ 10%",
+          "card2_sub": "Uninterrupted growth",
+          "card3_tag": "3 · TAKEAWAY",
+          "takeaway": "Find steady businesses and give compounding plenty of hill"
+        }
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 90,
+    "min_sec": 60,
+    "max_sec": 120,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

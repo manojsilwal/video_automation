@@ -1,0 +1,194 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy",
+  "job_id": "ep-108",
+  "content": {
+    "title": "Mr. Market: Staying Calm When Prices Swing",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today you meet Mr. Market, and learn how to stay completely calm.\n\n# [00:10] Your Quirky Business Partner\nImagine you co-own our bakery with an emotional partner named Mr. Market who knocks on your door every morning.\n\n# [00:20] Daily Mood Swings\nEvery day he shouts a new price to trade shares. Some mornings he feels thrilled; other days he panics.\n\n# [00:30] Excited Sunny Mondays\nOn cheerful Mondays, Mr. Market gets overly excited and offers eighty dollars per share for our sixty-dollar bakery.\n\n# [00:40] Gloomy Rainy Fridays\nBy Friday, one scary news headline spooks him, and he offers those exact same bakery shares for thirty-five dollars.\n\n# [00:50] Reality Moves Slowly\nYet inside the shop, customers still bought warm bread all week. The real business barely changed at all.\n\n# [01:00] You Always Hold the Choice\nHere is the secret: you never have to accept his mood. You can ignore him, or smile at discounts.\n\n# [01:10] Using a Calm Watchlist\nOn StockMarketBench, save favorite businesses on a watchlist. Let calm value estimates guide your timing instead of loud headlines.\n\n# [01:20] Takeaway\nLet Mr. Market serve you, never instruct you. Thanks for watching StockMarketBench Investor Academy, see you next time.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Meet Mr. Market",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "INVESTOR ACADEMY · EP 108",
+          "headline": "Meet Mr. Market",
+          "highlight": "Stay Completely Calm",
+          "subtitle": "StockMarketBench · Why daily mood swings don't change value"
+        }
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "Your Quirky Business Partner",
+        "card": {
+          "scene": "bakery_storefront",
+          "kicker": "YOUR QUIRKY PARTNER",
+          "headline": "Knocking on Your Door Every Morning",
+          "shop_name": "OAK ST. BAKERY",
+          "dial_value": "DAILY",
+          "dial_label": "NEW QUOTE",
+          "subtitle": "An emotional partner offering random prices"
+        }
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_comparison_2d",
+        "label": "Daily Mood Swings",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "DAILY MOOD SWINGS",
+          "headline": "Thrilled One Morning · Panicked the Next",
+          "mood": "both",
+          "subtitle": "Wild daily quotes around a steady $60 business"
+        }
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "Excited Sunny Mondays",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "EXCITED SUNNY MONDAY",
+          "headline": "Euphoric Quote: $80 for a $60 Share",
+          "mood": "excited",
+          "subtitle": "You never have to overpay when moods run hot"
+        }
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_comparison_2d",
+        "label": "Gloomy Rainy Fridays",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "GLOOMY RAINY FRIDAY",
+          "headline": "Panicked Quote: $35 for a $60 Share",
+          "mood": "panic",
+          "subtitle": "Scary headlines can create calm discounts"
+        }
+      },
+      {
+        "chapter": 6,
+        "primitive": "generic_cards_2d",
+        "label": "Reality Moves Slowly",
+        "card": {
+          "scene": "cash_engine",
+          "kicker": "INSIDE THE REAL BUSINESS",
+          "headline": "Warm Bread Sold Every Single Day",
+          "shop_name": "OAK ST. BAKERY",
+          "vault_tag": "REAL VALUE",
+          "vault_value": "$60 / Share",
+          "vault_note": "Daily sales barely moved all week"
+        }
+      },
+      {
+        "chapter": 7,
+        "primitive": "generic_comparison_2d",
+        "label": "You Always Hold the Choice",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "YOU HOLD THE CHOICE",
+          "headline": "Ignore the Noise · Smile at Discounts",
+          "mood": "calm",
+          "subtitle": "No one forces you to trade on Mr. Market's schedule"
+        }
+      },
+      {
+        "chapter": 8,
+        "primitive": "generic_pipeline_2d",
+        "label": "Using a Calm Watchlist",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Build a Calm Watchlist Live",
+          "mode": "step3",
+          "ticker": "OAKB",
+          "price": "$35 Quote",
+          "value": "$60 Value",
+          "gap": "Watchlist Alert",
+          "card1_tag": "1 · MR. MARKET QUOTE",
+          "card1_sub": "Today's mood price",
+          "card2_tag": "2 · VALUE ESTIMATE",
+          "card2_sub": "Steady business worth",
+          "card3_tag": "3 · CALM ACTION",
+          "takeaway": "Let calm value estimates guide you instead of loud headlines"
+        }
+      },
+      {
+        "chapter": 9,
+        "primitive": "generic_pipeline_2d",
+        "label": "Takeaway Demo",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "headline": "Let Mr. Market Serve You",
+          "ticker": "OAKB",
+          "price": "$35",
+          "value": "$60",
+          "gap": "Calm Discipline",
+          "card1_tag": "1 · MOOD PRICE",
+          "card1_sub": "Changes daily",
+          "card2_tag": "2 · TRUE VALUE",
+          "card2_sub": "Changes slowly",
+          "card3_tag": "3 · MINDSET",
+          "takeaway": "Let Mr. Market serve you, never instruct you"
+        }
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 90,
+    "min_sec": 60,
+    "max_sec": 120,
+    "target_wpm": 130,
+    "max_clip_sec": 10,
+    "max_beat_words": 20
+  },
+  "taste": {
+    "preset": "obsidian_institutional",
+    "palette": {
+      "bg": "#070b14",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 264,
+      "corner": "bottom_right",
+      "caption_safe_pct": 14
+    },
+    "pacing": "mayer_progressive_3_to_5s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
+    "auth_mode": "browser_login_only",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "auto",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "360p",
+    "flow_credit_reserve": 20
+  },
+  "outputs": {
+    "video": "1920x1080@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true,
+    "callback_webhook": null
+  }
+}

@@ -18,16 +18,19 @@ EP103 = REPO_ROOT / "episodes" / "ep-103" / "video_request.json"
 EP104 = REPO_ROOT / "episodes" / "ep-104" / "video_request.json"
 EP105 = REPO_ROOT / "episodes" / "ep-105" / "video_request.json"
 EP106 = REPO_ROOT / "episodes" / "ep-106" / "video_request.json"
+EP107 = REPO_ROOT / "episodes" / "ep-107" / "video_request.json"
+EP108 = REPO_ROOT / "episodes" / "ep-108" / "video_request.json"
+EP109 = REPO_ROOT / "episodes" / "ep-109" / "video_request.json"
 
 
 class GeminiWebAdapterTests(unittest.TestCase):
     def test_requests_validate_with_gemini_web(self) -> None:
-        for req_path in (EXAMPLE, EP000, EP101, EP102, EP103, EP104, EP105, EP106):
+        for req_path in (EXAMPLE, EP000, EP101, EP102, EP103, EP104, EP105, EP106, EP107, EP108, EP109):
             payload = load_json(req_path)
             self.assertEqual(payload["presenter"]["adapter"], "gemini_web")
             self.assertEqual(validate_request(payload), [], f"validation failed for {req_path}")
         self.assertEqual(load_json(EP000)["taste"]["layout"], "fullscreen_only")
-        for lesson_ep in (EP101, EP102, EP103, EP104, EP105, EP106):
+        for lesson_ep in (EP101, EP102, EP103, EP104, EP105, EP106, EP107, EP108, EP109):
             self.assertEqual(load_json(lesson_ep)["taste"]["layout"], "pip_only")
 
     def test_adapter_registry_returns_gemini_web(self) -> None:

@@ -688,15 +688,17 @@ function sceneStockMarketBenchDemo(p, t) {
   const cardShow = easeOutCubic(seg(p, 0.28, 0.62));
   ctx.save(); ctx.globalAlpha = mode === "search" ? 0.35 : clamp(cardShow);
   // Step 1: Market Price (or custom card1)
+  const pSize = String(price).length > 6 ? 54 : 72;
   roundRect(bx + 48, by + 168, 340, 220, 22, "#0f172a", mode === "step1" || mode === "full" || mode === "step3" ? ACCENT : "rgba(148,163,184,0.2)", mode === "step1" ? 4 : 2.5);
   drawText(CARD.card1_tag || "1 · MARKET PRICE", bx + 218, by + 214, 18, 700, ACCENT, "center", 310);
-  drawText(price, bx + 218, by + 294, 72, 800, "#f8fafc", "center", 308);
+  drawText(price, bx + 218, by + 294, pSize, 800, "#f8fafc", "center", 296);
   drawText(CARD.card1_sub || "Current quote", bx + 218, by + 354, 20, 500, "#94a3b8", "center", 310);
 
   // Step 2: Value Estimate (or custom card2)
+  const vSize = String(value).length > 6 ? 54 : 72;
   roundRect(bx + 422, by + 168, 340, 220, 22, "#0f172a", mode === "step2" || mode === "full" || mode === "step3" ? EMERALD : "rgba(148,163,184,0.2)", mode === "step2" ? 4 : 2.5);
   drawText(CARD.card2_tag || "2 · VALUE ESTIMATE", bx + 592, by + 214, 18, 700, EMERALD, "center", 310);
-  drawText(value, bx + 592, by + 294, 72, 800, EMERALD, "center", 308);
+  drawText(value, bx + 592, by + 294, vSize, 800, EMERALD, "center", 296);
   drawText(CARD.card2_sub || "Modeled cash worth", bx + 592, by + 354, 20, 500, "#cbd5e1", "center", 310);
 
   // Step 3: Margin badge (or custom card3)
@@ -1178,6 +1180,347 @@ function sceneMarginHistory(p, t) {
   drawText(CARD.subtitle || "Holding firm through tough seasons", 680, 827, 25, 600, "#e2e8f0", "center", 880);
 }
 
+function sceneSnowballHill(p, t) {
+  drawText((CARD.kicker || "THE SNOWBALL ANALOGY").toUpperCase(), 88, 178, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "Rolling Down a Long Snowy Hill", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const x0 = 130, y0 = 370;
+  const x1 = 1230, y1 = 760;
+
+  // Snowy dark-mode hill slope
+  const sg = ctx.createLinearGradient(x0, y0, x1, y1 + 100);
+  sg.addColorStop(0, "rgba(56,189,248,0.22)");
+  sg.addColorStop(1, "rgba(15,23,42,0.92)");
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.moveTo(x0 - 40, y0);
+  ctx.quadraticCurveTo(560, 490, x1 + 40, y1);
+  ctx.lineTo(x1 + 40, 820);
+  ctx.lineTo(x0 - 40, 820);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing ridge line
+  ctx.save();
+  ctx.strokeStyle = "rgba(125,211,252,0.7)";
+  ctx.shadowColor = ACCENT;
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x0 - 40, y0);
+  ctx.quadraticCurveTo(560, 490, x1 + 40, y1);
+  ctx.stroke();
+  ctx.restore();
+
+  // Helper to evaluate point on slope curve
+  const slopePt = (u) => {
+    const iu = 1 - u;
+    const x = iu * iu * (x0 - 40) + 2 * iu * u * 560 + u * u * (x1 + 40);
+    const y = iu * iu * y0 + 2 * iu * u * 490 + u * u * y1;
+    return [x, y];
+  };
+
+  // Milestone markers
+  const milestones = [
+    { u: 0.14, lbl: "Yr 1" },
+    { u: 0.42, lbl: "Yr 10" },
+    { u: 0.70, lbl: "Yr 20" },
+    { u: 0.90, lbl: "Yr 30" },
+  ];
+  milestones.forEach((m) => {
+    const [mx, my] = slopePt(m.u);
+    const lit = p >= m.u - 0.08;
+    ctx.strokeStyle = lit ? EMERALD : "rgba(148,163,184,0.35)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, my + 34); ctx.stroke();
+    ctx.fillStyle = lit ? EMERALD : "#475569";
+    ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
+    drawText(m.lbl, mx, my + 56, 20, 700, lit ? EMERALD : "#94a3b8", "center");
+  });
+
+  // Growing rolling snowball
+  const u = clamp(0.10 + easeOutCubic(seg(p, 0.05, 0.95)) * 0.80, 0.1, 0.92);
+  const r = 22 + ((u - 0.10) / 0.80) * 54;
+  const [bx, by] = slopePt(u);
+  const cy = by - r + 4;
+
+  // Sparkle trail
+  for (let i = 0; i < 8; i++) {
+    const tu = Math.max(0.06, u - i * 0.06);
+    const [sx, sy] = slopePt(tu);
+    const twinkle = 0.25 + 0.35 * Math.sin(t * 5 + i * 1.4);
+    ctx.fillStyle = \`rgba(224,242,254,\${twinkle * (1 - i / 10)})\`;
+    ctx.beginPath(); ctx.arc(sx, sy - 8 - (i % 3) * 10, 4 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(bx, cy);
+  ctx.rotate(u * Math.PI * 5);
+  const bg = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+  bg.addColorStop(0, "#f8fafc");
+  bg.addColorStop(0.65, "#bae6fd");
+  bg.addColorStop(1, "#38bdf8");
+  ctx.shadowColor = ACCENT;
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // Subtle rotating spiral lines
+  ctx.strokeStyle = "rgba(15,23,42,0.22)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 1.3); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.34, Math.PI, Math.PI * 2.2); ctx.stroke();
+  ctx.restore();
+
+  roundRect(180, 808, 1000, 56, 16, "rgba(15,23,42,0.88)", "rgba(56,189,248,0.35)", 2);
+  drawText(CARD.subtitle || "Each turn adds a fresh layer around the snowball", 680, 836, 24, 600, "#e2e8f0", "center", 960);
+}
+
+function sceneCompoundingCurve(p, t) {
+  const targetYears = Number(CARD.target_years || 30);
+  drawText((CARD.kicker || "10% STEADY PACE").toUpperCase(), 88, 178, 22, 700, EMERALD, "left");
+  drawText(CARD.headline || "$1,000 → $17,449 in 30 Years", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const gx = 150, gy = 316, gw = 1070, gh = 406;
+  const maxVal = targetYears <= 10 ? 3200 : 20000;
+  const toX = (yr) => gx + (yr / targetYears) * gw;
+  const toY = (val) => gy + gh - (val / maxVal) * gh;
+
+  // Grid guides
+  ctx.save();
+  ctx.strokeStyle = "rgba(148,163,184,0.18)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 8]);
+  for (let i = 1; i <= 4; i++) {
+    const yy = gy + (gh * i) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(148,163,184,0.5)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+  ctx.restore();
+
+  const drawProg = easeOutCubic(seg(p, 0.06, 0.88));
+  const curYear = Math.max(0.1, targetYears * drawProg);
+
+  // Flat/linear muted dashed comparison line ($100/yr simple interest)
+  ctx.save();
+  ctx.strokeStyle = "rgba(148,163,184,0.48)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 10]);
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(1000));
+  ctx.lineTo(toX(curYear), toY(1000 + curYear * 100));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Glowing emerald compounding curve (10% annual)
+  const pts = [];
+  const steps = 60;
+  for (let i = 0; i <= steps; i++) {
+    const yr = (i / steps) * curYear;
+    const val = 1000 * Math.pow(1.10, yr);
+    pts.push([toX(yr), toY(val), val]);
+  }
+  ctx.save();
+  const ag = ctx.createLinearGradient(0, gy, 0, gy + gh);
+  ag.addColorStop(0, "rgba(52,211,153,0.34)");
+  ag.addColorStop(1, "rgba(52,211,153,0.02)");
+  ctx.fillStyle = ag;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], gy + gh);
+  pts.forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.lineTo(pts[pts.length - 1][0], gy + gh);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = EMERALD;
+  ctx.shadowColor = EMERALD;
+  ctx.shadowBlur = 18;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const last = pts[pts.length - 1];
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath(); ctx.arc(last[0], last[1], 9 + Math.sin(t * 5) * 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Live counter badge
+  const liveVal = Math.round(1000 * Math.pow(1.10, curYear));
+  roundRect(gx + 34, gy + 18, 360, 96, 20, "rgba(15,23,42,0.92)", EMERALD, 3);
+  drawText(\`YEAR \${Math.round(curYear)} VALUE\`, gx + 60, gy + 48, 17, 700, EMERALD, "left");
+  drawText("$" + liveVal.toLocaleString("en-US"), gx + 60, gy + 86, 42, 800, "#f8fafc", "left");
+
+  // Axis labels
+  const tickYears = targetYears <= 10 ? [0, 2, 5, 8, 10] : [0, 10, 20, 30];
+  tickYears.forEach((yr) => drawText(\`Yr \${yr}\`, toX(yr), gy + gh + 32, 20, 600, "#cbd5e1", "center"));
+  drawText("Simple line vs. Compounding curve", gx + gw, gy + gh + 32, 18, 600, "#94a3b8", "right");
+
+  roundRect(220, 804, 920, 56, 16, "rgba(15,23,42,0.88)", "rgba(52,211,153,0.4)", 2);
+  drawText(CARD.subtitle || "Same steady pace · time does the heavy lifting", 680, 832, 24, 600, "#e2e8f0", "center", 880);
+}
+
+function sceneMrMarketMoods(p, t) {
+  const mood = CARD.mood || "both";
+  drawText((CARD.kicker || "DAILY MOOD SWINGS").toUpperCase(), 88, 178, 22, 700, mood === "excited" ? AMBER : mood === "panic" ? ROSE : EMERALD, "left");
+  drawText(CARD.headline || "Wild Daily Quotes Around Steady Value", 88, 232, 46, 800, "#f8fafc", "left", STAGE_W);
+
+  const gx = 140, gw = 1080, valY = 540;
+  // Steady $60 intrinsic value baseline
+  ctx.save();
+  ctx.strokeStyle = EMERALD;
+  ctx.shadowColor = EMERALD;
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 4.5;
+  ctx.setLineDash([16, 10]);
+  ctx.beginPath(); ctx.moveTo(gx, valY); ctx.lineTo(gx + gw, valY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  roundRect(gx + gw - 270, valY - 24, 270, 48, 24, "rgba(15,23,42,0.95)", EMERALD, 2.5);
+  drawText("TRUE VALUE · $60", gx + gw - 135, valY, 19, 800, EMERALD, "center");
+  ctx.restore();
+
+  // Oscillating Mr. Market price wave
+  const drawProg = easeOutCubic(seg(p, 0.05, 0.85));
+  const amp = mood === "calm" ? 45 : 155;
+  const centerBias = mood === "excited" ? -68 : mood === "panic" ? 72 : 0;
+  ctx.save();
+  ctx.strokeStyle = mood === "excited" ? AMBER : mood === "panic" ? ROSE : ACCENT;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  const maxI = Math.floor(80 * drawProg);
+  let lastX = gx, lastY = valY;
+  for (let i = 0; i <= maxI; i++) {
+    const f = i / 80;
+    const x = gx + f * (gw - 290);
+    const y = valY + centerBias - Math.sin(f * Math.PI * 3.5 + t * 0.9) * amp;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    lastX = x; lastY = y;
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath(); ctx.arc(lastX, lastY, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Top / Bottom quote pills
+  if (mood === "both" || mood === "excited") {
+    roundRect(170, 326, 360, 72, 20, "rgba(251,191,36,0.14)", AMBER, 3);
+    drawText("EXCITED MONDAY · $80", 350, 362, 23, 800, AMBER, "center");
+  }
+  if (mood === "both" || mood === "panic") {
+    roundRect(170, 682, 360, 72, 20, "rgba(251,113,133,0.14)", ROSE, 3);
+    drawText("GLOOMY FRIDAY · $35", 350, 718, 23, 800, ROSE, "center");
+  }
+  if (mood === "calm") {
+    roundRect(220, 326, 480, 72, 20, "rgba(52,211,153,0.16)", EMERALD, 3);
+    drawText("IGNORE NOISE · BUY CALM DISCOUNTS", 460, 362, 22, 800, EMERALD, "center");
+  }
+
+  roundRect(200, 804, 960, 56, 16, "rgba(15,23,42,0.88)", "rgba(56,189,248,0.35)", 2);
+  drawText(CARD.subtitle || "Wild daily quotes around a steady $60 business", 680, 832, 24, 600, "#e2e8f0", "center", 920);
+}
+
+function sceneFivePointChecklist(p, t) {
+  drawText((CARD.kicker || "COURSE FINALE · EP 109").toUpperCase(), 88, 174, 22, 700, ACCENT, "left");
+  drawText(CARD.headline || "Your 5-Point Calm Checklist", 88, 226, 46, 800, "#f8fafc", "left", STAGE_W);
+
+  const items = [
+    { num: "1", title: "Simple Business", sub: "Explain how it makes money in plain words" },
+    { num: "2", title: "Durable Moat", sub: "Loyal habits & steady 5-year profit margins" },
+    { num: "3", title: "Real Free Cash Flow", sub: "Sales convert into spendable cash" },
+    { num: "4", title: "Rainy-Day Cash", sub: "Healthy balance sheet outlasts slow seasons" },
+    { num: "5", title: "Margin of Safety", sub: "Buy comfortably below estimated true value" },
+  ];
+  const activeStep = Number(CARD.active_step || 0);
+  const startY = 294, rowH = 84, gap = 14;
+
+  items.forEach((it, i) => {
+    const idx = i + 1;
+    const isLit = activeStep === 0 ? p >= i * 0.14 : idx <= activeStep;
+    const isFocus = activeStep === idx;
+    const y = startY + i * (rowH + gap);
+    const slide = easeOutCubic(seg(p, i * 0.08, i * 0.08 + 0.35));
+
+    ctx.save();
+    ctx.globalAlpha = isLit ? Math.max(0.25, slide) : 0.36;
+    if (isFocus) { ctx.shadowColor = EMERALD; ctx.shadowBlur = 24; }
+    roundRect(
+      110 + (1 - slide) * 28,
+      y,
+      1120,
+      rowH,
+      20,
+      isFocus ? "rgba(52,211,153,0.16)" : "#0f172a",
+      isLit ? EMERALD : "rgba(148,163,184,0.28)",
+      isFocus ? 4 : 2.5
+    );
+    ctx.shadowBlur = 0;
+
+    // Check circle
+    ctx.fillStyle = isLit ? EMERALD : "rgba(148,163,184,0.25)";
+    ctx.beginPath(); ctx.arc(166 + (1 - slide) * 28, y + rowH / 2, 24, 0, Math.PI * 2); ctx.fill();
+    drawText(isLit ? "✓" : it.num, 166 + (1 - slide) * 28, y + rowH / 2 + 1, 26, 900, isLit ? "#070b14" : "#f8fafc", "center");
+
+    drawText(\`\${it.num}. \${it.title}\`, 214 + (1 - slide) * 28, y + rowH / 2 - 10, 27, 800, "#f8fafc", "left");
+    drawText(it.sub, 214 + (1 - slide) * 28, y + rowH / 2 + 20, 19, 500, "#cbd5e1", "left", 960);
+    ctx.restore();
+  });
+
+  roundRect(180, 806, 1000, 54, 16, "rgba(15,23,42,0.88)", "rgba(52,211,153,0.4)", 2);
+  drawText(CARD.subtitle || "Every Investor Academy lesson on one simple page", 680, 833, 23, 600, "#e2e8f0", "center", 960);
+}
+
+function sceneGraduationBadge(p, t) {
+  const cx = 680, cy = 485;
+  const pop = easeOutBack(seg(p, 0.05, 0.45));
+
+  // Gentle orbital sparkles
+  const starColors = [ACCENT, EMERALD, AMBER];
+  for (let i = 0; i < 12; i++) {
+    const ang = t * 0.45 + (i / 12) * Math.PI * 2;
+    const rad = 290 + Math.sin(t * 2 + i) * 18;
+    const sx = cx + Math.cos(ang) * rad;
+    const sy = cy + Math.sin(ang) * rad * 0.58;
+    ctx.fillStyle = starColors[i % 3];
+    ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 3 + i);
+    ctx.beginPath(); ctx.arc(sx, sy, 5 + (i % 3) * 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Obsidian-and-gold completion crest
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(clamp(pop, 0.2, 1.08), clamp(pop, 0.2, 1.08));
+  ctx.shadowColor = AMBER;
+  ctx.shadowBlur = 42;
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = AMBER;
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, 0, 178, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = "rgba(52,211,153,0.7)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.stroke();
+
+  drawText("★", 0, -76, 62, 900, AMBER, "center");
+  drawText("COURSE COMPLETE", 0, -4, 24, 800, EMERALD, "center");
+  drawText("10 EPISODES", 0, 38, 42, 900, "#f8fafc", "center");
+  drawText("INVESTOR ACADEMY", 0, 88, 19, 700, ACCENT, "center");
+  ctx.restore();
+
+  drawText(CARD.headline || "Congratulations, Calm Investor!", cx, 738, 48, 800, "#f8fafc", "center", 1120);
+  roundRect(210, 792, 940, 62, 18, "rgba(15,23,42,0.9)", "rgba(251,191,36,0.5)", 2.5);
+  drawText(CARD.subtitle || "Think like a calm long-term business owner", cx, 823, 25, 600, AMBER, "center", 900);
+}
+
 const SCENES = {
   academy_welcome: sceneAcademyWelcome,
   bakery_storefront: sceneBakeryStorefront,
@@ -1197,6 +1540,11 @@ const SCENES = {
   rainy_day_shops: sceneRainyDayShops,
   cash_vs_debt_scale: sceneCashVsDebtScale,
   margin_history: sceneMarginHistory,
+  snowball_hill: sceneSnowballHill,
+  compounding_curve: sceneCompoundingCurve,
+  mr_market_moods: sceneMrMarketMoods,
+  five_point_checklist: sceneFivePointChecklist,
+  graduation_badge: sceneGraduationBadge,
 };
 
 window.__renderFrame = function(frameIdx, totalFrames, fps) {
