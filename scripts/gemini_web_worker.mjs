@@ -684,6 +684,32 @@ async function downloadVideoToPath(page, context, targetPath, generatedSrc, down
   throw new Error(`Could not download generated video to ${targetPath}`);
 }
 
+const INLINE_ERROR_RE =
+  /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|can't make|cannot make|unable to make|can't create|cannot create|help you with something else|having a hard time|high traffic|full capacity|try again later|violat/i;
+
+async function readLatestResponseText(page) {
+  return page.evaluate(() => {
+    const nodes = Array.from(
+      document.querySelectorAll("model-response, message-content, .response-container")
+    );
+    return nodes
+      .map((n) => (n.innerText || "").trim())
+      .filter(Boolean)
+      .join("\n---\n")
+      .slice(-1000);
+  });
+}
+
+async function isGeminiStillGenerating(page) {
+  const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
+  if ((await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false))) return true;
+  const respText = await readLatestResponseText(page);
+  if (respText && INLINE_ERROR_RE.test(respText)) return false;
+  return /\bgenerating\s+(?:a\s+short\s+|your\s+)?video\b(?!s)|\bcreating\s+(?:a\s+short\s+|your\s+)?video\b/i.test(
+    respText
+  );
+}
+
 async function fetchVideoFromChat(page, context, chatTitle, targetPath, timeoutSec, debugDir, headless) {
   log(`Opening Gemini Web: ${GEMINI_APP_URL}`);
   await page.goto(GEMINI_APP_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -711,11 +737,7 @@ async function fetchVideoFromChat(page, context, chatTitle, targetPath, timeoutS
     return { ready: false, src: "", via: "" };
   };
 
-  const isStillGenerating = async () => {
-    const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
-    if ((await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false))) return true;
-    return page.evaluate(() => /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || ""));
-  };
+  const isStillGenerating = async () => isGeminiStillGenerating(page);
 
   const readAssistantText = async () =>
     page.evaluate(() => {
@@ -781,11 +803,7 @@ async function fetchVideoFromUrl(page, context, chatUrl, targetPath, timeoutSec,
     return { ready: false, src: "", via: "" };
   };
 
-  const isStillGenerating = async () => {
-    const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
-    if ((await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false))) return true;
-    return page.evaluate(() => /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || ""));
-  };
+  const isStillGenerating = async () => isGeminiStillGenerating(page);
 
   let state = await checkVideoReady();
   const startMs = Date.now();
@@ -906,23 +924,9 @@ async function waitAndDownloadVideo(page, context, targetPath, timeoutSec, debug
     if (elapsedSec >= 15) {
       const stopBtn = page.locator("button[aria-label*='Stop' i], button:has-text('Stop')").first();
       const stopVisible = (await stopBtn.count()) > 0 && (await stopBtn.isVisible().catch(() => false));
-      const hasSpinnerText = await page.evaluate(() =>
-        /generating\s+a\s+short\s+video|generating\s+video/i.test(document.body.innerText || "")
-      );
-      if (!stopVisible && !hasSpinnerText) {
-        const inlineErr = await page.evaluate(() => {
-          const nodes = Array.from(
-            document.querySelectorAll("model-response, message-content, .response-container")
-          );
-          const txt = nodes.map((n) => (n.innerText || "").trim()).filter(Boolean).join("\n---\n");
-          return txt.slice(-1000);
-        });
-        if (
-          inlineErr &&
-          /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|can't make|cannot make|unable to make|can't create|cannot create|help you with something else|high traffic|full capacity|try again later|violat/i.test(
-            inlineErr
-          )
-        ) {
+      if (!stopVisible) {
+        const inlineErr = await readLatestResponseText(page);
+        if (inlineErr && INLINE_ERROR_RE.test(inlineErr)) {
           await snap(page, debugDir, "generation_error");
           throw new Error(`Gemini Web inline error: ${inlineErr}`);
         }
