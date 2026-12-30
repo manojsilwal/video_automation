@@ -4,7 +4,7 @@
   "job_id": "ep-104",
   "content": {
     "title": "Economic Moats: Why Great Businesses Stay Ahead",
-    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we explore economic moats, the hidden shield protecting great businesses.\n\n# [00:10] The Castle Analogy\nPicture a stone castle surrounded by a wide water moat. Rivals can see the treasure, yet cannot easily cross.\n\n# [00:20] Why Profits Need a Shield\nIn business, high profits always attract copycats. Without a protective moat, new rivals quickly chip away your earnings.\n\n# [00:30] The Corner Coffee Shop\nCompare two coffee shops. One sits on a quiet corner, while the other has loyal daily morning regulars.\n\n# [00:40] Three Simple Moat Clues\nMost durable moats come from three everyday advantages: a trusted brand habit, painful switching costs, or lower operating costs.\n\n# [00:50] Habit and Switching Costs\nWhen customers reorder automatically or dislike moving their files elsewhere, the business keeps steady sales year after year.\n\n# [01:00] How Moats Show Up\nReal moats leave clear footprints: steady profit margins that hold firm even during tough seasons.\n\n# [01:10] Checking Moats Live\nOn StockMarketBench, look at five-year margin history. Flat or rising margins signal customers still choose that business first.\n\n# [01:20] Takeaway\nAlways ask what stops rivals from copying a company. Thanks for watching StockMarketBench Investor Academy, see you soon.",
+    "source_markdown": "# [00:00] Intro\nWelcome back to StockMarketBench Investor Academy. Today we explore economic moats, the hidden shield protecting great businesses.\n\n# [00:10] The Castle Analogy\nPicture a stone castle surrounded by a wide water moat. Rivals can see the treasure, yet cannot easily cross.\n\n# [00:20] Why Profits Need a Shield\nIn business, high profits always attract copycats. Without a protective moat, new rivals quickly chip away your earnings.\n\n# [00:30] The Corner Coffee Shop\nCompare two coffee shops. One sits on a quiet corner, while the other has loyal daily morning regulars.\n\n# [00:40] Three Simple Moat Clues\nMost durable moats come from three everyday advantages: a trusted brand habit, painful switching costs, or lower operating costs.\n\n# [00:50] Habit and Switching Costs\nWhen customers reorder automatically or dislike moving their files elsewhere, the business keeps steady sales year after year.\n\n# [01:00] How Moats Show Up\nReal moats leave clear footprints: steady profit margins that hold firm even during tough seasons.\n\n# [01:10] Checking Moats Live\nOn StockMarketBench, look at five-year margin history. Flat or rising margins signal customers still choose that business first.\n\n# [01:20] Takeaway\nAlways look for what helps a great business stay ahead. Thanks for watching StockMarketBench Investor Academy, see you soon.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -43,6 +43,10 @@
           "scene": "cash_engine",
           "kicker": "COPYCAT COMPETITION",
           "headline": "High Profits Attract Copycats",
+          "shop_name": "PROFITABLE SHOP",
+          "vault_tag": "COPYCAT RISK",
+          "vault_value": "Attracted",
+          "vault_note": "Needs a protective moat",
           "subtitle": "Without a moat, earnings erode fast"
         }
       },
@@ -54,6 +58,9 @@
           "scene": "bakery_storefront",
           "kicker": "EVERYDAY EXAMPLE",
           "headline": "Two Corner Coffee Shops",
+          "shop_name": "DAILY COFFEE CO.",
+          "dial_value": "LOYAL",
+          "dial_label": "DAILY REGULARS",
           "subtitle": "Loyal daily regulars create staying power"
         }
       },
@@ -94,17 +101,10 @@
         "primitive": "generic_formula_2d",
         "label": "How Moats Show Up",
         "card": {
-          "scene": "ten_x_stack",
+          "scene": "margin_history",
           "kicker": "MOAT FOOTPRINTS",
-          "headline": "Steady Profit Margins",
-          "parts": [
-            "Yr 1",
-            "→",
-            "Yr 5"
-          ],
-          "result": "Firm Margins",
-          "unit": "22%",
-          "total": "5-Yr Margin",
+          "headline": "Steady 5-Year Profit Margins",
+          "values": [22, 23, 24, 25, 26],
           "subtitle": "Holding strong through tough seasons"
         }
       },
@@ -119,7 +119,13 @@
           "ticker": "COST",
           "price": "24%",
           "value": "26%",
-          "gap": "Steady Moat"
+          "gap": "Steady Moat",
+          "card1_tag": "1 · YEAR 1 MARGIN",
+          "card1_sub": "Five years ago",
+          "card2_tag": "2 · YEAR 5 MARGIN",
+          "card2_sub": "Holding firm today",
+          "card3_tag": "3 · MOAT SIGNAL",
+          "takeaway": "Steady or rising margins signal durable staying power"
         }
       },
       {
@@ -132,7 +138,13 @@
           "ticker": "COST",
           "price": "24%",
           "value": "26%",
-          "gap": "Durable Moat"
+          "gap": "Durable Moat",
+          "card1_tag": "1 · YEAR 1 MARGIN",
+          "card1_sub": "Five years ago",
+          "card2_tag": "2 · YEAR 5 MARGIN",
+          "card2_sub": "Holding firm today",
+          "card3_tag": "3 · MOAT SIGNAL",
+          "takeaway": "Steady or rising margins signal durable staying power"
         }
       }
     ]

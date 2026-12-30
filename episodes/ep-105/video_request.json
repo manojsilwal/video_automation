@@ -32,6 +32,9 @@
           "scene": "bakery_storefront",
           "kicker": "LOOK BEYOND SALES",
           "headline": "Busy Store ≠ Full Pocket",
+          "shop_name": "BUSY CORNER SHOP",
+          "dial_value": "SALES",
+          "dial_label": "≠ REAL CASH",
           "subtitle": "Big sales alone do not pay owners"
         }
       },
@@ -115,7 +118,13 @@
           "ticker": "AAPL",
           "price": "$40",
           "value": "$25 FCF",
-          "gap": "Real Cash ✓"
+          "gap": "Real Cash ✓",
+          "card1_tag": "1 · OPERATING PROFIT",
+          "card1_sub": "Paper earnings",
+          "card2_tag": "2 · FREE CASH FLOW",
+          "card2_sub": "Real spendable cash",
+          "card3_tag": "3 · CASH QUALITY",
+          "takeaway": "Always follow the cash all the way home"
         }
       },
       {
@@ -128,7 +137,13 @@
           "ticker": "MSFT",
           "price": "35%",
           "value": "32% FCF",
-          "gap": "High Cash Flow"
+          "gap": "High Cash Flow",
+          "card1_tag": "1 · OPERATING PROFIT",
+          "card1_sub": "Paper earnings",
+          "card2_tag": "2 · FREE CASH FLOW",
+          "card2_sub": "Real spendable cash",
+          "card3_tag": "3 · CASH QUALITY",
+          "takeaway": "Always follow the cash all the way home"
         }
       }
     ]

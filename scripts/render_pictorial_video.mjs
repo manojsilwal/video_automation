@@ -179,7 +179,7 @@ function drawPipRing(timeSec) {
   ctx.restore();
 }
 
-function drawBakery(cx, cy, s, alpha = 1) {
+function drawBakery(cx, cy, s, alpha = 1, shopName = null) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(cx, cy);
@@ -197,7 +197,8 @@ function drawBakery(cx, cy, s, alpha = 1) {
   }
   // Signboard
   roundRect(-115, -148, 230, 44, 12, "#0f172a", AMBER, 2.5);
-  drawText("OAK ST. BAKERY", 0, -126, 20, 800, AMBER, "center");
+  const signLabel = shopName || CARD.shop_name || "OAK ST. BAKERY";
+  drawText(signLabel, 0, -126, 20, 800, AMBER, "center", 210);
   // Warm window + bread loaves
   roundRect(-118, -14, 138, 92, 12, "rgba(251,191,36,0.18)", "rgba(251,191,36,0.65)", 2.5);
   for (let i = 0; i < 3; i++) {
@@ -281,11 +282,11 @@ function sceneAcademyWelcome(p, t) {
 
 function sceneBakeryStorefront(p, t) {
   const e = easeOutBack(seg(p, 0.0, 0.35));
-  drawText("90-SECOND VISUAL EXAMPLE", 88, 188, 22, 700, AMBER, "left");
+  drawText((CARD.kicker || "90-SECOND VISUAL EXAMPLE").toUpperCase(), 88, 188, 22, 700, AMBER, "left");
   drawText(CARD.headline || "One Simple Neighborhood Bakery", 88, 250, 58, 800, "#f8fafc", "left", STAGE_W);
-  drawText("Easy to picture. Zero Wall Street jargon.", 88, 312, 28, 400, "#cbd5e1", "left", STAGE_W);
+  drawText(CARD.subtitle || "Easy to picture. Zero Wall Street jargon.", 88, 312, 28, 400, "#cbd5e1", "left", STAGE_W);
 
-  // Bakery illustration left-center
+  // Bakery/shop illustration left-center
   drawBakery(480, 600, 1.38 * e, clamp(e));
 
   // Rising steam wisps
@@ -297,7 +298,7 @@ function sceneBakeryStorefront(p, t) {
     ctx.beginPath(); ctx.arc(sx, sy, 12 + prog * 18, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Animated 90-second timer dial right of bakery
+  // Animated dial right of shop
   const rx = 1090, ry = 595, rr = 148;
   ctx.save();
   ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2);
@@ -306,8 +307,8 @@ function sceneBakeryStorefront(p, t) {
   ctx.beginPath();
   ctx.arc(rx, ry, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * easeOutCubic(seg(p, 0.15, 0.9)));
   ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.strokeStyle = ACCENT; ctx.stroke();
-  drawText("90s", rx, ry - 14, 72, 800, "#f8fafc", "center");
-  drawText("PLAIN ENGLISH", rx, ry + 50, 20, 700, ACCENT, "center");
+  drawText(CARD.dial_value || "90s", rx, ry - 14, 72, 800, "#f8fafc", "center", 240);
+  drawText(CARD.dial_label || "PLAIN ENGLISH", rx, ry + 50, 20, 700, ACCENT, "center", 240);
   ctx.restore();
 }
 
@@ -364,10 +365,10 @@ function scenePhoneTicker(p, t) {
 }
 
 function sceneCashEngine(p, t) {
-  drawText("INTRINSIC VALUE = TRUE WORTH", 88, 188, 22, 700, EMERALD, "left");
+  drawText((CARD.kicker || "INTRINSIC VALUE = TRUE WORTH").toUpperCase(), 88, 188, 22, 700, EMERALD, "left");
   drawText(CARD.headline || "Real Cash Flowing to Its Owners", 88, 250, 56, 800, "#f8fafc", "left", STAGE_W);
 
-  // Bakery on left -> streaming coins -> Emerald wallet on right
+  // Shop on left -> streaming coins -> Emerald vault on right
   drawBakery(310, 600, 1.05, easeOutCubic(seg(p, 0, 0.25)));
 
   // Animated flowing dashed pipe
@@ -390,9 +391,9 @@ function sceneCashEngine(p, t) {
   // Emerald owner vault/wallet
   const vx = 900, vy = 455, vw = 390, vh = 300;
   roundRect(vx, vy, vw, vh, 30, "rgba(15,23,42,0.96)", EMERALD, 4);
-  drawText("OWNER'S POCKET", vx + vw / 2, vy + 72, 22, 700, EMERALD, "center");
-  drawText("Real Cash", vx + vw / 2, vy + 150, 58, 800, "#f8fafc", "center");
-  drawText("Earned year after year", vx + vw / 2, vy + 216, 26, 400, "#cbd5e1", "center");
+  drawText(CARD.vault_tag || "OWNER'S POCKET", vx + vw / 2, vy + 72, 22, 700, EMERALD, "center", vw - 40);
+  drawText(CARD.vault_value || "Real Cash", vx + vw / 2, vy + 150, 58, 800, "#f8fafc", "center", vw - 40);
+  drawText(CARD.vault_note || "Earned year after year", vx + vw / 2, vy + 216, 26, 400, "#cbd5e1", "center", vw - 40);
 }
 
 function sceneBakerySharesGrid(p, t) {
@@ -681,28 +682,28 @@ function sceneStockMarketBenchDemo(p, t) {
   // Live company cards reveal
   const cardShow = easeOutCubic(seg(p, 0.28, 0.62));
   ctx.save(); ctx.globalAlpha = mode === "search" ? 0.35 : clamp(cardShow);
-  // Step 1: Market Price
+  // Step 1: Market Price (or custom card1)
   roundRect(bx + 48, by + 168, 340, 220, 22, "#0f172a", mode === "step1" || mode === "full" || mode === "step3" ? ACCENT : "rgba(148,163,184,0.2)", mode === "step1" ? 4 : 2.5);
-  drawText("1 · MARKET PRICE", bx + 218, by + 214, 18, 700, ACCENT, "center");
-  drawText(price, bx + 218, by + 294, 76, 800, "#f8fafc", "center");
-  drawText("Current quote", bx + 218, by + 354, 20, 500, "#94a3b8", "center");
+  drawText(CARD.card1_tag || "1 · MARKET PRICE", bx + 218, by + 214, 18, 700, ACCENT, "center", 310);
+  drawText(price, bx + 218, by + 294, 72, 800, "#f8fafc", "center", 308);
+  drawText(CARD.card1_sub || "Current quote", bx + 218, by + 354, 20, 500, "#94a3b8", "center", 310);
 
-  // Step 2: Value Estimate
+  // Step 2: Value Estimate (or custom card2)
   roundRect(bx + 422, by + 168, 340, 220, 22, "#0f172a", mode === "step2" || mode === "full" || mode === "step3" ? EMERALD : "rgba(148,163,184,0.2)", mode === "step2" ? 4 : 2.5);
-  drawText("2 · VALUE ESTIMATE", bx + 592, by + 214, 18, 700, EMERALD, "center");
-  drawText(value, bx + 592, by + 294, 76, 800, EMERALD, "center");
-  drawText("Modeled cash worth", bx + 592, by + 354, 20, 500, "#cbd5e1", "center");
+  drawText(CARD.card2_tag || "2 · VALUE ESTIMATE", bx + 592, by + 214, 18, 700, EMERALD, "center", 310);
+  drawText(value, bx + 592, by + 294, 72, 800, EMERALD, "center", 308);
+  drawText(CARD.card2_sub || "Modeled cash worth", bx + 592, by + 354, 20, 500, "#cbd5e1", "center", 310);
 
-  // Step 3: Margin badge
+  // Step 3: Margin badge (or custom card3)
   roundRect(bx + 796, by + 168, 346, 220, 22, "rgba(52,211,153,0.12)", EMERALD, mode === "step3" ? 4.5 : 3);
-  drawText("3 · COMPARE GAP", bx + 969, by + 214, 18, 700, EMERALD, "center");
+  drawText(CARD.card3_tag || "3 · COMPARE GAP", bx + 969, by + 214, 18, 700, EMERALD, "center", 316);
   drawText(gap, bx + 969, by + 294, 42, 800, EMERALD, "center", 300);
-  drawText("Calm business check ✓", bx + 969, by + 354, 20, 600, "#d1fae5", "center");
+  drawText(CARD.card3_sub || "Calm business check ✓", bx + 969, by + 354, 20, 600, "#d1fae5", "center", 316);
   ctx.restore();
 
   // Takeaway bar
   roundRect(bx + 48, by + 424, bw - 96, 98, 22, "#0f172a", "rgba(56,189,248,0.35)", 2);
-  drawText(CARD.highlight ? CARD.headline : "Price is what you pay  ·  Value is what you get", bx + bw / 2, by + 473, 30, 700, "#f8fafc", "center", bw - 140);
+  drawText(CARD.takeaway || (CARD.highlight ? CARD.headline : "Price is what you pay  ·  Value is what you get"), bx + bw / 2, by + 473, 30, 700, "#f8fafc", "center", bw - 140);
 
   // Animated mouse cursor gliding across the demo
   const curPts = [
@@ -1093,6 +1094,85 @@ function sceneCashVsDebtScale(p, t) {
   drawText(verdict, 680, 810, 30, 800, EMERALD, "center", 760);
 }
 
+function sceneMarginHistory(p, t) {
+  drawText((CARD.kicker || "MOAT FOOTPRINTS").toUpperCase(), 88, 178, 22, 700, EMERALD, "left");
+  drawText(CARD.headline || "Steady 5-Year Profit Margins", 88, 232, 48, 800, "#f8fafc", "left", STAGE_W);
+
+  const vals = Array.isArray(CARD.values) && CARD.values.length >= 5
+    ? CARD.values.slice(0, 5).map(Number)
+    : [22, 23, 24, 25, 26];
+  const maxVal = Math.max(30, ...vals) * 1.15;
+  const baseY = 718;
+  const chartH = 340;
+  const barW = 148;
+  const gap = 64;
+  const startX = 186;
+
+  // Baseline axis + subtle dashed guides
+  ctx.save();
+  ctx.strokeStyle = "rgba(148,163,184,0.22)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 10]);
+  for (let i = 1; i <= 3; i++) {
+    const gy = baseY - (chartH * i) / 3;
+    ctx.beginPath(); ctx.moveTo(140, gy); ctx.lineTo(1220, gy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(148,163,184,0.5)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(140, baseY); ctx.lineTo(1220, baseY); ctx.stroke();
+  ctx.restore();
+
+  const pts = [];
+  vals.forEach((v, i) => {
+    const k = easeOutCubic(seg(p, 0.06 + i * 0.11, 0.45 + i * 0.11));
+    const h = Math.round((v / maxVal) * chartH * k);
+    const x = startX + i * (barW + gap);
+    const y = baseY - h;
+    const isLatest = i === vals.length - 1;
+    pts.push([x + barW / 2, y - 14, k]);
+
+    ctx.save();
+    if (isLatest) { ctx.shadowColor = EMERALD; ctx.shadowBlur = 24; }
+    const bg = ctx.createLinearGradient(0, y, 0, baseY);
+    bg.addColorStop(0, "rgba(52,211,153,0.92)");
+    bg.addColorStop(1, "rgba(16,185,129,0.28)");
+    roundRect(x, y, barW, Math.max(4, h), [18, 18, 4, 4], bg, EMERALD, isLatest ? 3.5 : 2);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    if (k > 0.25) {
+      drawText(\`\${Math.round(v)}%\`, x + barW / 2, y - 34, 30, 800, EMERALD, "center");
+    }
+    drawText(\`Year \${i + 1}\`, x + barW / 2, baseY + 34, 22, 600, "#cbd5e1", "center");
+  });
+
+  // Glowing cyan/emerald trendline connecting bar tops
+  const lineAlpha = easeOutCubic(seg(p, 0.45, 0.85));
+  ctx.save();
+  ctx.globalAlpha = lineAlpha;
+  ctx.strokeStyle = ACCENT;
+  ctx.shadowColor = ACCENT;
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 4.5;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  pts.forEach(([px, py], i) => {
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  pts.forEach(([px, py]) => {
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+
+  // Bottom summary pill
+  roundRect(220, 796, 920, 62, 18, "rgba(15,23,42,0.88)", "rgba(52,211,153,0.45)", 2.5);
+  drawText(CARD.subtitle || "Holding firm through tough seasons", 680, 827, 25, 600, "#e2e8f0", "center", 880);
+}
+
 const SCENES = {
   academy_welcome: sceneAcademyWelcome,
   bakery_storefront: sceneBakeryStorefront,
@@ -1111,6 +1191,7 @@ const SCENES = {
   lemonade_cash_funnel: sceneLemonadeCashFunnel,
   rainy_day_shops: sceneRainyDayShops,
   cash_vs_debt_scale: sceneCashVsDebtScale,
+  margin_history: sceneMarginHistory,
 };
 
 window.__renderFrame = function(frameIdx, totalFrames, fps) {

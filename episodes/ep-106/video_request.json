@@ -118,7 +118,13 @@
           "ticker": "GOOG",
           "price": "$95B Cash",
           "value": "$13B Debt",
-          "gap": "Net Cash ✓"
+          "gap": "Net Cash ✓",
+          "card1_tag": "1 · TOTAL CASH",
+          "card1_sub": "Rainy-day cushion",
+          "card2_tag": "2 · TOTAL DEBT",
+          "card2_sub": "Loans & obligations",
+          "card3_tag": "3 · SAFETY CHECK",
+          "takeaway": "Check the rainy-day cushion before you invest"
         }
       },
       {
@@ -131,7 +137,13 @@
           "ticker": "GOOG",
           "price": "$95B Cash",
           "value": "$13B Debt",
-          "gap": "Rainy-Day Safe"
+          "gap": "Rainy-Day Safe",
+          "card1_tag": "1 · TOTAL CASH",
+          "card1_sub": "Rainy-day cushion",
+          "card2_tag": "2 · TOTAL DEBT",
+          "card2_sub": "Loans & obligations",
+          "card3_tag": "3 · SAFETY CHECK",
+          "takeaway": "Check the rainy-day cushion before you invest"
         }
       }
     ]
