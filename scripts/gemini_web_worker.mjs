@@ -685,7 +685,7 @@ async function downloadVideoToPath(page, context, targetPath, generatedSrc, down
 }
 
 const INLINE_ERROR_RE =
-  /encountered an error|something went wrong|could you try again|can't generate|cannot generate|unable to generate|can't make|cannot make|unable to make|can't create|cannot create|help you with something else|having a hard time|high traffic|full capacity|try again later|please upload (?:the |an )?image|violat/i;
+  /encounter(?:ed|ing) an error|something went wrong|could you try again|try something else for you|can't generate|cannot generate|unable to generate|can't make|cannot make|unable to make|can't create|cannot create|help you with something else|having a hard time|high traffic|full capacity|try again later|please upload (?:the |an )?image|violat/i;
 
 async function readLatestResponseText(page) {
   return page.evaluate(() => {
