@@ -1,0 +1,147 @@
+{
+  "schema": "qa_lessons_scoped.v1",
+  "scope": "domain",
+  "domain": "investor_academy_shorts",
+  "target_layer": "domain_profile",
+  "lessons": [
+    {
+      "id": "domain-ias-zero-greeting-frame0-hook",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "slow_opening_hook",
+      "reason": "Shorts, TikTok, and Reels cold viewers swipe inside 1.5 seconds. Never open with 'welcome back', agenda lines, or brand names; start mid-tension at 0:00 with voice and a bold frame-0 hook banner.",
+      "classification_rationale": "Short-form retention hook rules apply specifically to Investor Academy Shorts/TikTok/Reels and must not alter unrelated domains or long-form 16:9 lessons.",
+      "target_component": "assembly/shorts_vertical.py",
+      "fix_action": "enforce_frame0_tension_hook_no_greeting",
+      "patch": {
+        "forbid_opening_greetings": true,
+        "require_frame0_hook_banner": true,
+        "max_hook_delay_sec": 1.5
+      },
+      "prompt_append": "open immediately mid-tension with zero greeting or brand intro",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-viral-title-no-brand-suffix",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "title_packaging",
+      "reason": "Drop '| StockMarketBench Investor Academy' suffixes, 'finale'/'graduation' framing, and textbook jargon like 'Mr. Market' from titles. Lead with curiosity, numbers, or risk.",
+      "classification_rationale": "YouTube Shorts/TikTok/Reels title packaging is specific to investor_academy_shorts.",
+      "target_component": "episodes/shorts/shorts_catalog.json",
+      "fix_action": "enforce_curiosity_titles_no_brand_suffix",
+      "patch": {
+        "forbid_title_brand_suffix": true,
+        "forbid_title_words": ["finale", "graduation", "Mr. Market"]
+      },
+      "prompt_append": "",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-real-ticker-contrast",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "generic_analogy",
+      "reason": "Prefer two recognizable public stock tickers side by side over generic bakery, flower shop, lemonade stand, castle, or snowball analogies so viewers connect to stocks they actually follow.",
+      "classification_rationale": "Real-ticker contrast framing is specific to investor_academy_shorts finance content.",
+      "target_component": "episodes/shorts",
+      "fix_action": "prefer_real_ticker_examples",
+      "patch": {
+        "prefer_real_tickers": true
+      },
+      "prompt_append": "ground the contrast in real recognizable public stock tickers",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-loop-or-comment-cta",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "dead_end_outro",
+      "reason": "Never end with 'thanks for watching, see you next time'. End on the punchline for a seamless loop or a 2-second comment trigger ('Drop a ticker and I'll run this test next').",
+      "classification_rationale": "Loop and comment-trigger endings are vertical feed retention standards for investor_academy_shorts.",
+      "target_component": "assembly/shorts_vertical.py",
+      "fix_action": "enforce_loop_or_comment_cta_ending",
+      "patch": {
+        "forbid_dead_end_outros": true,
+        "require_cta_or_loop": true
+      },
+      "prompt_append": "end on a crisp punchline loop or direct ticker comment prompt with zero goodbye",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-standalone-zero-callbacks",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "cross_episode_callback",
+      "reason": "Cold feed viewers discover Shorts out of order. Every Short must stand 100% alone with zero 'remember earlier' or prior-episode callbacks.",
+      "classification_rationale": "Feed-discovery standalone rule is specific to investor_academy_shorts.",
+      "target_component": "episodes/shorts",
+      "fix_action": "forbid_cross_episode_callbacks",
+      "patch": {
+        "forbid_callbacks": true
+      },
+      "prompt_append": "make every line 100% standalone with zero references to prior videos",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-vertical-9x16-safe-zone",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "vertical_safe_zone",
+      "reason": "Render native 1080x1920@30/1 CFR BT.709 targeting 32-55s runtime. Keep hook banner, kinetic captions, presenter circle, and stat cards clear of top 124px, right 140px social buttons (x <= 920), and bottom 20% UI (y <= 1540); refresh caption/visual cues every ~2s.",
+      "classification_rationale": "YouTube Shorts, TikTok, and Reels overlay safe zones are specific to vertical short-form layouts.",
+      "target_component": "scripts/render_shorts_vertical.mjs",
+      "fix_action": "enforce_9x16_phone_safe_zones",
+      "patch": {
+        "width": 1080,
+        "height": 1920,
+        "min_sec": 30,
+        "max_sec": 58,
+        "top_safe_px": 124,
+        "right_safe_px": 162,
+        "bottom_safe_y": 1540,
+        "caption_chunk_sec_target": 2.0
+      },
+      "prompt_append": "",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    },
+    {
+      "id": "domain-ias-zero-bgm-clean-voice",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "bgm_floor_detected",
+      "reason": "Keep StockMarketBench Shorts 100% clean speech at -16.0 LUFS / -1.5 dBTP with zero background music so numbers and comparisons land clearly on phone speakers.",
+      "classification_rationale": "Zero-BGM audio standard matches Investor Academy brand pedagogy.",
+      "target_component": "qa/gates.py",
+      "fix_action": "enforce_zero_bgm_floor",
+      "patch": {
+        "background_music": false,
+        "loudness_lufs": -16.0,
+        "true_peak_dbtp": -1.5
+      },
+      "prompt_append": "zero background music, zero ambient noise, zero sound effects",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
+    }
+  ]
+}

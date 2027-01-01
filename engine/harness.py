@@ -13,6 +13,7 @@ from typing import Any
 from adapters.avatar import AvatarAdapter, get_adapter
 from adapters.avatar.gemini_web import discover_gemini_profile_pool
 from assembly.motion_scenes import render_motion_backgrounds
+from assembly.shorts_vertical import SHORTS_HEIGHT, SHORTS_WIDTH, SHORT_RECUT_CONFIGS, assemble_vertical_short
 from assembly.slides import render_slides
 from assembly.stitcher import assemble_clips, build_assembly_plan, compute_trim_windows_for_entries
 from qa.refiner import (
@@ -668,15 +669,50 @@ class AgentHarness:
                     "trim_silence": True,
                 },
             ):
-                asm = assemble_clips(
-                    clip_entries,
-                    build_dir,
-                    job_id=manifest.job_id,
-                    target_lufs=target_lufs,
-                    true_peak=true_peak,
-                    captions=list((tuned_payload.get("outputs") or {}).get("captions") or ["srt", "vtt"]),
-                    trim_silence=True,
-                )
+                output_video_spec = str((tuned_payload.get("outputs") or {}).get("video") or "1920x1080@30cfr_h264")
+                is_vertical = output_video_spec.startswith("1080x1920")
+                if is_vertical:
+                    v_cfg = dict(SHORT_RECUT_CONFIGS.get(manifest.job_id) or {})
+                    if not v_cfg:
+                        first_text = selected_beats[0].text if selected_beats else manifest.title
+                        v_cfg = {
+                            "series_tag": manifest.title.upper()[:22],
+                            "hook_eyebrow": "QUICK LESSON",
+                            "hook_headline": manifest.title[:60],
+                            "hook_tone": "cyan",
+                            "cta_eyebrow": "YOUR TURN",
+                            "cta_headline": "Drop a ticker below — I'll test it next",
+                            "highlight_words": [w for w in first_text.split() if any(ch.isdigit() for ch in w)],
+                            "beat_stats": {},
+                        }
+                    v_entries = [
+                        {
+                            **entry,
+                            "original_index": idx + 1,
+                            "bg_video": beat_videos.get(entry["beat_id"]) or "",
+                        }
+                        for idx, entry in enumerate(base_entries)
+                    ]
+                    asm = assemble_vertical_short(
+                        v_entries,
+                        build_dir,
+                        job_id=manifest.job_id,
+                        short_config=v_cfg,
+                        target_lufs=target_lufs,
+                        true_peak=true_peak,
+                        captions=list((tuned_payload.get("outputs") or {}).get("captions") or ["srt", "vtt"]),
+                        trim_silence=True,
+                    )
+                else:
+                    asm = assemble_clips(
+                        clip_entries,
+                        build_dir,
+                        job_id=manifest.job_id,
+                        target_lufs=target_lufs,
+                        true_peak=true_peak,
+                        captions=list((tuned_payload.get("outputs") or {}).get("captions") or ["srt", "vtt"]),
+                        trim_silence=True,
+                    )
             final_video_path = asm["final_video_path"]
             captions_written = asm["captions"]
             state["final_video_path"] = final_video_path
@@ -699,6 +735,8 @@ class AgentHarness:
                     zero_bgm=zero_bgm,
                     max_wpm=max_wpm,
                     run_whisper=self.run_whisper,
+                    expected_width=SHORTS_WIDTH if is_vertical else 1920,
+                    expected_height=SHORTS_HEIGHT if is_vertical else 1080,
                 )
             final_qa_path = job_root / "qa_final.json"
             final_qa_path.write_text(json.dumps(final_qa, indent=2) + "\n", encoding="utf-8")

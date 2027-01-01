@@ -1,0 +1,89 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy_shorts",
+  "job_id": "short-105",
+  "content": {
+    "title": "The 10-Ton Bridge Rule for Not Overpaying on Stocks",
+    "source_markdown": "# [00:00] Hook\nEngineers never build a two-ton bridge for a two-ton car. They build it to hold ten tons.\n\n# [00:09] The Stock Cushion\nSmart investors demand that exact same cushion: buy below estimated true value so mistakes stay harmless.\n\n# [00:18] Simple Math\nIf a stock looks worth sixty dollars and trades at forty, you hold a thirty-three percent cushion.\n\n# [00:27] Stress Test\nEven if one slow year cuts fair value down to fifty, paying forty still protects your capital.\n\n# [00:36] CTA\nDrop a ticker below and I'll check whether today's price leaves any real margin of safety.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Hook"
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_comparison_2d",
+        "label": "The Stock Cushion"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_formula_2d",
+        "label": "Simple Math"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "Stress Test"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "CTA"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 45,
+    "min_sec": 30,
+    "max_sec": 58,
+    "target_wpm": 140,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
+  },
+  "taste": {
+    "preset": "editorial_dark_neon_shorts",
+    "palette": {
+      "bg": "#060a13",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 350,
+      "corner": "bottom_left",
+      "caption_safe_pct": 20
+    },
+    "pacing": "snappy_short_form_hook_at_0s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "avatars/manoj/studio_mic_anchor.png",
+    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "auth_mode": "browser_login_only",
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "broadcast_cut",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "720p",
+    "flow_credit_reserve": 0
+  },
+  "outputs": {
+    "video": "1080x1920@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true
+  }
+}

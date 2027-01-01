@@ -1,0 +1,89 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy_shorts",
+  "job_id": "short-109",
+  "content": {
+    "title": "5 Checks Before You Buy Any Stock (Save This List)",
+    "source_markdown": "# [00:00] Hook\nBefore you hit buy on any stock, run these five checks. If it fails two, walk away.\n\n# [00:09] Checks 1 & 2\nOne: explain how it makes money simply. Two: confirm a real moat with steady five-year margins.\n\n# [00:18] Checks 3 & 4\nThree: verify strong free cash flow. Four: check total cash easily beats debt for rainy seasons.\n\n# [00:27] Check 5 Safety\nFive: wait for a margin of safety \u2014 buy comfortably below estimated value so surprises stay harmless.\n\n# [00:36] CTA\nSave this checklist before your next trade. Drop a ticker below and I'll score it one to five.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Hook"
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_comparison_2d",
+        "label": "Checks 1 & 2"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_comparison_2d",
+        "label": "Checks 3 & 4"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_formula_2d",
+        "label": "Check 5 Safety"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "CTA"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 45,
+    "min_sec": 30,
+    "max_sec": 58,
+    "target_wpm": 140,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
+  },
+  "taste": {
+    "preset": "editorial_dark_neon_shorts",
+    "palette": {
+      "bg": "#060a13",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 350,
+      "corner": "bottom_left",
+      "caption_safe_pct": 20
+    },
+    "pacing": "snappy_short_form_hook_at_0s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "avatars/manoj/studio_mic_anchor.png",
+    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "auth_mode": "browser_login_only",
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "broadcast_cut",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "720p",
+    "flow_credit_reserve": 0
+  },
+  "outputs": {
+    "video": "1080x1920@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true
+  }
+}

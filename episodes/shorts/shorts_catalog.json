@@ -1,0 +1,402 @@
+{
+  "schema": "shorts_catalog.v1",
+  "domain": "investor_academy_shorts",
+  "format": "1080x1920@30cfr_h264",
+  "recut_shorts": [
+    {
+      "episode_id": "ep-101",
+      "youtube_order": 1,
+      "slug": "price-vs-true-value",
+      "beat_indices_kept": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "youtube_short_title": "Why a $40 Stock Can Actually Be Worth $60",
+      "alt_titles": [
+        "Stock Price vs. Real Value (60-Second Math Check)",
+        "Never Confuse a Stock's Price Tag With Its Value"
+      ],
+      "hook_headline": "On sale for $40K \u2014 earns $6K a year in cash",
+      "cta_headline": "Drop a ticker below \u2014 I'll check its real value",
+      "tiktok_caption": "Price tag \u2260 true value. One quick 40-second math check before you buy any stock. Drop a ticker below and I'll run it next!",
+      "reels_caption": "Would you pay $40 for a business worth $60? Here is the simplest way to separate stock price from real business cash value.",
+      "pinned_comment": "Drop a stock ticker you're watching \u2014 I'll run its Price vs. Value check next!",
+      "hashtags": [
+        "#investing",
+        "#stockmarket",
+        "#valueinvesting",
+        "#personalfinance",
+        "#stocks"
+      ],
+      "output_mp4": "jobs/ep-101/shorts/ep-101_short_9x16.mp4",
+      "output_vtt": "jobs/ep-101/shorts/ep-101_short_9x16.vtt",
+      "output_srt": "jobs/ep-101/shorts/ep-101_short_9x16.srt",
+      "metadata_json": "jobs/ep-101/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-105",
+      "youtube_order": 2,
+      "slug": "free-cash-flow",
+      "beat_indices_kept": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "youtube_short_title": "Why 'Profitable' Companies Still Run Out of Cash",
+      "alt_titles": [
+        "Revenue vs. Profit vs. Free Cash Flow in 45 Seconds",
+        "Watch $100 Shrink to the Only Cash That Stays"
+      ],
+      "hook_headline": "$100 in sales \u2014 only $25 stays in the bank",
+      "cta_headline": "Drop a ticker \u2014 let's check its real free cash",
+      "tiktok_caption": "A company can brag about 'profit' while equipment bills drain its bank account. Always follow the cash down to Free Cash Flow.",
+      "reels_caption": "Revenue \u2192 Operating Profit \u2192 Free Cash Flow, explained in 45 seconds using $100. Save this before reading earnings!",
+      "pinned_comment": "Do you check Net Income or Free Cash Flow first? Drop a ticker to test!",
+      "hashtags": [
+        "#freecashflow",
+        "#investing",
+        "#stockmarket",
+        "#earnings",
+        "#financialfreedom"
+      ],
+      "output_mp4": "jobs/ep-105/shorts/ep-105_short_9x16.mp4",
+      "output_vtt": "jobs/ep-105/shorts/ep-105_short_9x16.vtt",
+      "output_srt": "jobs/ep-105/shorts/ep-105_short_9x16.srt",
+      "metadata_json": "jobs/ep-105/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-106",
+      "youtube_order": 3,
+      "slug": "debt-rainy-day-test",
+      "beat_indices_kept": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "youtube_short_title": "$50K Cash vs. $90K Debt: Which Business Survives?",
+      "alt_titles": [
+        "The 10-Second Debt Check Before You Buy Any Stock",
+        "Why 'Profitable' Companies Still Go Broke"
+      ],
+      "hook_headline": "$50K cash vs. $90K debt \u2014 one slow month decides",
+      "cta_headline": "Drop a ticker \u2014 I'll run its rainy-day test next",
+      "tiktok_caption": "Same exact sales in spring. One sleeps fine; one scrambles to survive a slow month. Drop a ticker and I'll run its rainy-day test!",
+      "reels_caption": "Two numbers on the balance sheet tell you who survives a recession. Save this 45-second rainy-day debt test!",
+      "pinned_comment": "Drop a stock ticker in the comments \u2014 I'll run its cash vs. debt rainy-day test next!",
+      "hashtags": [
+        "#investing",
+        "#balancesheet",
+        "#stockmarket",
+        "#debt",
+        "#investingtips"
+      ],
+      "output_mp4": "jobs/ep-106/shorts/ep-106_short_9x16.mp4",
+      "output_vtt": "jobs/ep-106/shorts/ep-106_short_9x16.vtt",
+      "output_srt": "jobs/ep-106/shorts/ep-106_short_9x16.srt",
+      "metadata_json": "jobs/ep-106/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-104",
+      "youtube_order": 4,
+      "slug": "economic-moats",
+      "beat_indices_kept": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "youtube_short_title": "3 Reasons Competitors Can't Steal a Company's Customers",
+      "alt_titles": [
+        "How to Spot a Real Moat (Without Guessing)",
+        "Why Great Stocks Keep Winning Year After Year"
+      ],
+      "hook_headline": "High profits attract copycats \u2014 here's the shield",
+      "cta_headline": "Comment a company with a moat you can't quit",
+      "tiktok_caption": "Two coffee shops, same block. Why can one raise prices without losing customers? Here are the 3 moats to look for.",
+      "reels_caption": "Copycats kill average businesses. Check these 3 durable advantages + 5-year margin stability before investing.",
+      "pinned_comment": "Name ONE company whose product you literally refuse to switch away from!",
+      "hashtags": [
+        "#investing",
+        "#economicmoat",
+        "#warrenbuffett",
+        "#stocks",
+        "#businessstrategy"
+      ],
+      "output_mp4": "jobs/ep-104/shorts/ep-104_short_9x16.mp4",
+      "output_vtt": "jobs/ep-104/shorts/ep-104_short_9x16.vtt",
+      "output_srt": "jobs/ep-104/shorts/ep-104_short_9x16.srt",
+      "metadata_json": "jobs/ep-104/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-102",
+      "youtube_order": 5,
+      "slug": "margin-of-safety",
+      "beat_indices_kept": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "youtube_short_title": "The 10-Ton Bridge Rule for Not Overpaying on Stocks",
+      "alt_titles": [
+        "What Happens When Your Stock Math Is Wrong by $10?",
+        "Why Smart Investors Demand a 33% Cushion"
+      ],
+      "hook_headline": "Build a 10-ton bridge for a 2-ton car",
+      "cta_headline": "Drop a ticker \u2014 let's check its safety cushion",
+      "tiktok_caption": "Engineers never build a 2-ton bridge for a 2-ton car. Investors shouldn't skip a margin of safety either. Drop a ticker below!",
+      "reels_caption": "Even if your business estimate drops in a slow year, a margin of safety keeps you protected. Save this rule before you buy.",
+      "pinned_comment": "What % discount below fair value do you wait for before buying? Comment below!",
+      "hashtags": [
+        "#investing",
+        "#marginofsafety",
+        "#valueinvesting",
+        "#stockmarket",
+        "#riskmanagement"
+      ],
+      "output_mp4": "jobs/ep-102/shorts/ep-102_short_9x16.mp4",
+      "output_vtt": "jobs/ep-102/shorts/ep-102_short_9x16.vtt",
+      "output_srt": "jobs/ep-102/shorts/ep-102_short_9x16.srt",
+      "metadata_json": "jobs/ep-102/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-107",
+      "youtube_order": 6,
+      "slug": "compounding-1k-to-17k",
+      "beat_indices_kept": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "youtube_short_title": "How $1,000 Turns Into $17,000 Without Adding a Dollar",
+      "alt_titles": [
+        "Why Waiting 10 Years Breaks Most Investors' Math",
+        "The Quiet Secret Behind 30-Year Compounding"
+      ],
+      "hook_headline": "$1,000 at 10% becomes $17,000 \u2014 zero extra cash",
+      "cta_headline": "Comment a ticker with smooth 10-year compounding",
+      "tiktok_caption": "$1,000 left alone at 10% turns into $17,000+ without adding another dollar. The hardest part is not quitting in Decade 1.",
+      "reels_caption": "Time does the heavy lifting in compounding \u2014 if you stay patient long enough for Year 30 math to kick in.",
+      "pinned_comment": "Are you investing for 1 year, 10 years, or 30 years? Comment below!",
+      "hashtags": [
+        "#compounding",
+        "#investing",
+        "#wealthbuilding",
+        "#personalfinance",
+        "#stockmarket"
+      ],
+      "output_mp4": "jobs/ep-107/shorts/ep-107_short_9x16.mp4",
+      "output_vtt": "jobs/ep-107/shorts/ep-107_short_9x16.vtt",
+      "output_srt": "jobs/ep-107/shorts/ep-107_short_9x16.srt",
+      "metadata_json": "jobs/ep-107/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-108",
+      "youtube_order": 7,
+      "slug": "emotional-stock-swings",
+      "beat_indices_kept": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "youtube_short_title": "Same Business: $80 Monday, $35 Friday. What Changed?",
+      "alt_titles": [
+        "Why Stock Prices Swing Wildly When Value Barely Moves",
+        "How Calm Investors Beat Daily Market Panic"
+      ],
+      "hook_headline": "Same stock: $80 Monday, $35 Friday \u2014 nothing changed",
+      "cta_headline": "Which stock's mood swing tested your patience?",
+      "tiktok_caption": "Monday he offers $80. Friday one scary headline drops him to $35. Inside the business? Nothing changed.",
+      "reels_caption": "Price swings are often just mood swings. Learn to smile at discounts instead of panicking on red Fridays.",
+      "pinned_comment": "What stock made you panic-check your phone this year? Drop it below!",
+      "hashtags": [
+        "#investingmindset",
+        "#stockmarket",
+        "#volatility",
+        "#valueinvesting",
+        "#stocks"
+      ],
+      "output_mp4": "jobs/ep-108/shorts/ep-108_short_9x16.mp4",
+      "output_vtt": "jobs/ep-108/shorts/ep-108_short_9x16.vtt",
+      "output_srt": "jobs/ep-108/shorts/ep-108_short_9x16.srt",
+      "metadata_json": "jobs/ep-108/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-103",
+      "youtube_order": 8,
+      "slug": "3-step-stock-check",
+      "beat_indices_kept": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "youtube_short_title": "How I Sanity-Check Any Stock in Under 60 Seconds",
+      "alt_titles": [
+        "3-Step Stock Check (No Spreadsheets Needed)",
+        "Cheap or Overpriced? Check Any Stock Fast"
+      ],
+      "hook_headline": "Check any stock in 3 steps \u2014 zero spreadsheets",
+      "cta_headline": "Comment a ticker \u2014 I'll run these 3 steps live",
+      "tiktok_caption": "No complex Excel models required. Here's the exact 3-step sanity check to see if a stock looks cheap or pricey. Comment a ticker!",
+      "reels_caption": "Before buying any stock, check price tag vs. value estimate side by side. Save this 3-step checklist.",
+      "pinned_comment": "Drop ONE ticker in the comments \u2014 I'll run this exact 3-step check on the top comment!",
+      "hashtags": [
+        "#stockmarket",
+        "#investingforbeginners",
+        "#stocks",
+        "#stockanalysis",
+        "#investing"
+      ],
+      "output_mp4": "jobs/ep-103/shorts/ep-103_short_9x16.mp4",
+      "output_vtt": "jobs/ep-103/shorts/ep-103_short_9x16.vtt",
+      "output_srt": "jobs/ep-103/shorts/ep-103_short_9x16.srt",
+      "metadata_json": "jobs/ep-103/shorts/metadata.json"
+    },
+    {
+      "episode_id": "ep-109",
+      "youtube_order": 9,
+      "slug": "5-point-stock-checklist",
+      "beat_indices_kept": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "youtube_short_title": "5 Checks Before You Buy Any Stock (Save This List)",
+      "alt_titles": [
+        "The 60-Second Checklist for First-Time Investors",
+        "If a Stock Fails 2 of These 5 Checks, Walk Away"
+      ],
+      "hook_headline": "5 checks before you buy any stock",
+      "cta_headline": "Drop a stock \u2014 I'll score it 1 to 5 next",
+      "tiktok_caption": "Before you hit buy on ANY stock, run it through these 5 quick checks. If it fails two, walk away. Drop a ticker to score!",
+      "reels_caption": "Save this 5-point stock checklist so you never buy a hyped company blindly again.",
+      "pinned_comment": "Drop a ticker below \u2014 I'll score it out of 5 using this exact checklist!",
+      "hashtags": [
+        "#stockchecklist",
+        "#investing",
+        "#investingforbeginners",
+        "#stockmarket",
+        "#valueinvesting"
+      ],
+      "output_mp4": "jobs/ep-109/shorts/ep-109_short_9x16.mp4",
+      "output_vtt": "jobs/ep-109/shorts/ep-109_short_9x16.vtt",
+      "output_srt": "jobs/ep-109/shorts/ep-109_short_9x16.srt",
+      "metadata_json": "jobs/ep-109/shorts/metadata.json"
+    }
+  ],
+  "real_ticker_v2_templates": [
+    {
+      "job_id": "short-101",
+      "replaces_episode": "ep-101",
+      "title": "Why a $150 Stock Can Actually Be Cheaper Than a $20 Stock",
+      "tickers": [
+        "AAPL",
+        "GOOG"
+      ],
+      "request_path": "episodes/shorts/short-101/video_request.json"
+    },
+    {
+      "job_id": "short-102",
+      "replaces_episode": "ep-105",
+      "title": "Why 'Profitable' Companies Still Run Out of Cash",
+      "tickers": [
+        "AMZN",
+        "MSFT"
+      ],
+      "request_path": "episodes/shorts/short-102/video_request.json"
+    },
+    {
+      "job_id": "short-103",
+      "replaces_episode": "ep-106",
+      "title": "$95B Cash vs. Heavy Debt: Who Survives the Next Crash?",
+      "tickers": [
+        "GOOG",
+        "BA"
+      ],
+      "request_path": "episodes/shorts/short-103/video_request.json"
+    },
+    {
+      "job_id": "short-104",
+      "replaces_episode": "ep-104",
+      "title": "3 Reasons Competitors Can't Steal Costco or Apple Customers",
+      "tickers": [
+        "COST",
+        "AAPL"
+      ],
+      "request_path": "episodes/shorts/short-104/video_request.json"
+    },
+    {
+      "job_id": "short-105",
+      "replaces_episode": "ep-102",
+      "title": "The 10-Ton Bridge Rule for Not Overpaying on Stocks",
+      "tickers": [
+        "MSFT",
+        "COST"
+      ],
+      "request_path": "episodes/shorts/short-105/video_request.json"
+    },
+    {
+      "job_id": "short-106",
+      "replaces_episode": "ep-107",
+      "title": "How $1,000 Turns Into $17,000 Without Adding a Dollar",
+      "tickers": [
+        "SPY",
+        "MSFT"
+      ],
+      "request_path": "episodes/shorts/short-106/video_request.json"
+    },
+    {
+      "job_id": "short-107",
+      "replaces_episode": "ep-108",
+      "title": "Same Company: Up 30% Monday, Down 25% Friday. What Changed?",
+      "tickers": [
+        "META",
+        "NVDA"
+      ],
+      "request_path": "episodes/shorts/short-107/video_request.json"
+    },
+    {
+      "job_id": "short-108",
+      "replaces_episode": "ep-103",
+      "title": "Is Apple Overpriced? 3-Step Reality Check in 45 Seconds",
+      "tickers": [
+        "AAPL"
+      ],
+      "request_path": "episodes/shorts/short-108/video_request.json"
+    },
+    {
+      "job_id": "short-109",
+      "replaces_episode": "ep-109",
+      "title": "5 Checks Before You Buy Any Stock (Save This List)",
+      "tickers": [
+        "COST",
+        "MSFT"
+      ],
+      "request_path": "episodes/shorts/short-109/video_request.json"
+    }
+  ]
+}

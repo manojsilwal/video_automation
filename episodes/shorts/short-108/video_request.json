@@ -1,0 +1,89 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy_shorts",
+  "job_id": "short-108",
+  "content": {
+    "title": "Is Apple Overpriced? 3-Step Reality Check in 45 Seconds",
+    "source_markdown": "# [00:00] Hook\nEveryone argues whether Apple is cheap or wildly overpriced. Skip spreadsheets and run this three-step check.\n\n# [00:09] Step 1 Price Tag\nStep one: search AAPL on StockMarketBench and note today's live stock price at the top.\n\n# [00:18] Step 2 True Value\nStep two: scroll straight to the value estimate and free cash flow trend \u2014 no complex formulas.\n\n# [00:27] Step 3 Compare\nStep three: compare price against value. Below value means cushion worth studying; above value means watchlist.\n\n# [00:36] CTA\nNot financial advice \u2014 just calm math. Comment one ticker and I'll run these three steps next.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_cards_2d",
+        "label": "Hook"
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_pipeline_2d",
+        "label": "Step 1 Price Tag"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_pipeline_2d",
+        "label": "Step 2 True Value"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "Step 3 Compare"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "CTA"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 45,
+    "min_sec": 30,
+    "max_sec": 58,
+    "target_wpm": 140,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
+  },
+  "taste": {
+    "preset": "editorial_dark_neon_shorts",
+    "palette": {
+      "bg": "#060a13",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 350,
+      "corner": "bottom_left",
+      "caption_safe_pct": 20
+    },
+    "pacing": "snappy_short_form_hook_at_0s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "avatars/manoj/studio_mic_anchor.png",
+    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "auth_mode": "browser_login_only",
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "broadcast_cut",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "720p",
+    "flow_credit_reserve": 0
+  },
+  "outputs": {
+    "video": "1080x1920@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true
+  }
+}

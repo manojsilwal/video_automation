@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 
+from assembly.shorts_vertical import SHORT_RECUT_CONFIGS, recut_episode_to_short
 from engine.harness import AgentHarness
 from engine.logging_utils import format_debug_summary, summarize_run_log
 from engine.orchestrator import run_job
@@ -88,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     p_wv.add_argument("--domain", default="")
     p_wv.add_argument("--out", default="")
     p_wv.add_argument("--no-whisper", action="store_true")
+    p_wv.add_argument("--width", type=int, default=0, help="Expected final width (0 = auto from request or 1920)")
+    p_wv.add_argument("--height", type=int, default=0, help="Expected final height (0 = auto from request or 1080)")
     p_wv.add_argument("--auto-refine", action="store_true")
     p_wv.add_argument("--lessons-dir", default=str(QA_DIR))
 
@@ -152,6 +155,16 @@ def main(argv: list[str] | None = None) -> int:
     p_ns.add_argument("--profile-dir", default="")
     p_ns.add_argument("--jobs-dir", default="jobs")
 
+    p_sr = sub.add_parser(
+        "shorts-recut",
+        help="Zero-quota recut of completed 16:9 episodes into native 1080x1920 (9:16) Shorts/TikTok/Reels",
+    )
+    p_sr.add_argument("--all", action="store_true", help="Recut all 9 episodes in SHORT_RECUT_CONFIGS")
+    p_sr.add_argument("--episodes", nargs="+", default=[], help="Specific job_ids (e.g. ep-106 ep-109)")
+    p_sr.add_argument("--jobs-dir", default="jobs")
+    p_sr.add_argument("--run-qa", action="store_true", help="Run real 1080x1920 broadcast QA after each render")
+    p_sr.add_argument("--no-whisper", action="store_true", help="Skip Whisper during Shorts recut QA")
+
     args = parser.parse_args(argv)
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -212,6 +225,32 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(list_lessons_view(domain=args.domain, lessons_dir=args.lessons_dir), indent=2))
         return 0
 
+    if args.command == "shorts-recut":
+        targets = sorted(SHORT_RECUT_CONFIGS.keys()) if args.all else list(args.episodes)
+        if not targets:
+            print("ERROR: Specify --all or --episodes <ep-101 ...>", file=sys.stderr)
+            return 1
+        results = []
+        any_failed = False
+        for jid in targets:
+            print(f"[shorts-recut] rendering {jid} -> 1080x1920 9:16 ...", file=sys.stderr, flush=True)
+            res = recut_episode_to_short(
+                jid,
+                jobs_dir=args.jobs_dir,
+                run_qa=args.run_qa,
+                run_whisper=not args.no_whisper,
+            )
+            results.append(res)
+            if args.run_qa and res["qa_passed"] is False:
+                any_failed = True
+            print(
+                f"[shorts-recut] done {jid}: {res['duration_sec']:.2f}s qa_passed={res['qa_passed']} -> {res['final_video_path']}",
+                file=sys.stderr,
+                flush=True,
+            )
+        print(json.dumps({"count": len(results), "all_qa_passed": not any_failed, "results": results}, indent=2))
+        return 2 if any_failed else 0
+
     if args.command == "harness-status":
         harness = AgentHarness(jobs_dir=args.jobs_dir)
         state = harness.load_state(args.job_id)
@@ -265,6 +304,10 @@ def main(argv: list[str] | None = None) -> int:
         elif not expected_script and req_payload:
             expected_script = str((req_payload.get("content") or {}).get("source_markdown") or "")
 
+        req_video_spec = str((req_payload.get("outputs") or {}).get("video") or "")
+        exp_w = args.width or (1080 if req_video_spec.startswith("1080x1920") else 1920)
+        exp_h = args.height or (1920 if req_video_spec.startswith("1080x1920") else 1080)
+
         report = inspect_video(
             args.video,
             mode=args.mode,
@@ -277,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
             zero_bgm=zero_bgm,
             max_wpm=max_wpm,
             run_whisper=not args.no_whisper,
+            expected_width=exp_w,
+            expected_height=exp_h,
         )
         if args.out:
             out_path = Path(args.out)

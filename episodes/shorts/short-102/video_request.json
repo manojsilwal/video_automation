@@ -1,0 +1,89 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy_shorts",
+  "job_id": "short-102",
+  "content": {
+    "title": "Why 'Profitable' Companies Still Run Out of Cash",
+    "source_markdown": "# [00:00] Hook\nA company can brag about forty million in profit and still run out of cash inside twelve months.\n\n# [00:09] Revenue vs Profit\nRevenue is every dollar collected at checkout. Operating profit is what stays after paying daily running bills.\n\n# [00:18] The Hidden Drain\nHere is the catch: massive factories, servers, and equipment must be replaced every year before cash stays.\n\n# [00:27] Real Ticker Check\nCompare Amazon and Microsoft on StockMarketBench: free cash flow shows exact spendable dollars left after capital spending.\n\n# [00:36] CTA\nPaper profit makes headlines. Free cash flow pays owners. Comment a ticker and I'll check its real cash next.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_comparison_2d",
+        "label": "Hook"
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_pipeline_2d",
+        "label": "Revenue vs Profit"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_comparison_2d",
+        "label": "The Hidden Drain"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_comparison_2d",
+        "label": "Real Ticker Check"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_pipeline_2d",
+        "label": "CTA"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 45,
+    "min_sec": 30,
+    "max_sec": 58,
+    "target_wpm": 140,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
+  },
+  "taste": {
+    "preset": "editorial_dark_neon_shorts",
+    "palette": {
+      "bg": "#060a13",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 350,
+      "corner": "bottom_left",
+      "caption_safe_pct": 20
+    },
+    "pacing": "snappy_short_form_hook_at_0s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "avatars/manoj/studio_mic_anchor.png",
+    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "auth_mode": "browser_login_only",
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "broadcast_cut",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "720p",
+    "flow_credit_reserve": 0
+  },
+  "outputs": {
+    "video": "1080x1920@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true
+  }
+}

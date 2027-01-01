@@ -1,0 +1,89 @@
+{
+  "schema": "video_request.v1",
+  "domain": "investor_academy_shorts",
+  "job_id": "short-107",
+  "content": {
+    "title": "Same Company: Up 30% Monday, Down 25% Friday. What Changed?",
+    "source_markdown": "# [00:00] Hook\nMonday the market bids a stock sky-high. Friday one scary headline slams it down. Nothing inside changed.\n\n# [00:09] Mood vs Value\nDaily stock tickers act like an emotional partner quoting manic prices during hype and panic during fear.\n\n# [00:18] Real 52-Week Swing\nLook at Meta or Nvidia's fifty-two-week high versus low \u2014 giant price swings around real cash-producing businesses.\n\n# [00:27] The Calm Playbook\nYou never have to obey daily moods. Save favorite companies on a watchlist and wait patiently.\n\n# [00:36] CTA\nWhich stock's wild mood swing tested your patience most this year? Drop the ticker below.",
+    "brand_replacements": {
+      "TradeTalk": "StockMarketBench"
+    },
+    "forbidden_terms": [
+      "TradeTalk"
+    ],
+    "scene_hints": [
+      {
+        "chapter": 1,
+        "primitive": "generic_comparison_2d",
+        "label": "Hook"
+      },
+      {
+        "chapter": 2,
+        "primitive": "generic_cards_2d",
+        "label": "Mood vs Value"
+      },
+      {
+        "chapter": 3,
+        "primitive": "generic_comparison_2d",
+        "label": "Real 52-Week Swing"
+      },
+      {
+        "chapter": 4,
+        "primitive": "generic_pipeline_2d",
+        "label": "The Calm Playbook"
+      },
+      {
+        "chapter": 5,
+        "primitive": "generic_cards_2d",
+        "label": "CTA"
+      }
+    ]
+  },
+  "duration": {
+    "target_sec": 45,
+    "min_sec": 30,
+    "max_sec": 58,
+    "target_wpm": 140,
+    "max_clip_sec": 10,
+    "max_beat_words": 22
+  },
+  "taste": {
+    "preset": "editorial_dark_neon_shorts",
+    "palette": {
+      "bg": "#060a13",
+      "accent": "#38bdf8",
+      "surface": "#0f172a"
+    },
+    "layout": "pip_only",
+    "pip": {
+      "diameter_px": 350,
+      "corner": "bottom_left",
+      "caption_safe_pct": 20
+    },
+    "pacing": "snappy_short_form_hook_at_0s"
+  },
+  "presenter": {
+    "adapter": "gemini_web",
+    "character_ref": "avatars/manoj/studio_mic_anchor.png",
+    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "auth_mode": "browser_login_only",
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+  },
+  "constraints": {
+    "background_music": false,
+    "seam_mode": "broadcast_cut",
+    "loudness_lufs": -16.0,
+    "true_peak_dbtp": -1.5,
+    "clip_res_intro_outro": "720p",
+    "clip_res_pip": "720p",
+    "flow_credit_reserve": 0
+  },
+  "outputs": {
+    "video": "1080x1920@30cfr_h264",
+    "captions": [
+      "vtt",
+      "srt"
+    ],
+    "qa_contact_sheet": true
+  }
+}

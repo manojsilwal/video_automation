@@ -751,6 +751,8 @@ def inspect_video(
     min_wpm: float = 85.0,
     run_whisper: bool = True,
     whisper_model: str | Path | None = None,
+    expected_width: int = 1920,
+    expected_height: int = 1080,
 ) -> dict[str, Any]:
     """Run full-length technical, audio, black/freeze, and transcript QA on a video file."""
     vpath = Path(video_path).resolve()
@@ -772,7 +774,13 @@ def inspect_video(
 
     # 1. Stream / resolution / color checks
     if mode == "final":
-        findings.extend(check_ffprobe_schema(probe))
+        findings.extend(
+            check_ffprobe_schema(
+                probe,
+                expected_width=expected_width,
+                expected_height=expected_height,
+            )
+        )
         findings.extend(check_color_tags(probe))
     else:
         if v_stream is None:
@@ -810,7 +818,9 @@ def inspect_video(
     if mode == "final" and v_stream is not None:
         vw = int(v_stream.get("width") or 0)
         vh = int(v_stream.get("height") or 0)
-        if vw >= 1280 and vh >= 720:
+        if vw == 1080 and vh == 1920:
+            pip_crop = (350, 350, 64, 1176)
+        elif vw >= 1280 and vh >= 720:
             pip_d = 264
             pip_crop = (pip_d, pip_d, vw - pip_d - 48, int(round(vh * 0.86)) - pip_d)
     bf = detect_black_and_freeze(vpath, pip_crop=pip_crop)
