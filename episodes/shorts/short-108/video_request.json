@@ -15,27 +15,102 @@
       {
         "chapter": 1,
         "primitive": "generic_cards_2d",
-        "label": "Hook"
+        "label": "AAPL Check",
+        "card": {
+          "scene": "academy_welcome",
+          "kicker": "AAPL \u00b7 3-STEP CHECK",
+          "headline": "Is Apple Overpriced?",
+          "highlight": "Skip Spreadsheets",
+          "subtitle": "3 quick numbers on StockMarketBench"
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_pipeline_2d",
-        "label": "Step 1 Price Tag"
+        "label": "Step 1 Price Tag",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step1",
+          "ticker": "AAPL",
+          "headline": "Step 1: Search AAPL Price Tag",
+          "price": "$228",
+          "value": "$245 Est.",
+          "gap": "Step 1 of 3",
+          "card1_tag": "1 \u00b7 LIVE PRICE",
+          "card1_sub": "Today's market tag",
+          "card2_tag": "2 \u00b7 VALUE EST.",
+          "card2_sub": "Next step",
+          "card3_tag": "3 \u00b7 COMPARE",
+          "takeaway": "Start with today's live stock price at the top"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_pipeline_2d",
-        "label": "Step 2 True Value"
+        "label": "Step 2 True Value",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step2",
+          "ticker": "AAPL",
+          "headline": "Step 2: Check Value & Free Cash Flow",
+          "price": "$228",
+          "value": "$245 Est.",
+          "gap": "FCF-Anchored",
+          "card1_tag": "1 \u00b7 LIVE PRICE",
+          "card1_sub": "Current quote",
+          "card2_tag": "2 \u00b7 VALUE EST.",
+          "card2_sub": "Cash-flow based",
+          "card3_tag": "3 \u00b7 COMPARE",
+          "takeaway": "Scroll straight to value estimate \u2014 zero Excel"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "Step 3 Compare"
+        "label": "Step 3 Compare",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "STEP 3 \u00b7 COMPARE BOTH",
+          "headline": "Below Value vs. Above Value",
+          "val_unit": "",
+          "price_num": 228,
+          "value_num": 245,
+          "gap_label": "Check the Gap",
+          "left": {
+            "tag": "PRICE TAG",
+            "value": "$228",
+            "note": "What you pay today",
+            "active": true,
+            "tone": "amber"
+          },
+          "right": {
+            "tag": "VALUE EST.",
+            "value": "$245",
+            "note": "Cushion or Watchlist",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "label": "Next Ticker",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "AAPL",
+          "headline": "Comment a Ticker for Next Test",
+          "price": "$228",
+          "value": "$245 Est.",
+          "gap": "Calm Math \u2713",
+          "card1_tag": "1 \u00b7 PRICE",
+          "card1_sub": "Live tag",
+          "card2_tag": "2 \u00b7 VALUE",
+          "card2_sub": "Cash worth",
+          "card3_tag": "3 \u00b7 DECISION",
+          "takeaway": "Not financial advice \u2014 drop 1 ticker below"
+        }
       }
     ]
   },

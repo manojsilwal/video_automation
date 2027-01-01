@@ -4,7 +4,7 @@
   "job_id": "short-109",
   "content": {
     "title": "5 Checks Before You Buy Any Stock (Save This List)",
-    "source_markdown": "# [00:00] Hook\nBefore you hit buy on any stock, run these five checks. If it fails two, walk away.\n\n# [00:09] Checks 1 & 2\nOne: explain how it makes money simply. Two: confirm a real moat with steady five-year margins.\n\n# [00:18] Checks 3 & 4\nThree: verify strong free cash flow. Four: check total cash easily beats debt for rainy seasons.\n\n# [00:27] Check 5 Safety\nFive: wait for a margin of safety \u2014 buy comfortably below estimated value so surprises stay harmless.\n\n# [00:36] CTA\nSave this checklist before your next trade. Drop a ticker below and I'll score it one to five.",
+    "source_markdown": "# [00:00] Hook\nBefore choosing any company, run these five quick checks. If it fails two, walk away.\n\n# [00:09] Checks 1 & 2\nOne: explain how it makes money simply. Two: confirm a real moat with steady five-year margins.\n\n# [00:18] Checks 3 & 4\nThree: verify strong free cash flow. Four: check total cash easily beats debt for rainy seasons.\n\n# [00:27] Check 5 Safety\nFive: wait for a margin of safety \u2014 buy comfortably below estimated value so surprises stay harmless.\n\n# [00:36] CTA\nSave this checklist before your next trade. Drop a ticker below and I'll score it one to five.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,70 @@
       {
         "chapter": 1,
         "primitive": "generic_cards_2d",
-        "label": "Hook"
+        "label": "5 Checks",
+        "card": {
+          "scene": "five_point_checklist",
+          "kicker": "STANDALONE \u00b7 5 CHECKS",
+          "headline": "5 Checks Before You Buy Any Stock",
+          "active_step": 0,
+          "subtitle": "If a stock fails two, walk away"
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_comparison_2d",
-        "label": "Checks 1 & 2"
+        "label": "Checks 1 and 2",
+        "card": {
+          "scene": "five_point_checklist",
+          "kicker": "CHECKS 1 & 2 OF 5",
+          "headline": "Simple Business + Durable Moat",
+          "active_step": 2,
+          "subtitle": "Explain it simply & verify steady 5-year margins"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Checks 3 & 4"
+        "label": "Checks 3 and 4",
+        "card": {
+          "scene": "five_point_checklist",
+          "kicker": "CHECKS 3 & 4 OF 5",
+          "headline": "Free Cash Flow + Rainy-Day Cash",
+          "active_step": 4,
+          "subtitle": "Real spendable cash easily beats total debt"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_formula_2d",
-        "label": "Check 5 Safety"
+        "label": "Check 5 Safety",
+        "card": {
+          "scene": "five_point_checklist",
+          "kicker": "CHECK 5 OF 5",
+          "headline": "Wait for a Margin of Safety",
+          "active_step": 5,
+          "subtitle": "Buy comfortably below estimated true value"
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "label": "Score 1 to 5",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "COST",
+          "headline": "Drop a Ticker to Score 1\u20135",
+          "price": "5 Checks",
+          "value": "1 Screen",
+          "gap": "Save This List",
+          "card1_tag": "MOAT & FCF",
+          "card1_sub": "Checks 1\u20133",
+          "card2_tag": "CASH & SAFETY",
+          "card2_sub": "Checks 4\u20135",
+          "card3_tag": "SCORE 1\u20135",
+          "takeaway": "Drop a ticker below \u2014 I'll score it 1 to 5"
+        }
       }
     ]
   },

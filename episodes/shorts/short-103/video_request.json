@@ -15,27 +15,96 @@
       {
         "chapter": 1,
         "primitive": "generic_comparison_2d",
-        "label": "Hook"
+        "label": "GOOG vs BA",
+        "card": {
+          "scene": "cash_vs_debt_scale",
+          "kicker": "GOOG VS. BA \u00b7 RAINY-DAY TEST",
+          "headline": "Same Billions in Sales. Opposite Risk.",
+          "cash_label": "GOOG \u00b7 Cash Fortress",
+          "debt_label": "BA \u00b7 Heavy Debt",
+          "verdict": "Cash Buys Time in Recessions \u2713"
+        }
       },
       {
         "chapter": 2,
-        "primitive": "generic_comparison_2d",
-        "label": "Cash Fortress"
+        "primitive": "generic_pipeline_2d",
+        "label": "Google Cash Fortress",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "GOOG",
+          "headline": "Google (GOOG): Massive Net Cash",
+          "price": "$95B Cash",
+          "value": "$13B Debt",
+          "gap": "Net Cash \u2713",
+          "card1_tag": "1 \u00b7 TOTAL CASH",
+          "card1_sub": "Rainy-day cushion",
+          "card2_tag": "2 \u00b7 TOTAL DEBT",
+          "card2_sub": "Low debt burden",
+          "card3_tag": "3 \u00b7 SAFETY CHECK",
+          "takeaway": "Google keeps far more cash than total debt"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Debt Trap"
+        "label": "Boeing Debt Load",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "DEBT TRAP WARNING \u00b7 BA",
+          "headline": "Boeing (BA): Heavy Debt Load",
+          "val_unit": "B",
+          "price_num": 58,
+          "value_num": 11,
+          "gap_label": "5\u00d7 Debt vs. Cash",
+          "left": {
+            "tag": "TOTAL DEBT",
+            "value": "$58B",
+            "note": "Fixed quarterly loan bills",
+            "active": true,
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "CASH BUFFER",
+            "value": "$11B",
+            "note": "Thin cushion if orders slow",
+            "active": true,
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_pipeline_2d",
-        "label": "Rainy-Day Rule"
+        "label": "Cash vs Debt Check",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "GOOG",
+          "headline": "Check Cash vs. Debt in 10 Seconds",
+          "price": "$95B Cash",
+          "value": "$13B Debt",
+          "gap": "Green Balance Sheet",
+          "card1_tag": "1 \u00b7 TOTAL CASH",
+          "card1_sub": "Rainy-day reserve",
+          "card2_tag": "2 \u00b7 TOTAL DEBT",
+          "card2_sub": "Loans & obligations",
+          "card3_tag": "3 \u00b7 RAINY-DAY TEST",
+          "takeaway": "Green balance sheets give businesses breathing room"
+        }
       },
       {
         "chapter": 5,
-        "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "primitive": "generic_comparison_2d",
+        "label": "Next Company",
+        "card": {
+          "scene": "cash_vs_debt_scale",
+          "kicker": "YOUR TURN \u00b7 COMMENT A TICKER",
+          "headline": "Which Company Should We Test Next?",
+          "cash_label": "Strong Cash Cushion",
+          "debt_label": "Manageable Debt",
+          "verdict": "Drop a Company in the Comments \u2193"
+        }
       }
     ]
   },
