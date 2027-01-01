@@ -211,16 +211,21 @@ class GeminiWebAdapter(AvatarAdapter):
         )
 
     def resolve_anchor_image(self, presenter: dict[str, Any], output_dir: Path) -> Path | None:
-        raw_uri = presenter.get("intro_anchor_uri")
-        if isinstance(raw_uri, str) and raw_uri.strip():
-            expanded = Path(os.path.expanduser(raw_uri.strip()))
-            candidate = expanded if expanded.is_absolute() else (REPO_ROOT / expanded)
-            if candidate.exists() and candidate.is_file():
-                return candidate.resolve()
+        for key in ("intro_anchor_uri", "character_ref"):
+            raw_uri = presenter.get(key)
+            if isinstance(raw_uri, str) and raw_uri.strip() and not raw_uri.strip().startswith("@"):
+                expanded = Path(os.path.expanduser(raw_uri.strip()))
+                candidate = expanded if expanded.is_absolute() else (REPO_ROOT / expanded)
+                if candidate.exists() and candidate.is_file():
+                    return candidate.resolve()
 
         fallback = output_dir.parent / "intro_anchor.png"
         if fallback.exists() and fallback.is_file():
             return fallback.resolve()
+
+        default_anchor = REPO_ROOT / "avatars" / "manoj" / "studio_mic_anchor.png"
+        if default_anchor.exists() and default_anchor.is_file():
+            return default_anchor.resolve()
         return None
 
     def build_worker_command(

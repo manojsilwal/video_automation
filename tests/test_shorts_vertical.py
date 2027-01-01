@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
+from adapters.avatar.gemini_web import GeminiWebAdapter
 from assembly.shorts_vertical import SHORT_RECUT_CONFIGS, SHORT_V2_CONFIGS, chunk_beat_narration
 from engine.validator import load_json, validate_request
 from qa.refiner import load_scoped_lessons
@@ -64,6 +65,11 @@ class TestShortsVertical(unittest.TestCase):
             self.assertNotIn("welcome back", md_low, str(p))
             self.assertNotIn("thanks for watching", md_low, str(p))
             self.assertNotIn("remember our", md_low, str(p))
+            anchor = GeminiWebAdapter().resolve_anchor_image(
+                payload["presenter"], Path("jobs") / payload["job_id"] / "clips"
+            )
+            self.assertIsNotNone(anchor, str(p))
+            self.assertEqual(anchor.name, "studio_mic_anchor.png", str(p))
 
     def test_scoped_shorts_lessons_load_separately(self) -> None:
         shorts_lessons = load_scoped_lessons("investor_academy_shorts")

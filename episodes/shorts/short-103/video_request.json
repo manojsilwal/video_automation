@@ -64,10 +64,12 @@
   },
   "presenter": {
     "adapter": "gemini_web",
-    "character_ref": "avatars/manoj/studio_mic_anchor.png",
-    "voice_ref": "avatars/manoj/voice_ref_v2_clean.wav",
+    "character_ref": "@MentorAvatar",
+    "voice_ref": "gemini_web_native_voice",
     "auth_mode": "browser_login_only",
-    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music"
+    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music",
+    "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
+    "voice_sample_uri": "avatars/manoj/voice_ref.wav"
   },
   "constraints": {
     "background_music": false,
