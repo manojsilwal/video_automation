@@ -142,6 +142,25 @@
       "status": "active",
       "evidence_run_id": "yt-audit-2027-01",
       "hits": 1
+    },
+    {
+      "id": "domain-ias-related-video-funnel",
+      "scope": "domain",
+      "domain": "investor_academy_shorts",
+      "target_layer": "domain_profile",
+      "issue_category": "short_to_long_funnel",
+      "reason": "Pair every re-edited 9:16 Short with YouTube Studio's Related Video link pointing to its matching horizontal full lesson or playlist, and surface a subtle 'Full breakdown linked below ↓' cue inside the ending CTA banner above the bottom 20% UI zone.",
+      "classification_rationale": "YouTube Shorts Related Video funnel linking is specific to investor_academy_shorts distribution.",
+      "target_component": "assembly/shorts_vertical.py",
+      "fix_action": "attach_related_video_and_cta_subline",
+      "patch": {
+        "require_related_video_id": true,
+        "cta_subline": "Full breakdown linked below ↓"
+      },
+      "prompt_append": "",
+      "status": "active",
+      "evidence_run_id": "yt-audit-2027-01",
+      "hits": 1
     }
   ]
 }

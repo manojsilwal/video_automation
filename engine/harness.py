@@ -13,7 +13,13 @@ from typing import Any
 from adapters.avatar import AvatarAdapter, get_adapter
 from adapters.avatar.gemini_web import discover_gemini_profile_pool
 from assembly.motion_scenes import render_motion_backgrounds
-from assembly.shorts_vertical import SHORTS_HEIGHT, SHORTS_WIDTH, SHORT_RECUT_CONFIGS, assemble_vertical_short
+from assembly.shorts_vertical import (
+    SHORTS_HEIGHT,
+    SHORTS_WIDTH,
+    SHORT_RECUT_CONFIGS,
+    SHORT_V2_CONFIGS,
+    assemble_vertical_short,
+)
 from assembly.slides import render_slides
 from assembly.stitcher import assemble_clips, build_assembly_plan, compute_trim_windows_for_entries
 from qa.refiner import (
@@ -672,7 +678,11 @@ class AgentHarness:
                 output_video_spec = str((tuned_payload.get("outputs") or {}).get("video") or "1920x1080@30cfr_h264")
                 is_vertical = output_video_spec.startswith("1080x1920")
                 if is_vertical:
-                    v_cfg = dict(SHORT_RECUT_CONFIGS.get(manifest.job_id) or {})
+                    v_cfg = dict(
+                        SHORT_RECUT_CONFIGS.get(manifest.job_id)
+                        or SHORT_V2_CONFIGS.get(manifest.job_id)
+                        or {}
+                    )
                     if not v_cfg:
                         first_text = selected_beats[0].text if selected_beats else manifest.title
                         v_cfg = {

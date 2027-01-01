@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from assembly.shorts_vertical import SHORT_RECUT_CONFIGS, chunk_beat_narration
+from assembly.shorts_vertical import SHORT_RECUT_CONFIGS, SHORT_V2_CONFIGS, chunk_beat_narration
 from engine.validator import load_json, validate_request
 from qa.refiner import load_scoped_lessons
 from qa.watcher import check_ffprobe_schema
@@ -35,6 +35,10 @@ class TestShortsVertical(unittest.TestCase):
             self.assertNotIn("mr. market", title.lower(), ep_id)
             self.assertTrue(cfg["hook_headline"].strip(), ep_id)
             self.assertTrue(cfg["cta_headline"].strip(), ep_id)
+            self.assertTrue(cfg["related_youtube_video_id"].strip(), ep_id)
+            self.assertIn(cfg["related_youtube_video_id"], cfg["related_youtube_url"], ep_id)
+            self.assertTrue(cfg["horizontal_new_title"].strip(), ep_id)
+            self.assertTrue(cfg["cta_subline"].strip(), ep_id)
 
             manifest_path = REPO_ROOT / "jobs" / ep_id / "beat_manifest.json"
             if manifest_path.exists():
@@ -93,6 +97,14 @@ class TestShortsVertical(unittest.TestCase):
         findings = check_ffprobe_schema(probe, expected_width=1080, expected_height=1920)
         errors = [f for f in findings if f.severity == "error"]
         self.assertEqual(errors, [])
+
+    def test_short_v2_pilot_configs_and_related_video_lesson(self) -> None:
+        self.assertEqual(set(SHORT_V2_CONFIGS.keys()), {"short-103", "short-108", "short-109"})
+        for jid, cfg in SHORT_V2_CONFIGS.items():
+            self.assertTrue(cfg["related_youtube_video_id"], jid)
+            self.assertEqual(len(cfg["beat_stats"]), 5, jid)
+        shorts_ids = {l["id"] for l in load_scoped_lessons("investor_academy_shorts")}
+        self.assertIn("domain-ias-related-video-funnel", shorts_ids)
 
 
 if __name__ == "__main__":

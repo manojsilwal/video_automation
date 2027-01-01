@@ -215,17 +215,27 @@ window.__drawVerticalOverlay = function(frame) {
   ctx.fillText(eyebrow, W / 2, by + 39, ew - 20);
 
   const headline = frame.is_cta ? (frame.cta_headline || "Drop a ticker below — I'll test it next") : (frame.hook_headline || "");
-  let hSize = 50;
+  const hasCtaSub = Boolean(frame.is_cta && String(frame.cta_subline || "").trim());
+  let hSize = hasCtaSub ? 44 : 50;
   let hLines = wrapLines(headline, bw - 76, 2, \`800 \${hSize}px \${FONT}\`);
   if (hLines.some((l) => { ctx.font = \`800 \${hSize}px \${FONT}\`; return ctx.measureText(l).width > bw - 68; })) {
-    hSize = 44;
+    hSize = hasCtaSub ? 40 : 44;
     hLines = wrapLines(headline, bw - 76, 2, \`800 \${hSize}px \${FONT}\`);
   }
-  const hLH = hSize * 1.18;
-  const hStartY = hLines.length === 1 ? by + 132 : by + 105;
+  const hLH = hSize * 1.15;
+  const hStartY = hasCtaSub
+    ? (hLines.length === 1 ? by + 114 : by + 92)
+    : (hLines.length === 1 ? by + 132 : by + 105);
   hLines.forEach((line, i) => {
     drawRichLine(line, W / 2, hStartY + i * hLH, bw - 64, hSize, 800, "#f8fafc", highlightSet, activeTone.main, "center");
   });
+  if (hasCtaSub) {
+    ctx.font = \`700 20px \${FONT}\`;
+    ctx.fillStyle = "#34d399";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(frame.cta_subline).trim(), W / 2, by + bh - 24, bw - 64);
+  }
 
   // 4. Center Animated Visual Stage Frame (cutout at x=50, y=368, w=980, h=552)
   ctx.save();
@@ -361,6 +371,7 @@ async function main() {
           hook_tone: spec.hook_tone || "emerald",
           cta_eyebrow: spec.cta_eyebrow,
           cta_headline: spec.cta_headline,
+          cta_subline: spec.cta_subline || "",
           highlight_words: spec.highlight_words || [],
           step_label: beat.step_label,
           stat_kicker: beat.stat_kicker,

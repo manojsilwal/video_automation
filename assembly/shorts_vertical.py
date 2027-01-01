@@ -21,6 +21,8 @@ from assembly.stitcher import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RENDER_SHORTS_SCRIPT = REPO_ROOT / "scripts" / "render_shorts_vertical.mjs"
+YOUTUBE_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLJV2t8aCS_JQ"
+DEFAULT_CTA_SUBLINE = "Full breakdown linked below ↓"
 
 SHORTS_WIDTH = 1080
 SHORTS_HEIGHT = 1920
@@ -300,6 +302,117 @@ SHORT_RECUT_CONFIGS: dict[str, dict[str, Any]] = {
         "reels_caption": "Save this 5-point stock checklist so you never buy a hyped company blindly again.",
         "pinned_comment": "Drop a ticker below — I'll score it out of 5 using this exact checklist!",
         "hashtags": ["#stockchecklist", "#investing", "#investingforbeginners", "#stockmarket", "#valueinvesting"],
+    },
+}
+
+_RELATED_VIDEO_MAP: dict[str, tuple[str, str]] = {
+    "ep-101": ("ru7BcaHSAYs", "Stock Price vs. Real Value (60-Second Math Check)"),
+    "ep-102": ("j72R-jvz3ig", "What Happens When Your Stock Math Is Wrong by $10?"),
+    "ep-103": ("u8nJVxnk6oQ", "Check Any Stock in 3 Easy Steps (No Spreadsheets)"),
+    "ep-104": ("ggo9SsRayyM", "How to Spot a Real Economic Moat (Without Guessing)"),
+    "ep-105": ("3Z5UyDiwnss", "Revenue vs. Profit vs. Free Cash Flow in 60 Seconds"),
+    "ep-106": ("XOOM6IOYHRk", "The 10-Second Debt Check Before You Buy Any Stock"),
+    "ep-107": ("UB8fjJxILkg", "Why Waiting 10 Years Breaks Most Investors' Math"),
+    "ep-108": ("XOGkyrmKCN0", "Why Stock Prices Swing Wildly When Value Barely Moves"),
+    "ep-109": ("M93WdJxq6WU", "The 5-Point Stock Checklist for First-Time Investors"),
+}
+
+
+def build_youtube_short_description(cfg: dict[str, Any]) -> str:
+    tags = " ".join(cfg.get("hashtags") or [])
+    related_url = cfg.get("related_youtube_url") or ""
+    lines = [
+        str(cfg.get("tiktok_caption") or cfg.get("hook_headline") or "").strip(),
+        "",
+    ]
+    if related_url:
+        lines.append(f"Full breakdown: {related_url}")
+    lines.append(f"Full series playlist: {YOUTUBE_PLAYLIST_URL}")
+    lines.append("Free stock checks: https://stockmarketbench.com")
+    lines.append("")
+    lines.append("Not financial advice — educational examples only.")
+    if tags:
+        lines.append("")
+        lines.append(tags)
+    return "\n".join(lines).strip()
+
+
+for _ep_id, _cfg in SHORT_RECUT_CONFIGS.items():
+    _vid, _htitle = _RELATED_VIDEO_MAP[_ep_id]
+    _cfg.setdefault("related_youtube_video_id", _vid)
+    _cfg["related_youtube_url"] = f"https://www.youtube.com/watch?v={_vid}"
+    _cfg["playlist_url"] = YOUTUBE_PLAYLIST_URL
+    _cfg.setdefault("horizontal_new_title", _htitle)
+    _cfg.setdefault("cta_subline", DEFAULT_CTA_SUBLINE)
+    _cfg["youtube_description"] = build_youtube_short_description(_cfg)
+
+
+SHORT_V2_CONFIGS: dict[str, dict[str, Any]] = {
+    "short-103": {
+        "series_tag": "DEBT CHECK · V2",
+        "youtube_short_title": "$95B Cash vs. Heavy Debt: Who Survives the Next Crash?",
+        "hook_eyebrow": "GOOG VS. BA",
+        "hook_headline": "$95B cash vs. heavy debt — who survives a crash?",
+        "hook_tone": "rose",
+        "cta_eyebrow": "YOUR TURN",
+        "cta_headline": "Drop a ticker — I'll run its cash vs. debt test",
+        "cta_subline": DEFAULT_CTA_SUBLINE,
+        "related_youtube_video_id": "XOOM6IOYHRk",
+        "related_youtube_url": "https://www.youtube.com/watch?v=XOOM6IOYHRk",
+        "playlist_url": YOUTUBE_PLAYLIST_URL,
+        "highlight_words": ["$95B", "cash", "debt", "google", "boeing", "crash", "recessions"],
+        "beat_stats": {
+            1: ("REAL TICKER TEST", "GOOG vs. BA", "Same billions — totally different risk", "cyan"),
+            2: ("CASH FORTRESS", "Google (GOOG)", "Cash dwarfs total debt obligations", "emerald"),
+            3: ("DEBT TRAP", "Boeing (BA)", "Quarterly loan bills never pause", "rose"),
+            4: ("10-SECOND CHECK", "Cash vs. Debt", "Check both side by side first", "amber"),
+            5: ("DROP A TICKER", "Next Episode?", "Comment below — I'll test it next", "emerald"),
+        },
+        "hashtags": ["#investing", "#GOOG", "#BA", "#balancesheet", "#stocks"],
+    },
+    "short-108": {
+        "series_tag": "3-STEP CHECK · V2",
+        "youtube_short_title": "Is Apple Overpriced? 3-Step Reality Check in 45 Seconds",
+        "hook_eyebrow": "AAPL REALITY CHECK",
+        "hook_headline": "Is Apple cheap or overpriced? 3 quick steps",
+        "hook_tone": "cyan",
+        "cta_eyebrow": "YOUR TURN",
+        "cta_headline": "Drop one ticker — I'll run these 3 steps next",
+        "cta_subline": DEFAULT_CTA_SUBLINE,
+        "related_youtube_video_id": "u8nJVxnk6oQ",
+        "related_youtube_url": "https://www.youtube.com/watch?v=u8nJVxnk6oQ",
+        "playlist_url": YOUTUBE_PLAYLIST_URL,
+        "highlight_words": ["apple", "aapl", "price", "value", "three", "watchlist", "cushion"],
+        "beat_stats": {
+            1: ("NO SPREADSHEETS", "AAPL Check", "Cheap or pricey? Skip the hype", "cyan"),
+            2: ("STEP 1", "Live Price Tag", "What the market charges today", "amber"),
+            3: ("STEP 2", "Value Estimate", "Anchored to free cash flow trend", "emerald"),
+            4: ("STEP 3", "Price vs. Value", "Below = cushion · Above = watchlist", "cyan"),
+            5: ("CALM MATH", "Not Advice", "Drop a ticker to test next!", "emerald"),
+        },
+        "hashtags": ["#AAPL", "#apple", "#stockanalysis", "#investing", "#stocks"],
+    },
+    "short-109": {
+        "series_tag": "5-POINT CHECK · V2",
+        "youtube_short_title": "5 Checks Before You Buy Any Stock (Save This List)",
+        "hook_eyebrow": "SAVE THIS LIST",
+        "hook_headline": "5 checks before you buy — fail 2, walk away",
+        "hook_tone": "emerald",
+        "cta_eyebrow": "COMMENT A TICKER",
+        "cta_headline": "Drop a stock — I'll score it 1 to 5 next",
+        "cta_subline": DEFAULT_CTA_SUBLINE,
+        "related_youtube_video_id": "M93WdJxq6WU",
+        "related_youtube_url": "https://www.youtube.com/watch?v=M93WdJxq6WU",
+        "playlist_url": YOUTUBE_PLAYLIST_URL,
+        "highlight_words": ["five", "one", "two", "three", "four", "moat", "cash", "safety", "checklist"],
+        "beat_stats": {
+            1: ("RULE OF THUMB", "Fail 2 → Skip", "Run every stock through 5 checks", "rose"),
+            2: ("CHECKS 1 & 2", "Simple + Moat", "Easy model & steady 5-yr margins", "amber"),
+            3: ("CHECKS 3 & 4", "FCF + Cash", "Real cash flow beats debt load", "emerald"),
+            4: ("CHECK 5 OF 5", "Safety Cushion", "Pay comfortably below fair value", "cyan"),
+            5: ("SCORE YOUR PICK", "1 to 5 Score", "Comment a ticker below!", "emerald"),
+        },
+        "hashtags": ["#stockchecklist", "#investing", "#COST", "#MSFT", "#stocks"],
     },
 }
 
@@ -600,6 +713,7 @@ def assemble_vertical_short(
         "hook_tone": short_config.get("hook_tone", "emerald"),
         "cta_eyebrow": short_config.get("cta_eyebrow", "YOUR TURN"),
         "cta_headline": short_config.get("cta_headline", "Drop a ticker below — I'll test it next"),
+        "cta_subline": short_config.get("cta_subline", DEFAULT_CTA_SUBLINE),
         "highlight_words": list(short_config.get("highlight_words") or []),
         "pip": {"diameter_px": SHORTS_PIP_DIAMETER},
         "stage": {"width": SHORTS_STAGE_W, "height": SHORTS_STAGE_H, "radius": 24},
@@ -726,6 +840,12 @@ def assemble_vertical_short(
         "alt_titles": list(short_config.get("alt_titles") or []),
         "hook_headline": short_config.get("hook_headline", ""),
         "cta_headline": short_config.get("cta_headline", ""),
+        "cta_subline": short_config.get("cta_subline", DEFAULT_CTA_SUBLINE),
+        "related_youtube_video_id": short_config.get("related_youtube_video_id", ""),
+        "related_youtube_url": short_config.get("related_youtube_url", ""),
+        "playlist_url": short_config.get("playlist_url", YOUTUBE_PLAYLIST_URL),
+        "horizontal_new_title": short_config.get("horizontal_new_title", ""),
+        "youtube_description": short_config.get("youtube_description", build_youtube_short_description(short_config)),
         "tiktok_caption": short_config.get("tiktok_caption", ""),
         "reels_caption": short_config.get("reels_caption", ""),
         "pinned_comment": short_config.get("pinned_comment", ""),
