@@ -43,7 +43,7 @@
     "target_sec": 45,
     "min_sec": 30,
     "max_sec": 58,
-    "target_wpm": 140,
+    "target_wpm": 130,
     "max_clip_sec": 10,
     "max_beat_words": 22
   },
@@ -67,7 +67,7 @@
     "character_ref": "@MentorAvatar",
     "voice_ref": "gemini_web_native_voice",
     "auth_mode": "browser_login_only",
-    "delivery_cues": "crisp confident 140 WPM vertical educator pace, zero greeting, close broadcast mic clarity, zero background music",
+    "delivery_cues": "slow, calm, unhurried 130 WPM conversational teacher pace, warm soft-spoken voice, steady low-key pitch, close studio mic clarity, relaxed pauses between sentences, zero background music, zero sound effects",
     "intro_anchor_uri": "avatars/manoj/studio_mic_anchor.png",
     "voice_sample_uri": "avatars/manoj/voice_ref.wav"
   },
