@@ -4,7 +4,7 @@
   "job_id": "short-106",
   "content": {
     "title": "How $1,000 Turns Into $17,000 Without Adding a Dollar",
-    "source_markdown": "# [00:00] Hook\nOne thousand dollars left at ten percent becomes seventeen thousand \u2014 without adding a single extra dollar.\n\n# [00:09] The Flat Decade\nHere is the wild part: during the first ten years, progress feels frustratingly slow and tiny.\n\n# [00:18] Year 10 vs Year 30\nYear ten crosses twenty-five hundred. Keep going to year thirty, and compounding explodes past seventeen thousand.\n\n# [00:27] Real Proof\nPull up SPY or Microsoft ten-year charts on StockMarketBench to see smooth compounding curves in action.\n\n# [00:36] CTA\nQuitting early resets the clock. Are you investing for one year, ten years, or thirty? Comment below.",
+    "source_markdown": "# [00:00] Hook\nOne thousand dollars left at ten percent becomes seventeen thousand \u2014 without adding a single extra dollar.\n\n# [00:09] The Flat Decade\nHere is the wild part: during the first ten years, progress feels frustratingly slow and tiny.\n\n# [00:18] Year 10 vs Year 30\nYear ten crosses twenty-five hundred. Keep going to year thirty, and compounding climbs past seventeen thousand.\n\n# [00:27] Real Proof\nPull up SPY or Microsoft ten-year charts on StockMarketBench to see smooth compounding curves in action.\n\n# [00:36] CTA\nQuitting early resets the clock. Are you investing for one year, ten years, or thirty? Comment below.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,82 @@
       {
         "chapter": 1,
         "primitive": "generic_formula_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "compounding_curve",
+          "kicker": "COMPOUNDING · ZERO EXTRA CASH",
+          "headline": "$1,000 → $17,449 at 10% a Year",
+          "target_years": 30,
+          "subtitle": "Left alone for 30 years — without adding a single extra dollar"
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_comparison_2d",
-        "label": "The Flat Decade"
+        "label": "The Flat Decade",
+        "card": {
+          "scene": "compounding_curve",
+          "kicker": "THE FLAT FIRST DECADE",
+          "headline": "Years 1 to 10 Feel Painfully Slow",
+          "target_years": 10,
+          "subtitle": "Most impatient investors quit before the curve bends upward"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Year 10 vs Year 30"
+        "label": "Year 10 vs Year 30",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "YEAR 10 VS. YEAR 30",
+          "headline": "Time Does the Heavy Lifting",
+          "val_unit": "K",
+          "price_num": 3,
+          "value_num": 17,
+          "gap_label": "6.7× Bigger by Yr 30",
+          "left": {
+            "tag": "YEAR 10 ($2.6K)",
+            "value": "$2.6K",
+            "tone": "cyan"
+          },
+          "right": {
+            "tag": "YEAR 30 ($17.4K)",
+            "value": "$17.4K",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_pipeline_2d",
-        "label": "Real Proof"
+        "label": "Real Proof",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "MSFT",
+          "headline": "SPY & Microsoft 10-Year Compounding",
+          "price": "10-Yr Cash",
+          "value": "Smooth Rise",
+          "gap": "Compounder ✓",
+          "card1_tag": "1 · SPY / MSFT",
+          "card1_sub": "10-year growth curve",
+          "card2_tag": "2 · FREE CASH",
+          "card2_sub": "Steady upward slope",
+          "card3_tag": "3 · PATIENCE",
+          "takeaway": "Pull up 10-year cash charts on StockMarketBench"
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_cards_2d",
-        "label": "CTA"
+        "label": "CTA",
+        "card": {
+          "scene": "compounding_curve",
+          "kicker": "YOUR TIME HORIZON",
+          "headline": "1 Year, 10 Years, or 30 Years?",
+          "target_years": 30,
+          "subtitle": "Quitting early resets the clock — comment your timeline below"
+        }
       }
     ]
   },

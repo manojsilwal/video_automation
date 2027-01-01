@@ -371,7 +371,9 @@
         "AAPL",
         "GOOG"
       ],
-      "request_path": "episodes/shorts/short-101/video_request.json"
+      "request_path": "episodes/shorts/short-101/video_request.json",
+      "related_youtube_video_id": "ru7BcaHSAYs",
+      "related_youtube_url": "https://www.youtube.com/watch?v=ru7BcaHSAYs"
     },
     {
       "job_id": "short-102",
@@ -381,7 +383,9 @@
         "AMZN",
         "MSFT"
       ],
-      "request_path": "episodes/shorts/short-102/video_request.json"
+      "request_path": "episodes/shorts/short-102/video_request.json",
+      "related_youtube_video_id": "3Z5UyDiwnss",
+      "related_youtube_url": "https://www.youtube.com/watch?v=3Z5UyDiwnss"
     },
     {
       "job_id": "short-103",
@@ -403,7 +407,9 @@
         "COST",
         "AAPL"
       ],
-      "request_path": "episodes/shorts/short-104/video_request.json"
+      "request_path": "episodes/shorts/short-104/video_request.json",
+      "related_youtube_video_id": "ggo9SsRayyM",
+      "related_youtube_url": "https://www.youtube.com/watch?v=ggo9SsRayyM"
     },
     {
       "job_id": "short-105",
@@ -413,7 +419,9 @@
         "MSFT",
         "COST"
       ],
-      "request_path": "episodes/shorts/short-105/video_request.json"
+      "request_path": "episodes/shorts/short-105/video_request.json",
+      "related_youtube_video_id": "j72R-jvz3ig",
+      "related_youtube_url": "https://www.youtube.com/watch?v=j72R-jvz3ig"
     },
     {
       "job_id": "short-106",
@@ -423,7 +431,9 @@
         "SPY",
         "MSFT"
       ],
-      "request_path": "episodes/shorts/short-106/video_request.json"
+      "request_path": "episodes/shorts/short-106/video_request.json",
+      "related_youtube_video_id": "UB8fjJxILkg",
+      "related_youtube_url": "https://www.youtube.com/watch?v=UB8fjJxILkg"
     },
     {
       "job_id": "short-107",
@@ -433,7 +443,9 @@
         "META",
         "NVDA"
       ],
-      "request_path": "episodes/shorts/short-107/video_request.json"
+      "request_path": "episodes/shorts/short-107/video_request.json",
+      "related_youtube_video_id": "XOGkyrmKCN0",
+      "related_youtube_url": "https://www.youtube.com/watch?v=XOGkyrmKCN0"
     },
     {
       "job_id": "short-108",

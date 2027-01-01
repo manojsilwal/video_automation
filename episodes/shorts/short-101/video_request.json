@@ -4,7 +4,7 @@
   "job_id": "short-101",
   "content": {
     "title": "Why a $150 Stock Can Actually Be Cheaper Than a $20 Stock",
-    "source_markdown": "# [00:00] Hook\nTwo stocks both trade around the same headline price, yet one gives you far more real cash every year.\n\n# [00:09] Price vs Value\nNever judge a stock by its share price tag. Multiply price by total shares to see the real cost.\n\n# [00:18] Real Cash Test\nOn StockMarketBench, compare Google and Apple operating cash side by side against what the market charges today.\n\n# [00:27] What Cheap Means\nA stock looks cheap only when yearly cash generated is big relative to the total business price tag.\n\n# [00:36] Rule + CTA\nPrice is what you pay. Real cash is what you own. Drop a ticker below and I'll check its gap.",
+    "source_markdown": "# [00:00] Hook\nTwo stocks both trade around the same headline price, yet one gives you far more real cash every year.\n\n# [00:09] Price vs Value\nNever judge a stock by its share price tag. Multiply price by total shares to see the real cost.\n\n# [00:18] Real Cash Test\nOn StockMarketBench, compare Google and Apple operating cash side by side against what the market charges today.\n\n# [00:27] What Cheap Means\nA stock looks cheap only when yearly cash generated is big relative to the total business price tag.\n\n# [00:36] Rule + CTA\nPrice is what you pay. Real cash is what you own. Drop a ticker below and I will check its gap.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,108 @@
       {
         "chapter": 1,
         "primitive": "generic_comparison_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "PRICE VS. REAL CASH",
+          "headline": "Same Share Price. Different Cash.",
+          "val_unit": "B",
+          "price_num": 18,
+          "value_num": 95,
+          "gap_label": "5× More Cash ✓",
+          "left": {
+            "tag": "LOW-CASH CO.",
+            "value": "$18B",
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "HIGH-CASH CO.",
+            "value": "$95B",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_formula_2d",
-        "label": "Price vs Value"
+        "label": "Price vs Value",
+        "card": {
+          "scene": "price_calculator",
+          "kicker": "THE REAL COST FORMULA",
+          "headline": "Share Price Alone Means Nothing",
+          "parts": [
+            "Share Price",
+            "×",
+            "Total Shares"
+          ],
+          "result": "Market Cap",
+          "tone": "cyan",
+          "subtitle": "Always check the price tag for the whole business"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Real Cash Test"
+        "label": "Real Cash Test",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "GOOG",
+          "headline": "Compare Google & Apple Real Cash",
+          "price": "$2.1T Cap",
+          "value": "$125B Cash",
+          "gap": "Real Cash ✓",
+          "card1_tag": "1 · TOTAL COST",
+          "card1_sub": "Full market cap",
+          "card2_tag": "2 · YEARLY CASH",
+          "card2_sub": "Operating cash flow",
+          "card3_tag": "3 · COMPARE GAP",
+          "takeaway": "Compare operating cash side by side on StockMarketBench"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "What Cheap Means"
+        "label": "What Cheap Means",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "WHAT CHEAP REALLY MEANS",
+          "headline": "Big Yearly Cash vs. Business Cost",
+          "val_unit": "",
+          "price_num": 40,
+          "value_num": 60,
+          "gap_label": "True Value Cushion",
+          "left": {
+            "tag": "PRICE TAG",
+            "value": "$40",
+            "tone": "cyan"
+          },
+          "right": {
+            "tag": "CASH VALUE",
+            "value": "$60",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "Rule + CTA"
+        "label": "Rule + CTA",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "full",
+          "ticker": "AAPL",
+          "headline": "Price Is Paid. Cash Is Owned.",
+          "price": "Price Tag",
+          "value": "Real Cash",
+          "gap": "Drop a Ticker ↓",
+          "card1_tag": "1 · SHARE PRICE",
+          "card1_sub": "What you pay today",
+          "card2_tag": "2 · CASH FLOW",
+          "card2_sub": "What you truly own",
+          "card3_tag": "3 · YOUR PICK",
+          "takeaway": "Comment a ticker below and I will check its gap"
+        }
       }
     ]
   },

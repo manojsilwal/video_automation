@@ -4,7 +4,7 @@
   "job_id": "short-105",
   "content": {
     "title": "The 10-Ton Bridge Rule for Not Overpaying on Stocks",
-    "source_markdown": "# [00:00] Hook\nEngineers never build a two-ton bridge for a two-ton car. They build it to hold ten tons.\n\n# [00:09] The Stock Cushion\nSmart investors demand that exact same cushion: buy below estimated true value so mistakes stay harmless.\n\n# [00:18] Simple Math\nIf a stock looks worth sixty dollars and trades at forty, you hold a thirty-three percent cushion.\n\n# [00:27] Stress Test\nEven if one slow year cuts fair value down to fifty, paying forty still protects your capital.\n\n# [00:36] CTA\nDrop a ticker below and I'll check whether today's price leaves any real margin of safety.",
+    "source_markdown": "# [00:00] Hook\nEngineers never build a two-ton bridge for a two-ton car. They build it to hold ten tons.\n\n# [00:09] The Stock Cushion\nSmart investors demand that exact same cushion: buy below estimated true value so mistakes stay harmless.\n\n# [00:18] Simple Math\nIf a stock looks worth sixty dollars and trades at forty, you hold a thirty-three percent cushion.\n\n# [00:27] Stress Test\nEven if one slow year cuts fair value down to fifty, paying forty still protects your capital.\n\n# [00:36] CTA\nDrop a ticker below and I will check whether today's price leaves any real margin of safety.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,103 @@
       {
         "chapter": 1,
         "primitive": "generic_cards_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "bridge_analogy",
+          "headline": "Build a 10-Ton Bridge for a 2-Ton Car"
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_comparison_2d",
-        "label": "The Stock Cushion"
+        "label": "The Stock Cushion",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "THE INVESTOR CUSHION",
+          "headline": "Buy Below Estimated True Value",
+          "val_unit": "",
+          "price_num": 40,
+          "value_num": 60,
+          "gap_label": "Built-In Safety Gap",
+          "left": {
+            "tag": "PRICE YOU PAY",
+            "value": "$40",
+            "tone": "cyan"
+          },
+          "right": {
+            "tag": "FAIR VALUE",
+            "value": "$60",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_formula_2d",
-        "label": "Simple Math"
+        "label": "Simple Math",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "SIMPLE MARGIN MATH",
+          "headline": "$40 Price vs. $60 Fair Value",
+          "val_unit": "",
+          "price_num": 40,
+          "value_num": 60,
+          "gap_label": "33% Safety Cushion ✓",
+          "left": {
+            "tag": "TRADING AT",
+            "value": "$40",
+            "tone": "cyan"
+          },
+          "right": {
+            "tag": "WORTH EST.",
+            "value": "$60",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "Stress Test"
+        "label": "Stress Test",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "SLOW-YEAR STRESS TEST",
+          "headline": "Even If Value Drops to $50",
+          "val_unit": "",
+          "price_num": 40,
+          "value_num": 50,
+          "gap_label": "+$10 Still Protected ✓",
+          "left": {
+            "tag": "YOU PAID",
+            "value": "$40",
+            "tone": "cyan"
+          },
+          "right": {
+            "tag": "SLOW-YR VALUE",
+            "value": "$50",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "label": "CTA",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "MSFT",
+          "headline": "Check Today's Margin of Safety",
+          "price": "Live Price",
+          "value": "Fair Value",
+          "gap": "Cushion Check",
+          "card1_tag": "1 · LIVE QUOTE",
+          "card1_sub": "Today's market tag",
+          "card2_tag": "2 · VALUE ESTIMATE",
+          "card2_sub": "Cash-based worth",
+          "card3_tag": "3 · SAFETY GAP",
+          "takeaway": "Drop a ticker below — I will check its margin of safety"
+        }
       }
     ]
   },

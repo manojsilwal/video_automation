@@ -4,7 +4,7 @@
   "job_id": "short-102",
   "content": {
     "title": "Why 'Profitable' Companies Still Run Out of Cash",
-    "source_markdown": "# [00:00] Hook\nA company can brag about forty million in profit and still run out of cash inside twelve months.\n\n# [00:09] Revenue vs Profit\nRevenue is every dollar collected at checkout. Operating profit is what stays after paying daily running bills.\n\n# [00:18] The Hidden Drain\nHere is the catch: massive factories, servers, and equipment must be replaced every year before cash stays.\n\n# [00:27] Real Ticker Check\nCompare Amazon and Microsoft on StockMarketBench: free cash flow shows exact spendable dollars left after capital spending.\n\n# [00:36] CTA\nPaper profit makes headlines. Free cash flow pays owners. Comment a ticker and I'll check its real cash next.",
+    "source_markdown": "# [00:00] Hook\nA company can brag about forty million in profit and still run out of cash inside twelve months.\n\n# [00:09] Revenue vs Profit\nRevenue is every dollar collected at checkout. Operating profit is what stays after paying daily running bills.\n\n# [00:18] The Hidden Drain\nHere is the catch: massive factories, servers, and equipment must be replaced every year before cash stays.\n\n# [00:27] Real Ticker Check\nCompare Amazon and Microsoft on StockMarketBench: free cash flow shows exact spendable dollars left after capital spending.\n\n# [00:36] CTA\nPaper profit makes headlines. Free cash flow pays owners. Comment a ticker and I will check its cash next.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,102 @@
       {
         "chapter": 1,
         "primitive": "generic_comparison_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "THE PAPER PROFIT TRAP",
+          "headline": "$40M Profit — Empty Bank Account",
+          "val_unit": "M",
+          "price_num": 40,
+          "value_num": 5,
+          "gap_label": "Cash Drained!",
+          "left": {
+            "tag": "PAPER PROFIT",
+            "value": "$40M",
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "SPENDABLE CASH",
+            "value": "$5M",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_pipeline_2d",
-        "label": "Revenue vs Profit"
+        "label": "Revenue vs Profit",
+        "card": {
+          "scene": "price_calculator",
+          "kicker": "TOP LINE TO OPERATING PROFIT",
+          "headline": "Revenue Minus Daily Bills",
+          "parts": [
+            "Revenue",
+            "−",
+            "Daily Bills"
+          ],
+          "result": "Op. Profit",
+          "tone": "cyan",
+          "subtitle": "Revenue is checkout sales; operating profit pays daily costs"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "The Hidden Drain"
+        "label": "The Hidden Drain",
+        "card": {
+          "scene": "price_calculator",
+          "kicker": "THE HIDDEN CASH DRAIN",
+          "headline": "Subtract Factories & Servers (CapEx)",
+          "parts": [
+            "Op. Profit",
+            "−",
+            "CapEx Bills"
+          ],
+          "result": "Free Cash",
+          "tone": "emerald",
+          "subtitle": "Equipment must be replaced before real cash stays"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "Real Ticker Check"
+        "label": "Real Ticker Check",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "MSFT",
+          "headline": "Amazon & Microsoft Free Cash Flow",
+          "price": "Op. Profit",
+          "value": "Free Cash",
+          "gap": "Real Dollars ✓",
+          "card1_tag": "1 · PAPER PROFIT",
+          "card1_sub": "Before equipment spend",
+          "card2_tag": "2 · FREE CASH FLOW",
+          "card2_sub": "After CapEx bills",
+          "card3_tag": "3 · OWNER CHECK",
+          "takeaway": "Free cash flow shows exact spendable dollars left"
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "label": "CTA",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "full",
+          "ticker": "AMZN",
+          "headline": "Free Cash Flow Pays Owners",
+          "price": "Headlines",
+          "value": "Free Cash",
+          "gap": "Comment Below ↓",
+          "card1_tag": "1 · PAPER PROFIT",
+          "card1_sub": "Makes loud headlines",
+          "card2_tag": "2 · REAL CASH",
+          "card2_sub": "Actually pays owners",
+          "card3_tag": "3 · NEXT TICKER",
+          "takeaway": "Comment a ticker and I will check its cash next"
+        }
       }
     ]
   },

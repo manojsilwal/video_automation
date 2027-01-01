@@ -4,7 +4,7 @@
   "job_id": "short-104",
   "content": {
     "title": "3 Reasons Competitors Can't Steal Costco or Apple Customers",
-    "source_markdown": "# [00:00] Hook\nWhen a company earns fat profits, copycats attack fast. Here are three shields that stop them cold.\n\n# [00:09] Shield 1 Cost\nOne: lower costs like Costco, where membership fees let them beat rivals on everyday price tags.\n\n# [00:18] Shield 2 Switching\nTwo: switching costs like Apple and Microsoft, where moving years of files and apps feels painful.\n\n# [00:27] Proof in Margins\nReal moats show up in five-year profit margins that stay flat or climb through rough economic seasons.\n\n# [00:36] CTA\nName one company whose product you literally refuse to quit, and I'll check its five-year moat.",
+    "source_markdown": "# [00:00] Hook\nWhen a company earns high profits, copycats arrive fast. Here are three shields that keep customers loyal.\n\n# [00:09] Shield 1 Cost\nOne: lower costs like Costco, where membership fees let them beat rivals on everyday price tags.\n\n# [00:18] Shield 2 Switching\nTwo: switching costs like Apple and Microsoft, where moving years of files and apps feels painful.\n\n# [00:27] Proof in Margins\nReal moats show up in five-year profit margins that stay flat or climb through rough economic seasons.\n\n# [00:36] CTA\nName one company whose product you literally refuse to quit, and I will check its five-year moat.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,96 @@
       {
         "chapter": 1,
         "primitive": "generic_cards_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "moat_pillars",
+          "kicker": "ECONOMIC MOAT · 3 SHIELDS",
+          "headline": "3 Shields That Stop Copycats",
+          "pillars": [
+            "Lower Cost",
+            "Switching Cost",
+            "Brand Habit"
+          ],
+          "subtitle": "High profits attract rivals — moats protect loyal customers"
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_comparison_2d",
-        "label": "Shield 1 Cost"
+        "label": "Shield 1 Cost",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "SHIELD 1 · LOWER COST (COST)",
+          "headline": "Costco Beats Rivals on Price",
+          "val_unit": "%",
+          "price_num": 24,
+          "value_num": 13,
+          "gap_label": "Membership Edge ✓",
+          "left": {
+            "tag": "TYPICAL RETAIL MARKUP",
+            "value": "24%",
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "COSTCO MARKUP CAP",
+            "value": "13%",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Shield 2 Switching"
+        "label": "Shield 2 Switching",
+        "card": {
+          "scene": "moat_pillars",
+          "kicker": "SHIELD 2 · SWITCHING COSTS",
+          "headline": "Apple & Microsoft Lock-In",
+          "pillars": [
+            "Files & Cloud",
+            "Daily Apps",
+            "Team Habits"
+          ],
+          "subtitle": "Moving years of files and apps feels painful"
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_comparison_2d",
-        "label": "Proof in Margins"
+        "label": "Proof in Margins",
+        "card": {
+          "scene": "margin_history",
+          "kicker": "MOAT PROOF · 5-YR MARGINS",
+          "headline": "Steady or Climbing Profit Margins",
+          "values": [
+            24,
+            25,
+            25,
+            26,
+            27
+          ],
+          "subtitle": "Real moats hold firm through rough economic seasons"
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_pipeline_2d",
-        "label": "CTA"
+        "label": "CTA",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "step3",
+          "ticker": "COST",
+          "headline": "Which Brand Can You Never Quit?",
+          "price": "5-Yr Trend",
+          "value": "Steady ✓",
+          "gap": "Wide Moat",
+          "card1_tag": "1 · MARGIN TREND",
+          "card1_sub": "Flat or rising 5 yrs",
+          "card2_tag": "2 · LOYALTY",
+          "card2_sub": "High renewal & habit",
+          "card3_tag": "3 · YOUR PICK",
+          "takeaway": "Comment a brand you refuse to quit — I'll check its moat"
+        }
       }
     ]
   },

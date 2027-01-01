@@ -70,6 +70,12 @@ class TestShortsVertical(unittest.TestCase):
             )
             self.assertIsNotNone(anchor, str(p))
             self.assertEqual(anchor.name, "studio_mic_anchor.png", str(p))
+            scene_hints = payload["content"]["scene_hints"]
+            self.assertGreaterEqual(len(scene_hints), 5, str(p))
+            for hint in scene_hints:
+                card = hint.get("card")
+                self.assertIsInstance(card, dict, f"{p} ch{hint.get('chapter')} missing card dict")
+                self.assertTrue(str(card.get("scene") or "").strip(), f"{p} ch{hint.get('chapter')} missing card.scene")
 
     def test_scoped_shorts_lessons_load_separately(self) -> None:
         shorts_lessons = load_scoped_lessons("investor_academy_shorts")
@@ -104,10 +110,12 @@ class TestShortsVertical(unittest.TestCase):
         errors = [f for f in findings if f.severity == "error"]
         self.assertEqual(errors, [])
 
-    def test_short_v2_pilot_configs_and_related_video_lesson(self) -> None:
-        self.assertEqual(set(SHORT_V2_CONFIGS.keys()), {"short-103", "short-108", "short-109"})
+    def test_all_nine_short_v2_configs_and_related_video_lesson(self) -> None:
+        expected = {f"short-10{i}" for i in range(1, 10)}
+        self.assertEqual(set(SHORT_V2_CONFIGS.keys()), expected)
         for jid, cfg in SHORT_V2_CONFIGS.items():
             self.assertTrue(cfg["related_youtube_video_id"], jid)
+            self.assertIn(cfg["related_youtube_video_id"], cfg["related_youtube_url"], jid)
             self.assertEqual(len(cfg["beat_stats"]), 5, jid)
         shorts_ids = {l["id"] for l in load_scoped_lessons("investor_academy_shorts")}
         self.assertIn("domain-ias-related-video-funnel", shorts_ids)

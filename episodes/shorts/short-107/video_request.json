@@ -4,7 +4,7 @@
   "job_id": "short-107",
   "content": {
     "title": "Same Company: Up 30% Monday, Down 25% Friday. What Changed?",
-    "source_markdown": "# [00:00] Hook\nMonday the market bids a stock sky-high. Friday one scary headline slams it down. Nothing inside changed.\n\n# [00:09] Mood vs Value\nDaily stock tickers act like an emotional partner quoting manic prices during hype and panic during fear.\n\n# [00:18] Real 52-Week Swing\nLook at Meta or Nvidia's fifty-two-week high versus low \u2014 giant price swings around real cash-producing businesses.\n\n# [00:27] The Calm Playbook\nYou never have to obey daily moods. Save favorite companies on a watchlist and wait patiently.\n\n# [00:36] CTA\nWhich stock's wild mood swing tested your patience most this year? Drop the ticker below.",
+    "source_markdown": "# [00:00] Hook\nMonday the market bids a stock sky-high. Friday one scary headline pushes it down. Nothing inside changed.\n\n# [00:09] Mood vs Value\nDaily stock tickers act like an emotional partner quoting lofty prices during hype and panic during fear.\n\n# [00:18] Real 52-Week Swing\nLook at Meta or Nvidia's fifty-two-week high versus low \u2014 giant price swings around real cash-producing businesses.\n\n# [00:27] The Calm Playbook\nYou never have to obey daily moods. Save favorite companies on a watchlist and wait patiently.\n\n# [00:36] CTA\nWhich stock's wild mood swing tested your patience most this year? Drop the ticker below.",
     "brand_replacements": {
       "TradeTalk": "StockMarketBench"
     },
@@ -15,27 +15,94 @@
       {
         "chapter": 1,
         "primitive": "generic_comparison_2d",
-        "label": "Hook"
+        "label": "Hook",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "SAME COMPANY · WILD SWING",
+          "headline": "Up 30% Monday. Down 25% Friday.",
+          "val_unit": "",
+          "price_num": 130,
+          "value_num": 75,
+          "gap_label": "Nothing Inside Changed",
+          "left": {
+            "tag": "MONDAY HYPE",
+            "value": "$130",
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "FRIDAY PANIC",
+            "value": "$75",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 2,
         "primitive": "generic_cards_2d",
-        "label": "Mood vs Value"
+        "label": "Mood vs Value",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "EMOTIONAL MARKET MOODS",
+          "headline": "Lofty Hype vs. Sudden Fear",
+          "mood": "both",
+          "subtitle": "Daily quotes swing wildly around a steady business"
+        }
       },
       {
         "chapter": 3,
         "primitive": "generic_comparison_2d",
-        "label": "Real 52-Week Swing"
+        "label": "Real 52-Week Swing",
+        "card": {
+          "scene": "price_vs_value_bars",
+          "kicker": "REAL 52-WEEK SWINGS · META / NVDA",
+          "headline": "Giant Price Swings Around Real Cash",
+          "val_unit": "",
+          "price_num": 150,
+          "value_num": 85,
+          "gap_label": "52-Wk High vs. Low",
+          "left": {
+            "tag": "52-WEEK HIGH",
+            "value": "Peak",
+            "tone": "rose"
+          },
+          "right": {
+            "tag": "52-WEEK LOW",
+            "value": "Dip",
+            "tone": "emerald"
+          }
+        }
       },
       {
         "chapter": 4,
         "primitive": "generic_pipeline_2d",
-        "label": "The Calm Playbook"
+        "label": "The Calm Playbook",
+        "card": {
+          "scene": "mr_market_moods",
+          "kicker": "THE CALM PLAYBOOK",
+          "headline": "Save to Watchlist & Wait Patiently",
+          "mood": "calm",
+          "subtitle": "Never obey daily moods — use discounts on your terms"
+        }
       },
       {
         "chapter": 5,
         "primitive": "generic_cards_2d",
-        "label": "CTA"
+        "label": "CTA",
+        "card": {
+          "scene": "stockmarketbench_demo",
+          "mode": "full",
+          "ticker": "META",
+          "headline": "Which Swing Tested Your Patience?",
+          "price": "52-Wk Swing",
+          "value": "Watchlist ✓",
+          "gap": "Drop a Ticker ↓",
+          "card1_tag": "1 · META / NVDA",
+          "card1_sub": "Wild 52-week range",
+          "card2_tag": "2 · CALM PLAN",
+          "card2_sub": "Track steady value",
+          "card3_tag": "3 · YOUR TURN",
+          "takeaway": "Drop the ticker that tested your patience most below"
+        }
       }
     ]
   },
