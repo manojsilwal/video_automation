@@ -9,6 +9,7 @@ import unittest
 from qa.refiner import apply_lessons_to_payload, load_scoped_lessons, refine_from_report
 from qa.video_inspector import (
     _analyze_pcm_metrics,
+    _norm_tokens,
     append_findings_to_report,
     check_script_fidelity,
     inspect_video,
@@ -326,6 +327,10 @@ class VideoQAInspectorTests(unittest.TestCase):
             cut_sec = n0 / sr
             self.assertGreaterEqual(cut_sec, 16.0)
             self.assertLessEqual(cut_sec, 17.0)
+
+    def test_norm_tokens_possessive_apostrophe_s(self) -> None:
+        self.assertEqual(_norm_tokens("Which stock's wild mood swing"), ["which", "stocks", "wild", "mood", "swing"])
+        self.assertEqual(_norm_tokens("Nvidia\u2019s today's price"), ["nvidias", "todays", "price"])
 
 
 if __name__ == "__main__":

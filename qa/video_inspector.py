@@ -492,6 +492,7 @@ def _norm_tokens(text: str) -> list[str]:
         text.lower(),
     )
     cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
+    cleaned = re.sub(r"(?<=[a-z])['\u2019]s\b", "s", cleaned)
     return [t for t in re.sub(r"[^a-z0-9\s]", " ", cleaned).split() if t]
 
 
